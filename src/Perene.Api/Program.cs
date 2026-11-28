@@ -48,6 +48,7 @@ app.MapGet("/healthz",async(NpgsqlDataSource db,CancellationToken ct)=>{
 var api=app.MapGroup("/api/v1");
 RegistryEndpoints.Map(api,app.Environment.IsDevelopment());
 SuccessionEndpoints.Map(api,app.Environment.IsDevelopment());
+PreflightEndpoints.Map(api);
 app.MapFallback(async ctx=>{
  if(ctx.Request.Path.StartsWithSegments("/api")||!HttpMethods.IsGet(ctx.Request.Method)){ctx.Response.StatusCode=404;return;}
  var index=Path.Combine(app.Environment.WebRootPath??Path.Combine(app.Environment.ContentRootPath,"wwwroot"),"index.html");

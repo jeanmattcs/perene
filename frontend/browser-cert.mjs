@@ -43,7 +43,7 @@ try{
  const opinions=(await call(casePath+'/opinions')).opinions;
  await page.reload();await textVisible('Parecer jurisdicional');await shot('02-parecer');
  if(scenario==='B'){
-  await textVisible('Menor não pode receber diretamente');await textVisible('Jurisdição sem política ativa');
+  await textVisible('Menor não pode receber diretamente');await textVisible('Recebimento direto vedado');
   assert.equal(await page.getByRole('button',{name:/Iniciar janela de/}).count(),0);
   await page.locator('select').selectOption(holder.id);await page.getByRole('button',{name:'Abrir contestação'}).click();await textVisible('Caso bloqueado por contestação.');
   await shot('03-bloqueio');

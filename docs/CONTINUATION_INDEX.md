@@ -10,3 +10,8 @@ Baseline de código: 0c39bd5. Esta rodada é documentação para implementação
 Documentação histórica preservada na pasta original do projeto, incluindo DESIGN, UX_REFINEMENT, REQUIREMENTS, DOMAIN, ENGINEERING, EXECUTION, PITCH, AUDIT_ANCHOR e EDITAL; não sobrescrever decisões nem publicar notas preparatórias sem confirmar admissibilidade. Fontes oficiais: Edital_Hacklab_Glina_2026.pdf e desafios-v3.pdf. Os arquivos V2 refinam apresentação e plano, não substituem requisitos oficiais.
 ## Decisão de continuidade
 Primeiro read models/privacidade e UI/demo P0, com piloto e gate público. Depois preflight e jurisdição, substituição de guardiões, representação, âncora opcional e mercado condicionado a escopo. É possível desenvolver P1 localmente mantendo baseline funcional; nunca declarar P0 publicado ou certificado integralmente antes dos gates. Não refatorar novamente toda arquitetura. Sem IA no runtime; declarar assistência de IA na implementação. Sem dados reais, mainnet ou gasto obrigatório.
+
+
+## Evolução posterior
+
+[ALGORITHMS_ARCHITECTURE_V3.md](ALGORITHMS_ARCHITECTURE_V3.md) consolida os ADRs, algoritmos e tradeoffs. Preflight, Solaris e substituição de guardiões receberam implementação local; âncora tem primitiva e verificador de prefixo locais e fonte de contrato candidata, sem publicação. Ver BUILD_STATUS.md para evidência e lacunas. A descrição V2 do estado P0 é histórica.

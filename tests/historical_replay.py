@@ -23,6 +23,10 @@ for row in rows:
     assert d['policyRefs']==refs and d['contestDays']==max(p['contestDays'] for p in selected)
     birth=datetime.date.fromisoformat(f['birth']);event=datetime.date.fromisoformat(f['eventDate'])
     age=event.year-birth.year-((event.month,event.day)<(birth.month,birth.day))
+    allowed_intersection=set.intersection(*(set(p['allowedActions']) for p in selected))
+    if any(not p['directReceiptAllowed'] for p in selected) or not allowed_intersection or (age<18 and any(p['minorMode']=='deny' for p in selected)):
+        assert d['outcome']=='DENIED' and d['reasons']==['DIRECT_RECEIPT_DENIED'] and d['requiredDestination']=='NONE' and not d['allowedActions']
+        continue
     required=set(['DEATH','IDENTITY','DOCUMENT'])
     for p in selected:required.update(p['requiredEvidence'])
     destination='DIRECT'

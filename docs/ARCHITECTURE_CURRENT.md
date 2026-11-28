@@ -19,3 +19,8 @@ global.json fixa 10.0.404, cinco packages.lock.json, npm lockfile; dev-env.ps1 r
 
 ## Limites
 P0 para piloto fictício local, não produção. Sem implementação de IA, âncora, mercado ou preflight P1. Nenhum usuário humano medido. Falta deploy real, revisão de termos/licenças/admissibilidade, política de retenção automatizada em produção, ensaio de carga sustentada, revisão completa de segurança. A extração restante dos handlers pode ser incremental; evitar criar microserviços, mensageria ou frameworks para isso.
+
+
+## Evolução P1 local
+
+Migrations 009/010, 28 tabelas: Solaris declarativa, Preflight read-only, composição de guardiões versionada com autorização fictícia revisada. Primitivas de compromisso e verificação de prefixo sem RPC; contrato Solidity candidato não compilado/publicado. Ver ALGORITHMS_ARCHITECTURE_V3.md e BUILD_STATUS.md. Sem execução supervisionada, mercado ou redesign integral.

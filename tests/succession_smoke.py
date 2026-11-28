@@ -90,7 +90,7 @@ opinions=req(case+'/opinions')['opinions']
 lia=next(x for x in ben if x['name'].startswith('Lia'));theo=next(x for x in ben if x['name'].startswith('Theo'))
 l=next(o['decision'] for o in opinions if o['beneficiaryId']==lia['id']);t=next(o['decision'] for o in opinions if o['beneficiaryId']==theo['id'])
 assert l['outcome']=='REVIEW_REQUIRED' and l['requiredDestination']=='SUPERVISED' and 'MINOR_DIRECT_RECEIPT_DENIED' in l['reasons']
-assert t['outcome']=='REVIEW_REQUIRED' and 'UNKNOWN_JURISDICTION' in t['reasons'] and t['allowedActions']==[]
-print('PASS family B minor and unknown jurisdiction fail closed')
+assert t['outcome']=='DENIED' and 'DIRECT_RECEIPT_DENIED' in t['reasons'] and t['contestDays']==30 and t['allowedActions']==[]
+print('PASS family B minor and configured Solaris denial')
 print('9/9 succession integration checks passed')
 
