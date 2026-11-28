@@ -60,10 +60,11 @@ internal static partial class SuccessionEndpoints
    var claims=await Claims(c,tx,a.Workspace,k.Id,ct);var death=await Latest(c,tx,a.Workspace,k.Id,null,"DEATH",ct);var (yes,no)=await Votes(c,tx,a.Workspace,k,ct);
    var progress=await FinancialProgress(c,tx,a.Workspace,k,ct);var state=CaseProgress.Project(await IsRevoked(c,tx,a.Workspace,k.Id,ct),claims.Count,claims.Count(x=>x.State=="SETTLED"),death,yes,no,claims.Any(x=>x.State=="VERIFIED"),progress.Window,progress.Ready);
    var staff=a.Role is "OPERATOR" or "ADVISOR" or "HOLDER";
-   var visible=claims.Where(x=>staff||a.Role=="FINANCIAL_AUTHORIZER"||a.Role=="BENEFICIARY"&&x.Beneficiary==a.Actor).ToArray();
+   var representativeClaim=await ActiveRepresentativeClaim(c,tx,a,ct);if(a.Role=="REPRESENTATIVE"&&representativeClaim is null)return Err(404,"NOT_FOUND","Vínculo indisponível.");
+   var visible=claims.Where(x=>staff||a.Role=="FINANCIAL_AUTHORIZER"||a.Role=="BENEFICIARY"&&x.Beneficiary==a.Actor||x.Id==representativeClaim).ToArray();
    var invitations=new List<object>();if(a.Role=="BENEFICIARY"){await using var cmd=Cmd(c,tx,"SELECT i.id,i.claim_id,i.expires_at FROM invitation i JOIN claim cl ON cl.workspace_id=i.workspace_id AND cl.id=i.claim_id WHERE i.workspace_id=@w AND cl.beneficiary_id=@a AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at>now()",("w",a.Workspace),("a",a.Actor));await using var rr=await cmd.ExecuteReaderAsync(ct);while(await rr.ReadAsync(ct))invitations.Add(new{id=rr.GetGuid(0),claimId=rr.GetGuid(1),expiresAt=rr.GetDateTime(2)});}
-   var evidence=new List<object>();await using(var cmd=Cmd(c,tx,"SELECT e.id,e.claim_id,e.kind,e.status,e.fixture_ref,e.submitted_at FROM evidence e LEFT JOIN claim cl ON cl.workspace_id=e.workspace_id AND cl.id=e.claim_id WHERE e.workspace_id=@w AND e.case_id=@k AND (@staff OR e.claim_id IS NULL OR cl.beneficiary_id=@a) ORDER BY e.submitted_at DESC,e.id DESC",("w",a.Workspace),("k",k.Id),("staff",staff),("a",a.Actor)))await using(var rr=await cmd.ExecuteReaderAsync(ct)){while(await rr.ReadAsync(ct))evidence.Add(new{id=rr.GetGuid(0),claimId=rr.IsDBNull(1)?(Guid?)null:rr.GetGuid(1),kind=rr.GetString(2),status=rr.GetString(3),fixture=rr.GetString(4),submittedAt=rr.GetDateTime(5)});}
-   await tx.CommitAsync(ct);return Results.Ok(new{caseId=k.Id,positionVersion=version,version=k.Version,sharedRevision=k.Revision,state,role=a.Role,confirmations=yes,contests=no,deathApproved=death=="APPROVED",claims=visible.Select(x=>new{id=x.Id,beneficiaryId=x.Beneficiary,state=x.State,reservedUnits=staff||x.State=="VERIFIED"||a.Role=="FINANCIAL_AUTHORIZER"&&x.State=="SETTLED"?(long?)x.Units:null}),invitations,evidence,simulation=true});
+   var evidence=new List<object>();await using(var cmd=Cmd(c,tx,"SELECT e.id,e.claim_id,e.kind,e.status,e.fixture_ref,e.submitted_at FROM evidence e LEFT JOIN claim cl ON cl.workspace_id=e.workspace_id AND cl.id=e.claim_id WHERE e.workspace_id=@w AND e.case_id=@k AND (@staff OR e.claim_id IS NULL OR cl.beneficiary_id=@a OR cl.id=@rep) ORDER BY e.submitted_at DESC,e.id DESC",("w",a.Workspace),("k",k.Id),("staff",staff),("a",a.Actor),("rep",representativeClaim is Guid rc?(object)rc:DBNull.Value)))await using(var rr=await cmd.ExecuteReaderAsync(ct)){while(await rr.ReadAsync(ct))evidence.Add(new{id=rr.GetGuid(0),claimId=rr.IsDBNull(1)?(Guid?)null:rr.GetGuid(1),kind=rr.GetString(2),status=rr.GetString(3),fixture=rr.GetString(4),submittedAt=rr.GetDateTime(5)});}
+   await tx.CommitAsync(ct);return Results.Ok(new{caseId=k.Id,positionVersion=version,version=k.Version,sharedRevision=k.Revision,state,role=a.Role,confirmations=yes,contests=no,deathApproved=death=="APPROVED",claims=visible.Select(x=>new{id=x.Id,beneficiaryId=x.Beneficiary,state=x.State,reservedUnits=staff||x.State=="VERIFIED"||x.State=="SETTLED"?(long?)x.Units:null}),invitations,evidence,simulation=true});
   });
   api.MapPost("/cases/{id:guid}/invitations",Invite);
   api.MapPost("/invitations/claim",Claim);
@@ -74,6 +75,8 @@ internal static partial class SuccessionEndpoints
   api.MapGet("/cases/{id:guid}/opinions",ReadOpinions);
   api.MapGet("/cases/{id:guid}/guardians",ReadGuardians);
   api.MapPost("/cases/{id:guid}/guardians/replace",ReplaceGuardian);
+  api.MapGet("/claims/{id:guid}/representation",ReadRepresentation);
+  api.MapPost("/claims/{id:guid}/representation",ChangeRepresentation);
   MapSettlement(api);
   api.MapPost("/demo/reset",Reset);
  }

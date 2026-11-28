@@ -15,3 +15,8 @@ Primeiro read models/privacidade e UI/demo P0, com piloto e gate público. Depoi
 ## Evolução posterior
 
 [ALGORITHMS_ARCHITECTURE_V3.md](ALGORITHMS_ARCHITECTURE_V3.md) consolida os ADRs, algoritmos e tradeoffs. Preflight, Solaris e substituição de guardiões receberam implementação local; âncora tem primitiva e verificador de prefixo locais e fonte de contrato candidata, sem publicação. Ver BUILD_STATUS.md para evidência e lacunas. A descrição V2 do estado P0 é histórica.
+
+
+## Representação supervisionada e contrato local
+
+SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes, decisões e lacunas. contracts/README.md documenta AN02 no EVM local, ainda sem publicação pública. Ver BUILD_STATUS.md para resultados atuais.

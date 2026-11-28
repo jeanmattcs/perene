@@ -29,3 +29,8 @@ Migrations 009/010, 28 tabelas: Solaris declarativa, Preflight read-only, compos
 ## Segregação da autorização financeira
 
 Migration 011, perfil FINANCIAL_AUTHORIZER separado e quote_authorization por cotação. A revisão documental e a autorização exata não executam a operação; beneficiário confirma e o motor revalida sob lock. Provas autoaprovadas históricas não são válidas para novas operações. Ver HUMAN_AUTHORIZATION_V1.md. Simulador local, não autenticação real.
+
+
+## Representação supervisionada
+
+Migration 012, representação imutável por versão e claim, aprovação vinculada ao destino supervisionado, ledger por conta segregada. Cotação monotônica por claim. A representação simples não supervisionada segue fora do escopo. Ver SUPERVISED_REPRESENTATION_V1.md. Contrato Solidity compilado e certificado em EVM local, sem publicação pública nem outbox.

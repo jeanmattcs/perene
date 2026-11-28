@@ -84,3 +84,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## Regressão do controle de quatro olhos
 
 27/27 domínio, 23/23 suítes HTTP distintas em três lotes, 2/2 Chromium, fresh 001–011 e replay 002–011. H01–H07/H09 nos cenários diretos; H08 e H10 integral pendentes. Evidências e lacunas em BUILD_STATUS.md e HUMAN_AUTHORIZATION_V1.md. Nenhum teste humano ou dinheiro real.
+
+
+## R12/H08 e AN02 local — evolução 28/11
+
+29/29 domínio, 31/31 suítes HTTP (23 existentes + 8 de representação), 20/20 replay, Chromium mobile de representação aprovado; instalação limpa 001–012 e replay 002–012. H08 testado no cenário supervisionado; H10 integral ainda pendente. AN02 local EVM aprovado, não testnet pública. Evidências e limites em BUILD_STATUS.md e SUPERVISED_REPRESENTATION_V1.md.
