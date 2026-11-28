@@ -21,3 +21,8 @@ Impacto, Criatividade, Validação, Relevância, Apresentação: 0–20 cada; m�
 0:00–0:25 problema do patrimônio desconhecido; 0:25–0:45 solução e proposta B2B2C; 0:45–1:45 Almeida, descoberta, análise e saídas; 1:45–2:15 Duarte, bloqueio; 2:15–2:45 evidências reais, limites e diferencial (10–20s âncora somente se verificável); 2:45–3:00 conclusão. Preferir vídeo de tela real a slides; nunca inventar dados, depoimentos, integração ou resultado. Página de evidências: commit, contagens com denominador/metodologia e limitações; métricas atuais 23/23 domínio, 16/16 suítes, 20/20 replay, 2/2 Chromium são baseline, atualizar após implementação; não são cobertura percentual.
 ## Gate público
 HTTPS, SPA deep links, sessão isolada, quota justa (NAT compartilhado, proteção sem 429 indevido em fluxo humano), timeout, health, logs sanitizados, recuperação, retenção, CSP/teclado/mobile; nenhuma dependência externa bloqueante. Testar 2 sessões independentes e fluxo completo em janela privada sem API de preparação manual, incluir concorrência e rede ruim. Manter links acessíveis até resultado; checklist final da plataforma e selo. Não declarar deploy, piloto ou conformidade realizados.
+
+
+## Evolução implementada
+
+/?view=demo agora oferece planejamento livre, A preparada até duas cotações não autorizadas e B preparada até pareceres (Lia supervisionada, Theo vedado). Setup usa comandos reais e não liquida; browser automatizado percorreu ambas jornadas na mesma instância e IP, sem setup externo, 113 e 65 respostas API. Tarefas humanas continuam pendentes. Ver JURY_RED_TEAM_V1.md.

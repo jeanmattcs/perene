@@ -17,7 +17,7 @@ Get-Content -LiteralPath 'db/004_settlement.sql' -Raw -Encoding UTF8 | docker co
 if($LASTEXITCODE -ne 0){throw 'Migration 004 failed'}
 Get-Content -LiteralPath 'db/005_runtime_security.sql' -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1
 if($LASTEXITCODE -ne 0){throw 'Migration 005 failed'}
-foreach($migration in @('006_financial_integrity.sql','007_funding.sql','008_maintenance.sql','009_solaris.sql','010_guardian_sets.sql','011_human_authorization.sql','012_supervised_representation.sql')){ Get-Content -LiteralPath ('db/'+$migration) -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1; if($LASTEXITCODE -ne 0){throw ('Migration failed: '+$migration)} }
+foreach($migration in @('006_financial_integrity.sql','007_funding.sql','008_maintenance.sql','009_solaris.sql','010_guardian_sets.sql','011_human_authorization.sql','012_supervised_representation.sql','013_audit_anchor.sql')){ Get-Content -LiteralPath ('db/'+$migration) -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1; if($LASTEXITCODE -ne 0){throw ('Migration failed: '+$migration)} }
 & .\provision-runtime.ps1
 $runtimePassword=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '.runtime.local')).Trim()
 Push-Location frontend

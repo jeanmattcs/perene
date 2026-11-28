@@ -83,19 +83,24 @@ api.MapGet("/positions/{id:guid}/audit",async Task<IResult>(Guid id,HttpContext 
  await using var conn=await db.OpenConnectionAsync(ct);var s=await HolderSession(ctx,conn,null,ct);
  if(s is null)return Error(ctx,401,"SESSION_REQUIRED","Inicie uma demonstração.");
  if(s.Position!=id)return Error(ctx,404,"NOT_FOUND","Posição não encontrada.");
- var events=new List<object>();var expected=AuditHash.Genesis;long seq=0;var valid=true;
+ var events=new List<object>();var expected=AuditHash.Genesis;long seq=0;var valid=true;var limited=false;
  await using var tx=await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead,ct);
- await using(var cmd=Cmd(conn,tx,"SELECT seq,action,canonical_text,previous_hash,hash,facts_text,actor_id,resource_id FROM audit_event WHERE workspace_id=@w ORDER BY seq LIMIT 1001",("w",s.Workspace)))
+ await using(var cmd=Cmd(conn,tx,"SELECT e.seq,e.action,e.canonical_text,e.previous_hash,e.hash,e.facts_text,e.actor_id,e.resource_id,e.occurred_at,a.display_name,a.role FROM audit_event e JOIN actor a ON a.workspace_id=e.workspace_id AND a.id=e.actor_id WHERE e.workspace_id=@w ORDER BY e.seq LIMIT 1001",("w",s.Workspace)))
  await using(var r=await cmd.ExecuteReaderAsync(ct)){while(await r.ReadAsync(ct)){
-  if(seq==1000){valid=false;break;}
+  if(events.Count==1000){valid=false;limited=true;break;}
   var n=r.GetInt64(0);var action=r.GetString(1);var canonical=r.GetString(2);var prev=r.GetString(3);var hash=r.GetString(4);var facts=r.GetString(5);
-  using var parsed=JsonDocument.Parse(canonical);var root=parsed.RootElement;
-  valid&=n==seq+1&&prev==expected&&AuditHash.Digest(canonical)==hash&&root.GetProperty("factsDigest").GetString()==AuditHash.Digest(facts)&&root.GetProperty("seq").GetInt64()==n&&root.GetProperty("previous").GetString()==prev&&root.GetProperty("action").GetString()==action&&root.GetProperty("workspace").GetString()==s.Workspace.ToString("D")&&root.GetProperty("actor").GetString()==r.GetGuid(6).ToString("D")&&root.GetProperty("resource").GetString()==r.GetGuid(7).ToString("D");
-  seq=n;expected=hash;events.Add(new{seq=n,action,hash,previousHash=prev});
+  try{
+   using var parsed=JsonDocument.Parse(canonical);var root=parsed.RootElement;
+   var at=root.GetProperty("occurredAt").GetDateTimeOffset();
+   var normalized=AuditHash.Canonical(s.Workspace,n,prev,r.GetGuid(6),action,r.GetGuid(7),at,AuditHash.Digest(facts));
+   valid&=n==seq+1&&prev==expected&&AuditHash.Digest(canonical)==hash&&normalized==canonical&&Math.Abs(at.UtcTicks-r.GetDateTime(8).Ticks)<=9;
+  }catch(Exception ex) when(ex is JsonException or KeyNotFoundException or InvalidOperationException or FormatException or ArgumentException){valid=false;}
+  seq=n;expected=hash;events.Add(new{seq=n,action,hash,previousHash=prev,occurredAt=r.GetDateTime(8),actorName=r.GetString(9),actorRole=r.GetString(10)});
  }}
  await using(var cmd=Cmd(conn,tx,"SELECT audit_seq,audit_head FROM workspace WHERE id=@w",("w",s.Workspace)))
  await using(var r=await cmd.ExecuteReaderAsync(ct)){valid&=await r.ReadAsync(ct)&&r.GetInt64(0)==seq&&r.GetString(1)==expected;}
- await tx.CommitAsync(ct);return Results.Ok(new{verified=valid,sequence=seq,head=expected,events,externalAnchor="NOT_IMPLEMENTED"});
+ await tx.CommitAsync(ct);return Results.Ok(new{verified=valid,sequence=seq,head=expected,events,verificationStatus=limited?"LIMIT_EXCEEDED":valid?"CONSISTENT_LOCAL":"DIVERGENT",externalAnchor="NOT_IMPLEMENTED",externalAnchorScope="PUBLIC_TESTNET_NOT_AVAILABLE"});
+
 });
 
  }

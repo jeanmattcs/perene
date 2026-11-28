@@ -13,7 +13,7 @@ builder.WebHost.ConfigureKestrel(o=>o.Limits.MaxRequestBodySize=32*1024);
 builder.Services.AddRateLimiter(o=>{
  o.RejectionStatusCode=429;
  o.OnRejected=async (context,ct)=>{if(context.Lease.TryGetMetadata(MetadataName.RetryAfter,out var retry))context.HttpContext.Response.Headers.RetryAfter=Math.Ceiling(retry.TotalSeconds).ToString(System.Globalization.CultureInfo.InvariantCulture);await context.HttpContext.Response.WriteAsJsonAsync(new{code="RATE_LIMITED",message="Muitas solicitações. Aguarde a renovação do limite e tente novamente."},ct);};
- o.GlobalLimiter=PartitionedRateLimiter.Create<HttpContext,string>(ctx=>RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>new FixedWindowRateLimiterOptions{PermitLimit=120,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));
+ o.GlobalLimiter=PartitionedRateLimiter.Create<HttpContext,string>(ctx=>RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>new FixedWindowRateLimiterOptions{PermitLimit=600,Window=TimeSpan.FromMinutes(1),QueueLimit=0}));
  o.AddPolicy("new-session",ctx=>RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString()??"unknown",_=>new FixedWindowRateLimiterOptions{PermitLimit=6,Window=TimeSpan.FromMinutes(10),QueueLimit=0}));
 });
 var trustedProxy=builder.Configuration["ReverseProxy:TrustedIp"];
@@ -40,7 +40,7 @@ app.Use(async(ctx,next)=>{
  }
  await next();
 });
-app.UseRateLimiter();app.UseDefaultFiles();app.UseStaticFiles();
+app.UseRateLimiter();app.UseDemoFairUse();app.UseDefaultFiles();app.UseStaticFiles();
 app.MapGet("/healthz",async(NpgsqlDataSource db,CancellationToken ct)=>{
  try{await using var cmd=db.CreateCommand("SELECT 1 FROM workspace LIMIT 1");await cmd.ExecuteScalarAsync(ct);return Results.Ok(new{status="ok"});}
  catch(NpgsqlException){return Results.StatusCode(503);}

@@ -20,3 +20,8 @@ Primeiro read models/privacidade e UI/demo P0, com piloto e gate público. Depoi
 ## Representação supervisionada e contrato local
 
 SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes, decisões e lacunas. contracts/README.md documenta AN02 no EVM local, ainda sem publicação pública. Ver BUILD_STATUS.md para resultados atuais.
+
+
+## Integração local e revisão da banca
+
+[ANCHOR_INTEGRATION_V1.md](ANCHOR_INTEGRATION_V1.md) documenta o worker local e seus limites. [JURY_RED_TEAM_V1.md](JURY_RED_TEAM_V1.md) consolida 20 achados, roteiro independente e gates de submissão. Nova jornada em /?view=demo; não publicação pública. Ver BUILD_STATUS.md para resultados observados.

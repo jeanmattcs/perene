@@ -34,3 +34,8 @@ Migration 011, perfil FINANCIAL_AUTHORIZER separado e quote_authorization por co
 ## Representação supervisionada
 
 Migration 012, representação imutável por versão e claim, aprovação vinculada ao destino supervisionado, ledger por conta segregada. Cotação monotônica por claim. A representação simples não supervisionada segue fora do escopo. Ver SUPERVISED_REPRESENTATION_V1.md. Contrato Solidity compilado e certificado em EVM local, sem publicação pública nem outbox.
+
+
+## Âncora EVM local e demo guiada
+
+Migration 013, 32 tabelas; role perene_anchor isolada, captura/outbox, CLI worker local e verificação de recibo/reorg. Não Sepolia pública, não daemon ou signer externo. Projeção de representação em lote no snapshot, cancelamento de consultas auxiliares na troca de perfil, trilha humana com atores/UTC e divergência explícita. Rate limiter agregado IP 600/min + workspace válido 150/min + anônimo IP 120/min, criação 6/10min; processo local. Ver ANCHOR_INTEGRATION_V1.md e JURY_RED_TEAM_V1.md.

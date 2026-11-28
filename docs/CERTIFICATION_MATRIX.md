@@ -89,3 +89,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## R12/H08 e AN02 local — evolução 28/11
 
 29/29 domínio, 31/31 suítes HTTP (23 existentes + 8 de representação), 20/20 replay, Chromium mobile de representação aprovado; instalação limpa 001–012 e replay 002–012. H08 testado no cenário supervisionado; H10 integral ainda pendente. AN02 local EVM aprovado, não testnet pública. Evidências e limites em BUILD_STATUS.md e SUPERVISED_REPRESENTATION_V1.md.
+
+
+## Regressão da âncora local e experiência guiada
+
+33/33 suítes HTTP, 29/29 domínio, 20/20 replay, 2/2 Chromium guiados simultâneos no mesmo IP, fresh 001–013 e replay 002–013 aprovados. AN01–AN06 exercitados no escopo EVM local, não rede pública. Ver BUILD_STATUS.md, ANCHOR_INTEGRATION_V1.md e JURY_RED_TEAM_V1.md. H10 integral e testes humanos/carga/deploy seguem pendentes.

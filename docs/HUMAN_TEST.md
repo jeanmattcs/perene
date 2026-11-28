@@ -17,3 +17,8 @@ Tempo por tarefa, acerto, erros, ajuda, compreensão, comentários anônimos. Ba
 
 ## Estado
 Automação Chromium anterior: A desktop registro/evento/escolha/aprovação/cotação/comprovantes e B mobile registro/parecer/bloqueio. Algumas etapas de evidência/quórum foram preparadas por HTTP para reduzir repetição; jornada integral sem ajuda ainda não demonstrada. Nenhum participante humano testou até a criação deste roteiro. Use local-data/human-observations.csv, não preencher com resultados inventados.
+
+
+## Atualização do piloto (jornada guiada)
+
+Abrir http://localhost:5080/?view=demo. O roteiro histórico acima descreve um baseline; Solaris agora está configurada e nega recebimento direto, não é desconhecida. A autorização financeira exata é uma etapa separada após emissão da cotação. Para o piloto rápido, usar o roteiro de JURY_RED_TEAM_V1.md: planejamento do zero, Almeida guiada até cotações e confirmação real de simulação, Duarte guiada até pareceres e contestação. Testar também a jornada de descoberta do convite e prova incompleta no modo livre. A preparação é feita por comandos reais fictícios; não há revisão humana real dos documentos. Não misturar resultados de cenário preparado com tempo de jornada integral. Medir compreensão e execução sem assistência, e comparar tarefas equivalentes com baseline manual. Nenhum participante humano testado; não preencher métricas fictícias.
