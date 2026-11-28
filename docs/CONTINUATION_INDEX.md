@@ -1,0 +1,12 @@
+# Perene — índice de continuidade (28/11/2026)
+Baseline de código: 0c39bd5. Esta rodada é documentação para implementação, sem alterações no código/schema, sem nova certificação P0 ou P1. Os resultados técnicos citados são do baseline; health 200 confirmado em 28/11. Não confundir metas e propostas com resultados.
+
+## Ordem de leitura
+1. PRODUCT_UX_V2.md — produto, referências, personas, design system, navegação, estado/ação, dados por papel, duas famílias e aceite visual.
+2. JURY_DEMO_V2.md — edital, experiência anônima, cenários guiado/livre, rastreabilidade, pitch e gate de submissão.
+3. ENGINEERING_AUDIT_V2.md — arquitetura atual, evidências e riscos, invariantes, plano de segurança e gates.
+4. P1_EXECUTION_V2.md — backlog ordenado, contratos e testes R11–R15 e AN01–06; bloqueadores, cortes e definição de pronto.
+5. ARCHITECTURE_CURRENT.md / CERTIFICATION_MATRIX.md / BUILD_STATUS.md / HUMAN_TEST.md — implementação comprovada, matriz histórica e roteiro de piloto.
+Documentação histórica preservada na pasta original do projeto, incluindo DESIGN, UX_REFINEMENT, REQUIREMENTS, DOMAIN, ENGINEERING, EXECUTION, PITCH, AUDIT_ANCHOR e EDITAL; não sobrescrever decisões nem publicar notas preparatórias sem confirmar admissibilidade. Fontes oficiais: Edital_Hacklab_Glina_2026.pdf e desafios-v3.pdf. Os arquivos V2 refinam apresentação e plano, não substituem requisitos oficiais.
+## Decisão de continuidade
+Primeiro read models/privacidade e UI/demo P0, com piloto e gate público. Depois preflight e jurisdição, substituição de guardiões, representação, âncora opcional e mercado condicionado a escopo. É possível desenvolver P1 localmente mantendo baseline funcional; nunca declarar P0 publicado ou certificado integralmente antes dos gates. Não refatorar novamente toda arquitetura. Sem IA no runtime; declarar assistência de IA na implementação. Sem dados reais, mainnet ou gasto obrigatório.

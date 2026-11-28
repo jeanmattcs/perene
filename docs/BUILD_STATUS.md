@@ -28,3 +28,8 @@ Ver CERTIFICATION_MATRIX.md e HUMAN_TEST.md. 24 tabelas, migrations 004/005, run
 ## Refatoração arquitetural — 28/11/2026
 
 Baseline Git local 97ae2bc preservado. Quatro projetos C#: API, Application, Domain e Infrastructure. Sessões, SQL e auditoria compartilhados, execução financeira por porta/adaptador, endpoints por contexto, frontend por features e cliente compartilhado. Registro histórico consulta em lote. Migrations 006–008: termos/preço versionados, reserva explícita, constraints diferidas por lote/ordem, manutenção TTL administrativa. 26 tabelas. 23/23 domínio, 16/16 suítes HTTP (local-data/cert-20261128-101702), 2/2 Chromium no pacote Release com CSP ativa, fresh migrations 001–008 e replay 002–008 em banco descartável (removido após teste). Build C# 0 erros/avisos, TypeScript/Vite e publish Release aprovados; SDK/lockfiles fixados. Sem deploy externo. Baseline de desempenho anterior não representa esta revisão. Camada de aplicação ainda parcial: regras e SQL permanecem em alguns handlers; não declarar Clean Architecture integral. Não foi realizada limpeza em massa: teste de TTL removeu somente fixture sintética criada para isso. Testes humanos, P1, operação de produção, licenças/admissibilidade continuam pendentes. Ver ARCHITECTURE_CURRENT.md.
+
+
+## Documentação vigente de continuidade — 28/11/2026
+
+A consolidação da estratégia de produto/UI/UX, demo da banca, auditoria e P1 está em `D:\PereneDev\perene\docs\CONTINUATION_INDEX.md` e nos quatro arquivos V2 indicados. Baseline técnico 0c39bd5; revisão documental somente. Nenhuma funcionalidade P1 ou redesign foi implementado nesta rodada; não há piloto humano nem publicação externa. Preservar notas históricas e confirmar admissibilidade do material pré-janela antes de submissão.

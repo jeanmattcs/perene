@@ -25,3 +25,8 @@ Abrir http://127.0.0.1:5080/ no computador. Ler docs/HUMAN_TEST.md e docs/CERTIF
 ## Arquitetura vigente
 
 Ver docs/ARCHITECTURE_CURRENT.md. SDK e dependências fixados; iniciar com start-local.ps1; regressão com tests/certify.ps1 -LeaveRunning; pacote Release com publish-local.ps1; cleanup-expired.ps1 lista candidatos por padrão (remoção explícita com -Apply). Nenhum deploy público efetuado.
+
+
+## Próxima implementação
+
+Consultar [docs/CONTINUATION_INDEX.md](docs/CONTINUATION_INDEX.md) para o contrato de produto, UX, avaliação, auditoria e plano P1. Documentação não equivale a funcionalidades implementadas.
