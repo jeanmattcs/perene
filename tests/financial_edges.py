@@ -13,6 +13,8 @@ finally:db("UPDATE position SET price_cents=1000 WHERE workspace_id='"+w+"' AND 
 assert db("SELECT count(*) FROM settlement_order WHERE workspace_id='"+w+"'")==before_order
 assert db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")==before_audit
 print('PASS T22 changed price rejects old quote without mutation')
+q3=post('/claims/'+c2+'/quotes',expected=201)
+before_audit=db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")
 reserve=db("SELECT balance FROM account WHERE workspace_id='"+w+"' AND code='RESERVE' AND asset='USD_CENTS'")
 db("UPDATE account SET balance=0 WHERE workspace_id='"+w+"' AND code='RESERVE' AND asset='USD_CENTS'")
 try:

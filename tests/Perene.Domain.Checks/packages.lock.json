@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "perene.application": {
+        "type": "Project",
+        "dependencies": {
+          "Perene.Domain": "[1.0.0, )"
+        }
+      },
+      "perene.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

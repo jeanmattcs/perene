@@ -1,3 +1,4 @@
+using Perene.Application;
 using Perene.Domain;
 int count=0,failures=0;
 void Assert(bool v){if(!v)throw new Exception("Assertion failed");}
@@ -29,4 +30,7 @@ Check("minor cannot receive directly",()=>{var d=JurisdictionPolicy.Evaluate("AS
 Check("unknown jurisdiction fail closed",()=>Assert(JurisdictionPolicy.Evaluate("AST","SOL",adult,date,[ast,mer],approved,true).Outcome=="REVIEW_REQUIRED"));
 Check("unclaimed case not eligible",()=>Assert(JurisdictionPolicy.Evaluate("AST","AST",adult,date,[ast,mer],approved,false).Outcome=="REVIEW_REQUIRED"));
 Check("new configured jurisdiction denial",()=>{var sol=new PolicyConfig("SOL",1,new DateOnly(2026,1,1),["RESIDENCE"],"deny",false,30,[],["SOL-1"]);Assert(JurisdictionPolicy.Evaluate("AST","SOL",adult,date,[ast,mer,sol],approved,true).Outcome=="DENIED");});
+Check("versioned terms exact maturity",()=>{var terms=new FinancialTerms("DEMO",1,180,500,new DateOnly(2026,8,30));Assert(terms.Calculate("REDEMPTION",9600,1000,new DateOnly(2027,2,25)).FeeCents==480000);Assert(terms.Calculate("REDEMPTION",9600,1000,new DateOnly(2027,2,26)).FeeCents==0);});
+Check("ledger plan separates assets",()=>{var entries=SettlementPlan.Build("REDEMPTION",Guid.NewGuid(),9600,new Redemption(9600000,480000,9120000));Assert(entries.Count==5&&entries.GroupBy(e=>e.Asset).All(g=>g.Sum(e=>e.Delta)==0));});
+Check("case progress and terminal precedence",()=>{Assert(CaseProgress.Project(false,2,0,"APPROVED",2,0,true,true,false)=="CONTEST_WINDOW");Assert(CaseProgress.Project(false,2,0,"APPROVED",2,0,true,true,true)=="READY");Assert(CaseProgress.Project(false,2,2,"APPROVED",2,0,true,true,true)=="SETTLED");Assert(CaseProgress.Project(false,2,1,"APPROVED",2,1,true,true,true)=="ON_HOLD");});
 Console.WriteLine($"{count-failures}/{count} checks passed");return failures==0?0:1;

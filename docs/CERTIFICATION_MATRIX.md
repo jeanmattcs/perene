@@ -74,3 +74,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 - 15/15 execuções de suítes HTTP (9 regressão + 3 disputa + 2 escolha/rate + 1 autorização), 20/20 grupos domínio, 20 pareceres históricos, 5 negações SQL, 2/2 browser. Contagens sobrepostas, não equivalem a 52 cenários únicos ou cobertura percentual.
 - Gate: **liberado para piloto humano local com dados fictícios**, não para produção/submissão. P1 e testes AN01–AN06 pendentes. P0 técnico: fluxos centrais executáveis; resta validação humana, revisão de logs, matriz completa de permissão/privacidade, limites e limpeza TTL de dados, carga sustentada, operação de deploy e regras/termos do edital. Nenhuma aprovação legal ou humana inferida.
 
+
+
+## Regressão da arquitetura revisada
+
+23/23 domínio; 16/16 suítes HTTP em runtime restrito, inclusive arquitetura (ordem sem lote, lote vazio/desequilibrado, mudança ABA de preço, proteção terminal, manutenção TTL controlada); 2/2 Chromium Release, CSP. Schema limpo e reaplicação aprovados. Ver ARCHITECTURE_CURRENT.md e evidências locais cert-20261128-101702. Mantêm-se lacunas P1, piloto humano e deploy/edital.

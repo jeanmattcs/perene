@@ -20,3 +20,8 @@ Migration 002/003, jornada de registro até parecer, 20/20 domínio e 7/7 + 9/9 
 ## Piloto humano local
 
 Abrir http://127.0.0.1:5080/ no computador. Ler docs/HUMAN_TEST.md e docs/CERTIFICATION_MATRIX.md. Ambiente fictício com portabilidade/resgate, contestação, revogação e relógio de demo. Usuário PostgreSQL perene_runtime; provision-runtime.ps1 após migrations. Nenhum teste humano ainda. Não publicar sem gates de edital/licenças/deploy.
+
+
+## Arquitetura vigente
+
+Ver docs/ARCHITECTURE_CURRENT.md. SDK e dependências fixados; iniciar com start-local.ps1; regressão com tests/certify.ps1 -LeaveRunning; pacote Release com publish-local.ps1; cleanup-expired.ps1 lista candidatos por padrão (remoção explícita com -Apply). Nenhum deploy público efetuado.

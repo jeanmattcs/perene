@@ -1,18 +1,12 @@
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
-$env:DOTNET_CLI_HOME='D:\PereneDev\home'
-$env:NUGET_PACKAGES='D:\PereneDev\nuget'
-$env:TEMP='D:\PereneDev\tmp'
-$env:TMP=$env:TEMP
-$env:npm_config_cache='D:\PereneDev\npm-cache'
-$env:DOTNET_CLI_TELEMETRY_OPTOUT='1'
+. (Join-Path $PSScriptRoot 'dev-env.ps1')
 $env:ASPNETCORE_ENVIRONMENT='Development'
-$d='D:\PereneDev\dotnet\dotnet.exe'
-if(!(Test-Path $d)){throw 'SDK .NET ausente'}
-if(!(Test-Path '.env')){throw 'Configure .env local antes de iniciar.'}
+$d=$dotnet
+if(!(Test-Path '.env')){[IO.File]::WriteAllText((Join-Path $PSScriptRoot '.env'),'PERENE_DB_PASSWORD='+[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N'),[Text.UTF8Encoding]::new($false))}
 $env:PERENE_DB_PASSWORD=([IO.File]::ReadAllText((Join-Path $PSScriptRoot '.env')).Trim() -split '=',2)[1]
 if($env:PERENE_DB_PASSWORD -notmatch '^[a-f0-9]{64}$'){throw 'Senha de desenvolvimento invalida.'}
-if((Get-PSDrive C).Free -lt 1GB){Write-Warning 'Disco C: criticamente cheio. Libere espaco antes de iniciar Docker ou novos builds.'; throw 'Insufficient system disk space'}
+if((Get-PSDrive -Name (C:.TrimEnd(':'))).Free -lt 1GB){Write-Warning 'Disco C: criticamente cheio. Libere espaco antes de iniciar Docker ou novos builds.'; throw 'Insufficient system disk space'}
 docker compose -p perene-dev up -d --wait db
 if($LASTEXITCODE -ne 0){throw 'Banco indisponivel'}
 Get-Content -LiteralPath 'db/002_succession.sql' -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1
@@ -23,6 +17,7 @@ Get-Content -LiteralPath 'db/004_settlement.sql' -Raw -Encoding UTF8 | docker co
 if($LASTEXITCODE -ne 0){throw 'Migration 004 failed'}
 Get-Content -LiteralPath 'db/005_runtime_security.sql' -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1
 if($LASTEXITCODE -ne 0){throw 'Migration 005 failed'}
+foreach($migration in @('006_financial_integrity.sql','007_funding.sql','008_maintenance.sql')){ Get-Content -LiteralPath ('db/'+$migration) -Raw -Encoding UTF8 | docker compose -p perene-dev exec -T db psql -U perene_dev -d perene -v ON_ERROR_STOP=1; if($LASTEXITCODE -ne 0){throw ('Migration failed: '+$migration)} }
 & .\provision-runtime.ps1
 $runtimePassword=[IO.File]::ReadAllText((Join-Path $PSScriptRoot '.runtime.local')).Trim()
 Push-Location frontend

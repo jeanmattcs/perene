@@ -1,12 +1,8 @@
-param([string[]]$Suites=@('smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first'),[switch]$LeaveRunning)
+param([string[]]$Suites=@('security_smoke','smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first','financial_edges','dispute_concurrent','dispute_dispute_first','dispute_execute_first','choice_and_idempotency','rate_smoke','authorization_matrix','architecture_smoke'),[switch]$LeaveRunning)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
-$env:DOTNET_ROOT='D:\PereneDev\dotnet'
-$env:DOTNET_CLI_HOME='D:\PereneDev\home'
-$env:NUGET_PACKAGES='D:\PereneDev\nuget'
-$env:TEMP='D:\PereneDev\tmp'
-$env:TMP=$env:TEMP
+. (Join-Path $root 'dev-env.ps1')
 $env:ASPNETCORE_ENVIRONMENT='Development'
 $env:PERENE_DB_PASSWORD=([IO.File]::ReadAllText((Join-Path $root '.env')).Trim() -split '=',2)[1]
 $runtimePassword=[IO.File]::ReadAllText((Join-Path $root '.runtime.local')).Trim()

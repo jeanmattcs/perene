@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.0",
+        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA=="
+      },
+      "perene.application": {
+        "type": "Project",
+        "dependencies": {
+          "Perene.Domain": "[1.0.0, )"
+        }
+      },
+      "perene.domain": {
+        "type": "Project"
+      },
+      "perene.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "Npgsql": "[10.0.0, )",
+          "Perene.Application": "[1.0.0, )",
+          "Perene.Domain": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
