@@ -1,0 +1,32 @@
+from pathlib import Path
+base=Path(__file__).with_name('settlement_smoke.py').read_text(encoding='utf-8')
+exec(base.split('switch(clara);q1=')[0])
+w=db("SELECT workspace_id FROM succession_case WHERE id='"+str(uuid.UUID(case_id))+"'")
+before=db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")
+switch(op)
+evidence_id=req('/succession')['evidence'][0]['id']
+post('/invitations/claim',{'invitationId':key()},403)
+post(case+'/attestations',{'expectedSharedRevision':1,'decision':'CONFIRM'},403)
+post('/claims/'+c1+'/choice',{'action':'PORTABILITY'},403)
+post('/claims/'+c1+'/quotes',expected=403)
+post('/claims/'+c1+'/execute',{'quoteId':key(),'idempotencyKey':key()},403)
+post(case+'/disputes',{'reason':'BENEFICIARY_CONFLICT'},403)
+post(case+'/revoke',expected=403)
+post(pos+'/instructions',{'expectedVersion':1,'allocations':[],'guardianIds':[],'text':''},401)
+switch(clara)
+post('/cases',{'positionId':s['positionId'],'expectedVersion':1,'eventFixture':'DEATH_REPORTED'},403)
+post(case+'/invitations',{'claimId':c2},403)
+post('/evidence/'+evidence_id+'/review',{'decision':'APPROVED'},403)
+post(case+'/opinions',{'expectedVersion':1},403)
+post(case+'/windows',{'claimId':c1,'opinionId':opinions[c1]['id']},403)
+post('/claims/'+c1+'/approve',expected=403)
+post('/demo/clock',{'step':'DAY'},403)
+post(case+'/resolve',{'fixture':'VALID_RESOLUTION_FIXTURE'},403)
+post(case+'/evidence',{'claimId':c2,'kind':'IDENTITY','fixtureId':'VALID_FIXTURE'},403)
+post('/demo/role',{'actorId':key()},404)
+switch(g[0]);post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},403)
+req(case+'/opinions',expected=403)
+v=req(case+'/settlement');assert v['claims']==[] and v['balances']==[]
+assert db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")==before
+assert db("SELECT count(*) FROM settlement_order WHERE workspace_id='"+w+"'")=='0'
+print('PASS 20 denied read/write requests across 18 routes; no audit or settlement mutation')

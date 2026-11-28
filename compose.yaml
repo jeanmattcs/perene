@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: perene
+      POSTGRES_USER: perene_dev
+      POSTGRES_PASSWORD: ${PERENE_DB_PASSWORD:?Set local password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ./local-data/postgres:/var/lib/postgresql/data
+      - ./db/001_registry.sql:/docker-entrypoint-initdb.d/001_registry.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perene_dev -d perene"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

@@ -1,0 +1,26 @@
+\set ON_ERROR_STOP on
+BEGIN;
+DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='perene_runtime') THEN CREATE ROLE perene_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF; END $$;
+ALTER ROLE perene_runtime PASSWORD :'runtime_password';
+ALTER ROLE perene_runtime NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM perene_runtime;
+REVOKE ALL PRIVILEGES ON SCHEMA public FROM perene_runtime;
+GRANT CONNECT ON DATABASE perene TO perene_runtime;
+GRANT USAGE ON SCHEMA public TO perene_runtime;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO perene_runtime;
+GRANT INSERT ON workspace,actor,demo_session,position,instruction,allocation,guardian_member,audit_event,succession_case,claim,invitation,evidence,attestation,opinion,dispute,contest_window,approval,quote,account,settlement_order,ledger_batch,ledger_entry TO perene_runtime;
+GRANT UPDATE(audit_seq,audit_head,demo_now,expires_at) ON workspace TO perene_runtime;
+GRANT UPDATE(version) ON position TO perene_runtime;
+GRANT UPDATE(active) ON instruction TO perene_runtime;
+GRANT UPDATE(used_at,revoked_at) ON invitation TO perene_runtime;
+GRANT UPDATE(status,reviewed_by,reviewed_at) ON evidence TO perene_runtime;
+GRANT UPDATE(state,identity_revision) ON claim TO perene_runtime;
+GRANT UPDATE(version,shared_revision,revoked_at) ON succession_case TO perene_runtime;
+GRANT UPDATE(resolved_at) ON attestation TO perene_runtime;
+GRANT UPDATE(resolved_at,resolved_by,resolution) ON dispute TO perene_runtime;
+GRANT UPDATE(invalidated_at) ON contest_window TO perene_runtime;
+GRANT UPDATE(revoked_at,approved_at,approved_by,expires_at) ON approval TO perene_runtime;
+GRANT UPDATE(balance) ON account TO perene_runtime;
+GRANT DELETE ON demo_session TO perene_runtime;
+GRANT EXECUTE ON FUNCTION public.perene_lock_policy_catalog() TO perene_runtime;
+COMMIT;
