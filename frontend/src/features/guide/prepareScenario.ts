@@ -22,7 +22,42 @@ type Opinion = {
   decision: { outcome: string; requiredDestination: string };
 };
 export type Scenario = 'A' | 'B';
-export async function prepareScenario(scenario: Scenario, progress: (message: string) => void) {
+export type Checkpoint = {
+  step: number;
+  title: string;
+  description: string;
+  action: string;
+  role: string;
+  rows?: { label: string; value: string }[];
+  docId?: string;
+  tone?: 'warning' | 'success';
+  result?: string;
+};
+type Walkthrough = (checkpoint: Checkpoint) => Promise<void>;
+type Quote = {
+  id: string;
+  action: string;
+  units: number;
+  grossCents: number;
+  feeCents: number;
+  netCents: number;
+  authorized?: boolean;
+};
+type Receipt = {
+  action: string;
+  units: number;
+  grossCents: number;
+  feeCents: number;
+  netCents: number;
+};
+const usd = (c: number) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(c / 100);
+const qty = (n: number) => n.toLocaleString('pt-BR') + ' cotas';
+export async function prepareScenario(
+  scenario: Scenario,
+  progress: (message: string) => void,
+  walkthrough?: Walkthrough,
+) {
   // Only explicit application rate-limit responses are safe to retry: the handler never ran.
   // Do not retry network failures, 5xx, or conflicts (the mutation may already have committed).
   let stage = '';
@@ -82,6 +117,22 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     },
     session.csrfToken,
   );
+  if (walkthrough) {
+    await walkthrough({
+      step: 1,
+      role: 'Titular do patrimônio',
+      title: 'A vontade já está registrada',
+      description:
+        'A Perene guardou a distribuição e criou um termo com assinatura de demonstração. Uma alteração futura gera uma nova versão, sem apagar a anterior.',
+      rows: [
+        { label: first.name, value: scenario === 'A' ? '60%' : '50%' },
+        { label: second.name, value: scenario === 'A' ? '40%' : '50%' },
+        { label: 'Pessoas de confiança', value: '3 selecionadas' },
+      ],
+      action: 'Comunicar o falecimento fictício',
+      tone: 'success',
+    });
+  }
   let ctx = await get<Context>('/demo/context');
   const role = (r: string) => {
     const a = ctx.actors.find((x) => x.role === r);
@@ -111,12 +162,47 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     eventFixture: 'DEATH_REPORTED',
   });
   const cp = '/cases/' + k.id;
+  if (walkthrough) {
+    const invalid = await post<{ id: string }>(cp + '/evidence', {
+      claimId: null,
+      kind: 'DEATH',
+      fixtureId: 'TAMPERED_FIXTURE',
+    });
+    await sw(op);
+    await walkthrough({
+      step: 2,
+      role: 'Operador do cartório',
+      title: 'Este documento foi adulterado',
+      description:
+        'O assessor apresentou uma certidão fictícia cujo conteúdo mudou após a assinatura. Examine o documento: a aprovação está bloqueada pela validação do servidor.',
+      docId: invalid.id,
+      tone: 'warning',
+      action: 'Rejeitar e solicitar correção',
+      result: 'O processo não pode prosseguir com uma certidão inválida.',
+    });
+    await post('/evidence/' + invalid.id + '/review', {
+      decision: 'REJECTED',
+      reason: 'SIGNATURE_INVALID',
+    });
+    await sw(advisor);
+  }
   const death = await post<{ id: string }>(cp + '/evidence', {
     claimId: null,
     kind: 'DEATH',
     fixtureId: 'VALID_FIXTURE',
   });
   await sw(op);
+  if (walkthrough)
+    await walkthrough({
+      step: 2,
+      role: 'Operador do cartório',
+      title: 'Agora revise a certidão corrigida',
+      description:
+        'O assessor enviou uma nova versão. Compare o nome e a data do evento. A assinatura íntegra não comprova por si só a realidade do óbito; a decisão cabe ao operador fictício.',
+      docId: death.id,
+      action: 'Conferi os dados: aprovar documento',
+      tone: 'success',
+    });
   await post('/evidence/' + death.id + '/review', { decision: 'APPROVED' });
   const initial = await get<View>('/succession');
   const claim = (actor: Actor) => {
@@ -126,6 +212,35 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
   };
   const c1 = claim(first),
     c2 = claim(second);
+  if (walkthrough)
+    await walkthrough({
+      step: 3,
+      role: 'Operador do cartório',
+      title: 'Encontrar quem tem direito',
+      description:
+        'Os beneficiários ainda precisam receber um convite individual e confirmar a identidade. Um contato desatualizado não pode revelar o patrimônio a terceiros.',
+      rows: [
+        { label: first.name, value: 'Convite individual' },
+        { label: second.name, value: 'Contato principal desatualizado' },
+      ],
+      action: 'Testar comunicação com os beneficiários',
+    });
+  if (walkthrough) {
+    const failed = await post<{ sent: boolean }>(cp + '/invitations', {
+      claimId: c2,
+      channel: 'PRIMARY',
+    });
+    if (failed.sent) throw new Error('O cenário de contato não apresentou a falha esperada.');
+    await walkthrough({
+      step: 3,
+      role: 'Operador do cartório',
+      title: 'O primeiro contato falhou',
+      description:
+        'A tentativa ficou registrada no histórico. Nenhum convite foi entregue pelo contato desatualizado. Vamos usar a caixa de entrada privada fictícia, sem enviar mensagens reais.',
+      tone: 'warning',
+      action: 'Usar canal alternativo e verificar identidades',
+    });
+  }
   for (const [actor, id] of [
     [first, c1],
     [second, c2],
@@ -155,6 +270,15 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     await sw(op);
     for (const id of proofs) await post('/evidence/' + id + '/review', { decision: 'APPROVED' });
   }
+  if (walkthrough)
+    await walkthrough({
+      step: 4,
+      role: 'Pessoas de confiança',
+      title: 'Uma pessoa sozinha não decide',
+      description:
+        'Os beneficiários já apresentaram os comprovantes e foram revisados. Agora duas das três pessoas de confiança precisam confirmar o evento. A demonstração registra as duas confirmações em perfis distintos.',
+      action: 'Registrar confirmações e aplicar regras',
+    });
   report('Registrando as duas confirmações independentes');
   for (const g of guards.slice(0, 2)) {
     await sw(g);
@@ -203,7 +327,60 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     o2.decision.outcome !== (scenario === 'A' ? 'ELIGIBLE' : 'DENIED')
   )
     throw new Error('O parecer não corresponde ao cenário esperado.');
+  if (walkthrough)
+    await walkthrough({
+      step: 4,
+      role: 'Operador do cartório',
+      title: scenario === 'A' ? 'Os dois pedidos podem avançar' : 'As regras protegem quem precisa',
+      description:
+        scenario === 'A'
+          ? 'Os pareceres foram emitidos com base nas provas revisadas e regras das jurisdições fictícias. Isso ainda não autoriza movimentar bens.'
+          : 'Lia é menor e só pode receber por meio de uma conta supervisionada. Theo está sujeito a uma regra que impede o recebimento direto. Nenhuma saída foi feita.',
+      rows: [
+        {
+          label: first.name,
+          value:
+            o1.decision.requiredDestination === 'SUPERVISED'
+              ? 'Conta supervisionada'
+              : 'Condições atendidas',
+        },
+        {
+          label: second.name,
+          value: o2.decision.outcome === 'DENIED' ? 'Recebimento impedido' : 'Condições atendidas',
+        },
+      ],
+      action:
+        scenario === 'A' ? 'Preparar as duas formas de recebimento' : 'Testar uma contestação',
+      tone: 'success',
+    });
   if (scenario === 'B') {
+    if (walkthrough) {
+      await sw(role('HOLDER'));
+      await post(cp + '/disputes', { reason: 'BENEFICIARY_CONFLICT' });
+      const blocked = await get<View & { contests: number; state: string }>('/succession');
+      if (!blocked.contests || blocked.state !== 'ON_HOLD')
+        throw new Error('Não foi possível confirmar o bloqueio do processo.');
+      await walkthrough({
+        step: 5,
+        role: 'Titular do patrimônio',
+        title: 'Contestação registrada: processo bloqueado',
+        description:
+          'O sistema impede as movimentações pendentes até a resolução do conflito. Nenhuma transferência foi executada.',
+        rows: [
+          { label: 'Situação', value: 'Em revisão por contestação' },
+          { label: 'Contestações abertas', value: String(blocked.contests) },
+        ],
+        tone: 'warning',
+        action: 'Conferir histórico e terminar',
+      });
+      return {
+        caseId: k.id,
+        scenario,
+        actorId: ctx.actorId,
+        checkpoint: 'GUIDED_COMPLETE',
+        prepared: 'Contestação registrada, processo bloqueado e nenhum patrimônio transferido.',
+      };
+    }
     // Stop before any contest window or payment. Judge sees permitted supervised path vs explicit denial.
     return {
       caseId: k.id,
@@ -233,6 +410,91 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
   await sw(second);
   await post('/claims/' + c2 + '/quotes');
   await sw(fin);
+  if (walkthrough) {
+    for (const [actor, id] of [
+      [first, c1],
+      [second, c2],
+    ] as const) {
+      await sw(fin);
+      const q = (await get<{ quote: Quote | null }>('/claims/' + id + '/quotes/current')).quote;
+      if (!q) throw new Error('A proposta de recebimento não está disponível.');
+      const rows = [
+        { label: 'Beneficiário', value: actor.name },
+        { label: 'Cotas', value: qty(q.units) },
+        ...(q.action === 'REDEMPTION'
+          ? [
+              { label: 'Valor bruto', value: usd(q.grossCents) },
+              { label: 'Penalidade', value: usd(q.feeCents) },
+              { label: 'Valor líquido', value: usd(q.netCents) },
+            ]
+          : [{ label: 'Forma de recebimento', value: 'Manter as cotas, sem crédito em dinheiro' }]),
+      ];
+      await walkthrough({
+        step: 5,
+        role: 'Autorizador financeiro',
+        title: 'Confira a proposta de ' + actor.name,
+        description:
+          'Esta é a proposta calculada pela API. Autorizar não transfere nada: o beneficiário ainda precisa confirmar.',
+        rows,
+        action: 'Autorizar esta proposta',
+      });
+      await post('/quotes/' + q.id + '/authorize');
+      await sw(actor);
+      const authorized = (await get<{ quote: Quote | null }>('/claims/' + id + '/quotes/current'))
+        .quote;
+      if (!authorized?.authorized || authorized.id !== q.id)
+        throw new Error('A autorização não foi confirmada.');
+      await walkthrough({
+        step: 5,
+        role: actor.name + ' · beneficiário',
+        title: 'A decisão final é do beneficiário',
+        description:
+          'A autorização independente foi registrada. Agora confirme a operação fictícia; nenhum dinheiro real será movimentado.',
+        rows,
+        action: 'Confirmar e executar simulação',
+        tone: 'success',
+      });
+      await post('/claims/' + id + '/execute', {
+        quoteId: q.id,
+        idempotencyKey: crypto.randomUUID(),
+      });
+      const settlement = await get<{ claims: { claimId: string; receipt: Receipt | null }[] }>(
+        cp + '/settlement',
+      );
+      const receipt = settlement.claims.find((x) => x.claimId === id)?.receipt;
+      if (!receipt)
+        throw new Error(
+          'O comprovante não está disponível. Confira o processo antes de tentar novamente.',
+        );
+      await walkthrough({
+        step: 5,
+        role: actor.name + ' · beneficiário',
+        title: 'Comprovante emitido',
+        description:
+          'A movimentação simulada foi registrada e o comprovante veio da operação concluída no servidor.',
+        rows: [
+          { label: 'Cotas', value: qty(receipt.units) },
+          ...(receipt.action === 'REDEMPTION'
+            ? [{ label: 'Valor líquido', value: usd(receipt.netCents) }]
+            : [{ label: 'Resultado', value: 'Cotas mantidas' }]),
+        ],
+        action:
+          actor.id === first.id
+            ? 'Continuar com o próximo beneficiário'
+            : 'Conferir histórico e terminar',
+        tone: 'success',
+      });
+    }
+    await sw(role('HOLDER'));
+    return {
+      caseId: k.id,
+      scenario,
+      actorId: ctx.actorId,
+      checkpoint: 'GUIDED_COMPLETE',
+      prepared:
+        'As duas operações fictícias foram confirmadas por seus beneficiários e os comprovantes foram emitidos.',
+    };
+  }
   return {
     caseId: k.id,
     scenario,

@@ -17,7 +17,7 @@ createRoot(document.getElementById('root')!).render(
     <ActPage />
   ) : view === 'evidence' ? (
     <EvidencePage />
-  ) : view === 'demo' ? (
+  ) : view === 'demo' || !view ? (
     <Guide />
   ) : view === 'succession' ? (
     <Succession />

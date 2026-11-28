@@ -46,11 +46,11 @@ export function VerificationPage() {
       <Header />
       <main className="guide">
         <section className="panel">
-          <p className="eyebrow">VERIFICAÇÃO INDEPENDENTE NO NAVEGADOR</p>
+          <p className="eyebrow">TESTE RÁPIDO · DOCUMENTOS</p>
           <h1>Confira a integridade de um documento</h1>
           <p>
-            Experimente uma amostra fictícia, sem acesso a dados de outra sessão. A chave pública
-            deste exemplo é temporária; não certifica identidade ou validade jurídica.
+            Primeiro, verifique o original. Depois, escolha a cópia adulterada: apenas o nome muda,
+            mas a assinatura deixa de corresponder. Nenhum documento real é utilizado.
           </p>
           <button disabled={!sample} className="primary" onClick={() => void verify(false)}>
             Verificar documento original
@@ -72,7 +72,17 @@ export function VerificationPage() {
                 : 'Adulteração detectada: assinatura ou digest não corresponde.'}
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {result !== null && (
+            <p className="note">
+              A assinatura indica se o conteúdo foi alterado. Ela não comprova a veracidade jurídica
+              de um documento.
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
           <a className="nav-link" href="/?view=demo">
             Voltar à demonstração
           </a>

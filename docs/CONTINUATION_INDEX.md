@@ -52,3 +52,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Cartorio V1
 [CARTORIO_PRODUCT_V1.md](CARTORIO_PRODUCT_V1.md) consolida as sete funcionalidades de produto, ADR A21-A25, diagramas, matriz de acesso, roteiro e resultados. A regressao e a entrega local constam no BUILD_STATUS.md; nao assumir deploy publico.
+
+## Interface da banca V2
+[JURY_EXPERIENCE_V2.md](JURY_EXPERIENCE_V2.md): jornada interativa, arquitetura de informação, linguagem, erros e testes do navegador. O núcleo do cartório permanece congelado.

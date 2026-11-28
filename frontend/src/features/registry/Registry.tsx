@@ -194,7 +194,10 @@ export default function Registry() {
               <div>
                 <p className="eyebrow">SEU PLANEJAMENTO</p>
                 <h1>{position.name}</h1>
-                <p>Organize as instruções de continuidade da sua posição fictícia.</p>
+                <p>
+                  Passo 1: escolha os beneficiários, distribua 100% das cotas e registre a vontade
+                  do titular.
+                </p>
               </div>
               <button
                 disabled={busy}
@@ -279,6 +282,14 @@ export default function Registry() {
                     placeholder="Use apenas informações fictícias."
                   />
                 </label>
+                {total !== 10000 && (
+                  <p className="note">
+                    A distribuição deve somar exatamente 100%. Ajuste os percentuais para publicar.
+                  </p>
+                )}
+                {guardians.length !== 3 && (
+                  <p className="note">Selecione três pessoas de confiança para continuar.</p>
+                )}
                 <button
                   className="primary"
                   disabled={busy || total !== 10000 || guardians.length !== 3}
@@ -292,6 +303,13 @@ export default function Registry() {
                 <button type="button" disabled={busy} onClick={() => void reload()}>
                   Recarregar
                 </button>
+                {position.version > 0 && (
+                  <p>
+                    <a className="guide-link" href="/?view=succession">
+                      Continuar para o processo sucessório
+                    </a>
+                  </p>
+                )}
                 {notice && (
                   <p role="status" className="success">
                     {notice}

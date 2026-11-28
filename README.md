@@ -50,3 +50,6 @@ Sem autenticação institucional real, validação jurídica, documentos reais, 
 
 ## Cartorio documental
 [Produto cartorial V1](docs/CARTORIO_PRODUCT_V1.md): evidencias sinteticas assinadas e validadas, revisao humana, termo/protocolo/parecer/recibo, dossie, contatos e pendencias. Em `/?view=verify` confira original e adulterado sem sessao; atos privados tem QR autorizado e impressao/salvar PDF. Assinatura do emissor ficticio, sem validade juridica.
+
+## Experiência principal da banca
+A página inicial abre a demonstração interativa: escolha Almeida ou Duarte e acompanhe decisões explicadas. O modo livre permanece disponível. Consulte [JURY_EXPERIENCE_V2](docs/JURY_EXPERIENCE_V2.md).

@@ -50,7 +50,13 @@ export const issueLabels: Record<string, string> = {
   DOCUMENT_INVALID: 'Documento ilegível',
 };
 
-export default function DocumentPreview({ id }: { id: string }) {
+export default function DocumentPreview({
+  id,
+  onReady,
+}: {
+  id: string;
+  onReady?: (ready: boolean) => void;
+}) {
   const [detail, setDetail] = useState<DocumentDetail | null>(null);
   const [valid, setValid] = useState<boolean | null>(null);
   const [error, setError] = useState('');
@@ -74,6 +80,9 @@ export default function DocumentPreview({ id }: { id: string }) {
       });
     return () => abort.abort();
   }, [id]);
+  useEffect(() => {
+    onReady?.(!!detail && !!detail.payload && (valid !== null || !!error));
+  }, [detail, valid, error, onReady]);
   if (error && !detail) return <p role="alert">{error}</p>;
   if (!detail) return <p>Carregando documento…</p>;
   if (!detail.payload || !detail.publicKey)
@@ -89,21 +98,19 @@ export default function DocumentPreview({ id }: { id: string }) {
       <p className="eyebrow">DOCUMENTO FICTÍCIO • SEM VALIDADE JURÍDICA</p>
       <dl>
         <dt>Emissor</dt>
-        <dd>{String(doc.issuer)}</dd>
-        <dt>Registro</dt>
-        <dd className="break-value">{String(doc.registration)}</dd>
+        <dd>Cartório de demonstração Perene</dd>
         <dt>Nome</dt>
         <dd>{String(doc.name ?? 'Não informado')}</dd>
         {doc.birth != null && (
           <>
             <dt>Nascimento</dt>
-            <dd>{String(doc.birth)}</dd>
+            <dd>{String(doc.birth).split('-').reverse().join('/')}</dd>
           </>
         )}
         {doc.eventDate != null && (
           <>
             <dt>Data do evento</dt>
-            <dd>{String(doc.eventDate)}</dd>
+            <dd>{String(doc.eventDate).split('-').reverse().join('/')}</dd>
           </>
         )}
         {doc.jurisdiction != null && (
@@ -147,10 +154,24 @@ export default function DocumentPreview({ id }: { id: string }) {
       )}
       {detail.reviewReason && (
         <p>
-          Decisão registrada por {detail.reviewer ?? 'operador'} • {detail.reviewReason}
+          Decisão registrada por {detail.reviewer ?? 'operador'} •{' '}
+          {(
+            {
+              REVIEW_CONFIRMED: 'Revisão confirmada',
+              REVIEW_REJECTED: 'Documento rejeitado',
+              FIELD_MISMATCH: 'Dados divergentes',
+              INSUFFICIENT_PROOF: 'Prova insuficiente',
+              SIGNATURE_INVALID: 'Assinatura inválida',
+              OTHER: 'Outro motivo',
+            } as Record<string, string>
+          )[detail.reviewReason] ?? 'Decisão registrada'}
         </p>
       )}
-      <small className="break-value">SHA-256: {detail.digest}</small>
+      <details>
+        <summary>Detalhes técnicos da verificação</summary>
+        <small className="break-value">Registro: {String(doc.registration)}</small>
+        <small className="break-value">SHA-256: {detail.digest}</small>
+      </details>
     </div>
   );
 }

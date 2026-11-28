@@ -1,4 +1,4 @@
-﻿import { chromium } from 'playwright';
+import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const base = process.env.PERENE_BROWSER_BASE ?? 'http://127.0.0.1:5080';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.PERENE_CHROMIUM });
@@ -24,8 +24,9 @@ try {
   const start = page.getByRole('button', {name:/Preparar fam.lia Almeida/});
   await start.click();
   await page.getByText(/Nova tentativa dispon.vel em/).waitFor();
-  assert.equal(await start.isDisabled(),true);
+  assert.equal(await page.getByRole('button',{name:'Voltar às histórias'}).isDisabled(),true);
   assert.equal(sessionAttempts,1);
+  await page.getByRole('button',{name:'Voltar às histórias'}).click({timeout:10000});
   await start.click({timeout:10000});
   await page.getByText(/Continuando automaticamente em/).waitFor();
   await page.getByRole('link',{name:/Abrir cen.rio preparado/}).waitFor({timeout:30000});

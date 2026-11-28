@@ -94,10 +94,13 @@ export default function Succession() {
           <div>
             <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
             <h1>Acompanhar sucessão</h1>
-            <p>Simule os papéis envolvidos, sem cadastro ou informação real.</p>
+            <p>
+              Modo livre: consulte o processo e experimente as ações de cada pessoa. Para seguir um
+              roteiro explicado, volte às jornadas guiadas.
+            </p>
           </div>
           {ctx?.role === 'HOLDER' && (
-            <a className="nav-link" href="/">
+            <a className="nav-link" href="/?view=registry">
               Registro patrimonial
             </a>
           )}
@@ -114,14 +117,17 @@ export default function Succession() {
         )}
         {!ctx ? (
           <section className="panel">
-            <p>Inicie uma das famílias no registro patrimonial antes de continuar.</p>
+            <p>
+              Você ainda não tem um processo aberto. Escolha uma das histórias na demonstração para
+              começar.
+            </p>
             <a href="/">Abrir demonstração</a>
           </section>
         ) : (
           <>
             <section className="panel">
               <label className="field">
-                Perfil de demonstração
+                Quem você representa?
                 <select
                   disabled={busy}
                   value={ctx.actorId}
@@ -137,7 +143,8 @@ export default function Succession() {
                 </select>
               </label>
               <small>
-                Este seletor existe apenas na demo; a sessão é rotacionada ao trocar de papel.
+                Escolha qual personagem você representa. As ações e informações disponíveis mudam
+                conforme a responsabilidade dessa pessoa.
               </small>
               <button
                 type="button"
@@ -240,7 +247,7 @@ export default function Succession() {
                       <h2>
                         {ctx.role === 'FINANCIAL_AUTHORIZER'
                           ? 'Revisão financeira'
-                          : 'Próximas ações'}
+                          : 'Ações disponíveis neste perfil'}
                       </h2>
                       {ctx.role === 'FINANCIAL_AUTHORIZER' && settlementPanel}
                       {ctx.role === 'ADVISOR' && (
@@ -272,6 +279,10 @@ export default function Succession() {
                       {operator && (
                         <>
                           <h3>Beneficiários</h3>
+                          <p>
+                            Convide cada pessoa para que confirme sua identidade. Se o contato
+                            principal falhar, use a caixa fictícia.
+                          </p>
                           {view.claims?.map((c) => (
                             <div className="history" key={c.id}>
                               <strong>{name(c.beneficiaryId)}</strong>
@@ -406,7 +417,7 @@ export default function Succession() {
                           />
                         )}
                       </>
-                      <h3 id="opinions">Parecer jurisdicional</h3>
+                      <h3 id="opinions">Análise das regras de sucessão</h3>
                       {operator && (
                         <button
                           disabled={

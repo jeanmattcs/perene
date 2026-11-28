@@ -1,3 +1,4 @@
+import { friendlyError } from './errors';
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -9,7 +10,15 @@ export class ApiError extends Error {
   }
 }
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch('/api/v1' + path, { credentials: 'same-origin', ...init });
+  let r: Response;
+  try {
+    r = await fetch('/api/v1' + path, { credentials: 'same-origin', ...init });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === 'AbortError') throw e;
+    throw new Error(
+      'Não conseguimos conectar à Perene. Confira sua conexão e consulte o estado atual antes de repetir uma ação.',
+    );
+  }
   if (!r.ok) {
     let message = 'Não foi possível concluir (' + r.status + ').';
     let code: string | undefined;
@@ -20,7 +29,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {}
     const header = r.headers.get('Retry-After');
     const seconds = header !== null && /^\d+$/.test(header) ? Number(header) : undefined;
-    throw new ApiError(r.status, message, code, seconds);
+    throw new ApiError(r.status, friendlyError(r.status, code, message, seconds), code, seconds);
   }
   return r.json() as Promise<T>;
 }
