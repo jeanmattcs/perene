@@ -61,3 +61,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Direção visual V4
 [UI_DIRECTION_V4.md](UI_DIRECTION_V4.md) prevalece sobre referências visuais V2/V3 e sobre a rota de pitch antiga.
+
+## Certificação da UI V4
+[UI_CERTIFICATION_V4.md](UI_CERTIFICATION_V4.md): resultados, correções e limites da auditoria automatizada.

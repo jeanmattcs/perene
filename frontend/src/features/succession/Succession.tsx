@@ -24,6 +24,7 @@ export default function Succession() {
     return () => window.removeEventListener('popstate', sync);
   }, []);
   const [switching, setSwitching] = useState(false);
+  const [selectedActor, setSelectedActor] = useState('');
   const [ctx, setCtx] = useState<Context | null>(null),
     [view, setView] = useState<View | null>(null),
     [busy, setBusy] = useState(true),
@@ -94,6 +95,7 @@ export default function Succession() {
     setNotice('');
     setSection(id);
     history.pushState(null, '', '/?view=succession&section=' + id);
+    requestAnimationFrame(() => document.getElementById('process-content')?.focus());
   };
   const closed = view?.state === 'SETTLED' || view?.state === 'REVOKED';
   const settlementPanel =
@@ -180,7 +182,10 @@ export default function Succession() {
                   className="process-link"
                   aria-expanded={switching}
                   disabled={busy}
-                  onClick={() => setSwitching((v) => !v)}
+                  onClick={() => {
+                    setSelectedActor(ctx.actorId);
+                    setSwitching((v) => !v);
+                  }}
                 >
                   Trocar personagem
                 </button>
@@ -197,10 +202,8 @@ export default function Succession() {
                   Quem você representa?
                   <select
                     disabled={busy}
-                    value={ctx.actorId}
-                    onChange={(e) =>
-                      void action('/demo/role', { actorId: e.target.value }, 'Perfil alterado.')
-                    }
+                    value={selectedActor}
+                    onChange={(e) => setSelectedActor(e.target.value)}
                   >
                     {ctx.actors.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -210,6 +213,15 @@ export default function Succession() {
                   </select>
                 </label>
 
+                <button
+                  className="primary"
+                  disabled={busy || !selectedActor || selectedActor === ctx.actorId}
+                  onClick={() =>
+                    void action('/demo/role', { actorId: selectedActor }, 'Perfil alterado.')
+                  }
+                >
+                  Confirmar personagem
+                </button>
                 <button disabled={busy} onClick={() => setSwitching(false)}>
                   Fechar
                 </button>
@@ -227,7 +239,9 @@ export default function Succession() {
             )}
             {!view ? (
               <section className="process-section" role="status">
-                Atualizando informações do processo…
+                {error
+                  ? 'Não foi possível carregar o processo. Use Atualizar informações para tentar novamente.'
+                  : 'Atualizando informações do processo…'}
               </section>
             ) : (
               <div className="process-shell">
@@ -268,7 +282,12 @@ export default function Succession() {
                     </button>
                   </details>
                 </aside>
-                <div className="process-content" aria-busy={busy}>
+                <div
+                  id="process-content"
+                  className="process-content"
+                  tabIndex={-1}
+                  aria-busy={busy}
+                >
                   {section === 'overview' && (
                     <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
                   )}

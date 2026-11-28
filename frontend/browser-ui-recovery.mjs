@@ -1,0 +1,51 @@
+﻿import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const base=process.env.PERENE_BROWSER_BASE??'http://127.0.0.1:5080';
+const browser=await chromium.launch({headless:true,executablePath:process.env.PERENE_CHROMIUM});
+try{
+ const ctx=await browser.newContext({viewport:{width:320,height:900}});
+ const page=await ctx.newPage();
+ const jsErrors=[];page.on('pageerror',e=>jsErrors.push(e.message));
+ let failed=false,requests=0;
+ await page.route('**/api/v1/evidence/*/document',async route=>{
+  requests++;
+  if(!failed){failed=true;await route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({code:'SERVICE_UNAVAILABLE',message:'Temporary failure'})});}
+  else await route.continue();
+ });
+ await page.goto(base+'/');
+ await page.getByRole('button',{name:/Testar passo a passo/}).first().focus();
+ await page.keyboard.press('Enter');
+ await page.getByRole('button',{name:/Comunicar o falecimento/}).click();
+ const retry=page.getByRole('button',{name:'Tentar carregar documento novamente'});
+ await retry.waitFor();
+ const reject=page.getByRole('button',{name:/Rejeitar e solicitar/});
+ assert.equal(await reject.isDisabled(),true);
+ await retry.focus();await page.keyboard.press('Enter');
+ await page.getByText(/Falha na verifica..o de integridade/).waitFor();
+ assert.equal(await reject.isEnabled(),true);
+ assert.equal(requests,2);
+ await reject.click();await page.getByRole('button',{name:/aprovar documento/}).waitFor();
+ await page.getByText(/Assinatura e digest conferidos/).waitFor();
+ await page.getByRole('button',{name:/aprovar documento/}).click();
+ await page.getByRole('heading',{name:'Encontrar quem tem direito'}).waitFor();
+ await page.getByText('Sair da jornada',{exact:true}).click();
+ await page.getByRole('link',{name:'Abrir processo no modo livre'}).click();
+ await page.getByRole('button',{name:'Trocar personagem'}).click();
+ const before=await ctx.request.get(base+'/api/v1/demo/context').then(r=>r.json());
+ const holder=before.actors.find(a=>a.role==='HOLDER');
+ await page.locator('select').selectOption(holder.id);
+ const after=await ctx.request.get(base+'/api/v1/demo/context').then(r=>r.json());
+ assert.equal(after.actorId,before.actorId);
+ await page.getByRole('button',{name:'Confirmar personagem'}).focus();await page.keyboard.press('Enter');
+ await page.getByText('Perfil alterado.').waitFor();
+ const nav=page.getByRole('navigation',{name:'Seções do processo'});
+ await nav.getByRole('button',{name:/^Documentos/}).focus();await page.keyboard.press('Enter');
+ await page.getByRole('heading',{name:'Documentos do processo'}).waitFor();
+ await page.waitForFunction(()=>document.activeElement?.id==='process-content');
+ await nav.getByRole('button',{name:/^Histórico/}).click();
+ await page.getByRole('heading',{name:'Histórico e comprovantes'}).waitFor();
+ await page.goBack();await page.getByRole('heading',{name:'Documentos do processo'}).waitFor();
+ await page.goForward();await page.getByRole('heading',{name:'Histórico e comprovantes'}).waitFor();
+ assert.deepEqual(jsErrors,[]);
+ console.log('PASS document GET recovery, keyboard activation, explicit character switch, focus, back/forward, no JS errors');
+}finally{await browser.close()}

@@ -1994,3 +1994,32 @@ header,
     font-size: 11px;
   }
 }
+/* Accessibility regression fixes: visible navigation descriptions and separated print actions. */
+.process-sidebar nav button small {
+  color: #45594e;
+}
+.print-document .no-print {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 20px;
+}
+.print-document .no-print .nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.process-content:focus {
+  outline: 2px solid #a96a00;
+  outline-offset: 4px;
+}
+@media (max-width: 580px) {
+  .print-document .no-print {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .print-document .no-print button {
+    width: 100%;
+  }
+}

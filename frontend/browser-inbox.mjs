@@ -17,7 +17,7 @@ const role=async s=>{
  await page.getByRole('button',{name:'Trocar personagem'}).click();
  const options=await page.locator('select option').allTextContents();
  const idx=options.findIndex(x=>x.includes(s));assert.ok(idx>=0,options);
- await page.locator('select').selectOption({index:idx});
+ await page.locator('select').selectOption({index:idx});await page.getByRole('button',{name:'Confirmar personagem'}).click();
  await visible('Perfil alterado.');
 };
 try{

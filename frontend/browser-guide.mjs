@@ -15,7 +15,7 @@ try{
  await page.getByRole('link',{name:'Abrir cenário preparado'}).click();await page.getByRole('button',{name:'Trocar personagem'}).waitFor();
  const initial=await context.request.get(base+'/api/v1/demo/context');const actors=(await initial.json()).actors;
  const tab=async name=>page.getByRole('navigation',{name:'Seções do processo'}).getByRole('button',{name:new RegExp('^'+name)}).click();
- const select=async actor=>{await page.getByRole('button',{name:'Trocar personagem'}).click();await page.locator('select').selectOption(actor.id);await visible('Perfil alterado.')};
+ const select=async actor=>{await page.getByRole('button',{name:'Trocar personagem'}).click();await page.locator('select').selectOption(actor.id);await page.getByRole('button',{name:'Confirmar personagem'}).click();await visible('Perfil alterado.')};
  if(mode==='A'){
   await page.getByRole('button',{name:'Autorizar esta cotação'}).first().waitFor({timeout:20000});
   assert.equal(await page.getByRole('button',{name:'Autorizar esta cotação'}).count(),2);

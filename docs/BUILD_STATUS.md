@@ -91,3 +91,6 @@ Navegação orientada a tarefas, visão geral contextual, seis áreas, registro 
 
 ## Direção visual V4
 Referência NHS App (UI_DIRECTION_V4.md). Hub de serviços, verificação em duas áreas, sem barras laterais decorativas, pitch fora da SPA. Build aprovado; browser-jury A 81/B 63 respostas sem erros, browser-cartorio e redirecionamento do pitch aprovados. Backend inalterado.
+
+## Certificação da UI V4
+Ver UI_CERTIFICATION_V4.md. Regressão das jornadas guiadas A/B (81/63), livres A/B (114/64), inbox (105), recuperação 429, evidências em 4 resoluções e teste 503/teclado/foco/histórico aprovados. Axe-core 18 estados/páginas, após correções zero violações detectadas, zero overflow; 4 verificações de contraste inconclusivas. Sem certificação formal WCAG ou piloto humano. Backend inalterado.

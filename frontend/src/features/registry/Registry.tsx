@@ -174,15 +174,10 @@ export default function Registry() {
         {!position ? (
           <section className="welcome">
             <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
-            <h1>
-              Prepare hoje.
-              <br />
-              Proteja o amanhã.
-            </h1>
+            <h1>Registrar uma vontade</h1>
             <p>
-              Organize beneficiários e registre suas instruções de forma transparente. Acompanhe o
-              planejamento, as decisões e a entrega simulada do patrimônio em uma jornada
-              rastreável.
+              Escolha uma família fictícia para indicar quem deverá receber o patrimônio e quem
+              poderá confirmar o evento. Você poderá revisar as instruções antes de publicar.
             </p>
             <a className="guide-link" href="/?view=demo">
               Experimentar jornada guiada

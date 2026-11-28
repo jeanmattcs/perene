@@ -18,7 +18,7 @@ try{
   assert.equal(await page.evaluate(()=>document.activeElement?.textContent?.trim()),'Experimentar as jornadas');
   await page.keyboard.press('Enter');
   await page.getByRole('heading',{name:/Cartório digital Perene/}).waitFor();
-  await page.getByRole('link',{name:'Consultar evidências e limites'}).click();
+  await page.getByRole('link',{name:'Evidências técnicas'}).click();
   await page.getByRole('heading',{name:'Decisões que podem ser verificadas.'}).waitFor();
   assert.equal(api.length,0);assert.deepEqual(errors,[]);
   assert.equal(await context.cookies().then(x=>x.length),0);

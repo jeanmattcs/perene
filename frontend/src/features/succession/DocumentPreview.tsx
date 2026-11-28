@@ -60,8 +60,12 @@ export default function DocumentPreview({
   const [detail, setDetail] = useState<DocumentDetail | null>(null);
   const [valid, setValid] = useState<boolean | null>(null);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const abort = new AbortController();
+    setError('');
+    setDetail(null);
+    setValid(null);
     void get<DocumentDetail>('/evidence/' + id + '/document', undefined, undefined, abort.signal)
       .then(async (d) => {
         if (abort.signal.aborted) return;
@@ -79,12 +83,20 @@ export default function DocumentPreview({
         if (!abort.signal.aborted) setError(e.message);
       });
     return () => abort.abort();
-  }, [id]);
+  }, [id, attempt]);
   useEffect(() => {
-    onReady?.(!!detail && !!detail.payload && (valid !== null || !!error));
+    onReady?.(!!detail && !!detail.payload && valid !== null);
   }, [detail, valid, error, onReady]);
-  if (error && !detail) return <p role="alert">{error}</p>;
-  if (!detail) return <p>Carregando documento…</p>;
+  if (error && !detail)
+    return (
+      <div role="alert">
+        <p>{error}</p>
+        <button onClick={() => setAttempt((a) => a + 1)}>
+          Tentar carregar documento novamente
+        </button>
+      </div>
+    );
+  if (!detail) return <p role="status">Carregando documento…</p>;
   if (!detail.payload || !detail.publicKey)
     return <p>Registro legado sem assinatura de emissor vigente.</p>;
   let doc: Record<string, unknown>;
@@ -147,7 +159,12 @@ export default function DocumentPreview({
             ? 'Assinatura e digest conferidos no navegador.'
             : 'Falha na verificação de integridade.'}
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <div role="alert">
+          <p>{error}</p>
+          <button onClick={() => setAttempt((a) => a + 1)}>Tentar verificar novamente</button>
+        </div>
+      )}
       {detail.validationCodes?.length ? (
         <ul>
           {detail.validationCodes.map((c) => (
