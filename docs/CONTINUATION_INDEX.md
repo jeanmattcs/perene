@@ -58,3 +58,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Experiência livre V3
 [FREE_EXPERIENCE_V3.md](FREE_EXPERIENCE_V3.md): arquitetura de informação do acompanhamento, registro e estados por perfil.
+
+## Direção visual V4
+[UI_DIRECTION_V4.md](UI_DIRECTION_V4.md) prevalece sobre referências visuais V2/V3 e sobre a rota de pitch antiga.

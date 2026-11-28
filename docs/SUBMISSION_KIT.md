@@ -5,7 +5,7 @@ Perene - cartorio digital para continuidade patrimonial.
 Organize a vontade do titular, localize beneficiarios, valide documentos ficticios, coordene revisao humana e regras jurisdicionais e registre cada decisao ate portabilidade ou resgate simulado. Duas familias e tres jurisdicoes ficticias demonstram tanto o caminho elegivel quanto impedimentos e protecao de menor. Os atos tem trilha de auditoria e integridade verificavel no navegador; nao substituem a lei, cartorios, KYC ou custodia real.
 
 ## Slides locais
-Acesse /?view=pitch: cinco secoes de apresentacao sem sessao, com impressao em PDF. Escolha o link publico de slides ou grave o video abaixo.
+A apresentacao deve ser publicada separadamente da aplicacao. A pagina interna de pitch foi retirada na V4; use o roteiro abaixo para produzir slides ou video externos.
 
 ## Roteiro de pitch (ate 3 minutos; texto para gravacao, nao video produzido)
 0:00-0:25 - O problema. Quando uma familia perde o titular, a vontade, a identidade de beneficiarios e as regras de diferentes paises precisam ser reunidas sem transferir o patrimonio prematuramente.
@@ -25,7 +25,7 @@ ChatGPT e ferramentas de IA generativa foram utilizados para pesquisa, planejame
 - [ ] Nome e resumo preenchidos.
 - [ ] Repositorio publico do codigo autorizado, sem segredos/dados locais; inventario/licencas revisados.
 - [ ] Link publico da demo HTTPS, funcional sem registro, login, download ou instalacao.
-- [ ] Link publico do video pitch de ate 3 min ou slides; a apresentacao local /?view=pitch ja existe; falta publicar o link.
+- [ ] Link publico do video pitch de ate 3 min ou slides; produzir e publicar a apresentacao separadamente da aplicacao.
 - [ ] Todos os links testados em aba anonima, disponiveis ate divulgacao do resultado.
 - [ ] Detalhes tecnicos, testes observados, dados ficticios, limites e componentes/licencas declarados.
 - [ ] Declaracao de IA e revisao de admissibilidade/cessao, inclusive escopo das ferramentas externas.

@@ -88,3 +88,6 @@ Frontend apenas: entrada / e /?view=demo, histórias passo a passo, cinco etapas
 
 ## Experiência livre V3
 Navegação orientada a tarefas, visão geral contextual, seis áreas, registro patrimonial separado, revisão de documentos e histórico, opções de demonstração secundárias. Backend e banco inalterados. Build TS/Vite aprovado. Browser livre A 114 respostas API, B 64, inbox 104 sem falhas; cartório WebCrypto/QR/PDF/isolamento aprovado. Capturas desktop concluído e mobile bloqueado inspecionadas. Ver FREE_EXPERIENCE_V3.md. Sem piloto humano ou certificação WCAG formal.
+
+## Direção visual V4
+Referência NHS App (UI_DIRECTION_V4.md). Hub de serviços, verificação em duas áreas, sem barras laterais decorativas, pitch fora da SPA. Build aprovado; browser-jury A 81/B 63 respostas sem erros, browser-cartorio e redirecionamento do pitch aprovados. Backend inalterado.

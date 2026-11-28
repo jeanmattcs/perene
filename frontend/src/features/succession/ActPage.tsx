@@ -30,6 +30,7 @@ export function VerificationPage() {
       });
     return () => abort.abort();
   }, []);
+  const [checking, setChecking] = useState(false);
   const verify = async (tampered: boolean) => {
     if (!sample) return;
     setChanged(tampered);
@@ -38,59 +39,129 @@ export function VerificationPage() {
     try {
       setResult(await verifyBundle(sample, tampered ? sample.tamperedPayload : sample.payload));
     } catch {
-      setError('Verificação criptográfica indisponível neste navegador.');
+      setError(
+        'Não foi possível verificar neste navegador. Tente novamente em um navegador atualizado.',
+      );
+    }
+  };
+  let document: { name?: string; eventDate?: string; issuer?: string } | null = null;
+  try {
+    if (sample) document = JSON.parse(changed ? sample.tamperedPayload : sample.payload);
+  } catch {
+    /* render a readable error below */
+  }
+  const run = async (tampered: boolean) => {
+    setChecking(true);
+    try {
+      await verify(tampered);
+    } finally {
+      setChecking(false);
     }
   };
   return (
-    <>
+    <div className="process-app">
       <Header />
-      <main className="guide">
-        <section className="panel">
-          <p className="eyebrow">TESTE RÁPIDO · DOCUMENTOS</p>
-          <h1>Confira a integridade de um documento</h1>
-          <p>
-            Primeiro, verifique o original. Depois, escolha a cópia adulterada: apenas o nome muda,
-            mas a assinatura deixa de corresponder. Nenhum documento real é utilizado.
-          </p>
-          <button disabled={!sample} className="primary" onClick={() => void verify(false)}>
-            Verificar documento original
-          </button>{' '}
-          <button disabled={!sample} onClick={() => void verify(true)}>
-            Verificar documento adulterado
-          </button>
-          {sample && (
-            <div className="document-preview">
-              <h2>Certidão fictícia do evento</h2>
-              <p>Nome: {changed ? 'Pessoa alterada' : 'Pessoa demonstrativa'}</p>
-              <p>Data: 28/11/2026</p>
+      <main className="service-main">
+        <a className="nav-link service-back" href="/">
+          ‹ Voltar à demonstração
+        </a>
+        <h1>Verificar um documento</h1>
+        <p className="service-description">
+          Confira se o conteúdo de um documento foi alterado depois de assinado. Use os dois
+          exemplos fictícios para testar a verificação.
+        </p>
+        <div className="verification-layout">
+          <section aria-labelledby="examples-title">
+            <h2 id="examples-title">Escolha um exemplo</h2>
+            <div className="service-list">
+              <article className="verification-option">
+                <h3>Documento original</h3>
+                <p>O conteúdo permanece como foi emitido.</p>
+                <button
+                  className="primary"
+                  disabled={!sample || checking}
+                  onClick={() => void run(false)}
+                >
+                  Verificar documento original
+                </button>
+              </article>
+              <article className="verification-option">
+                <h3>Cópia alterada</h3>
+                <p>O nome foi alterado, mas a assinatura original foi mantida.</p>
+                <button disabled={!sample || checking} onClick={() => void run(true)}>
+                  Verificar documento adulterado
+                </button>
+              </article>
             </div>
-          )}
-          {result !== null && (
-            <p role="status" className={result ? 'success' : 'error'}>
-              {result
-                ? 'Integridade confirmada no navegador.'
-                : 'Adulteração detectada: assinatura ou digest não corresponde.'}
-            </p>
-          )}
-          {result !== null && (
-            <p className="note">
-              A assinatura indica se o conteúdo foi alterado. Ela não comprova a veracidade jurídica
-              de um documento.
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="error">
-              {error}
-            </p>
-          )}
-          <a className="nav-link" href="/?view=demo">
-            Voltar à demonstração
-          </a>
+            {!sample && !error && <p role="status">Carregando os exemplos…</p>}
+            {sample && !document && (
+              <p role="alert">Não foi possível ler o documento de exemplo.</p>
+            )}
+          </section>
+          <section aria-labelledby="preview-title">
+            <h2 id="preview-title">Documento e resultado</h2>
+            {document && (
+              <article className="verification-paper">
+                <div className="verification-paper-head">
+                  <span>perene.</span>
+                  <span>EXEMPLO FICTÍCIO</span>
+                </div>
+                <h3>Certidão fictícia do evento</h3>
+                <dl>
+                  <div>
+                    <dt>Nome</dt>
+                    <dd>{document.name ?? 'Não informado'}</dd>
+                  </div>
+                  <div>
+                    <dt>Data do evento</dt>
+                    <dd>{document.eventDate?.split('-').reverse().join('/') ?? 'Não informada'}</dd>
+                  </div>
+                  <div>
+                    <dt>Emissor</dt>
+                    <dd>Cartório de demonstração Perene</dd>
+                  </div>
+                </dl>
+                <p className="service-caption">Sem validade jurídica.</p>
+              </article>
+            )}
+            {checking ? (
+              <p role="status">Verificando assinatura…</p>
+            ) : result !== null ? (
+              <div role="status" className={'service-result ' + (result ? 'valid' : 'invalid')}>
+                <h3>{result ? 'Documento íntegro' : 'Documento alterado'}</h3>
+                <p>
+                  {result
+                    ? 'Integridade confirmada no navegador.'
+                    : 'Adulteração detectada: assinatura ou digest não corresponde.'}
+                </p>
+                <p>
+                  {result
+                    ? 'O conteúdo corresponde à assinatura do emissor fictício.'
+                    : 'O conteúdo não corresponde ao documento assinado. Uma nova versão precisa ser apresentada.'}
+                </p>
+              </div>
+            ) : (
+              <p className="service-caption">O resultado aparece aqui após a verificação.</p>
+            )}
+            {error && (
+              <div role="alert" className="error">
+                {error}
+              </div>
+            )}
+          </section>
+        </div>
+        <section className="service-explanation">
+          <h2>O que esta verificação comprova?</h2>
+          <p>
+            Ela mostra se o conteúdo corresponde à assinatura. Não confirma a autenticidade de uma
+            certidão governamental nem sua validade jurídica.
+          </p>
         </section>
       </main>
-    </>
+    </div>
   );
 }
+
 export function ActPage() {
   const id = new URLSearchParams(location.search).get('id');
   const [act, setAct] = useState<Act | null>(null);

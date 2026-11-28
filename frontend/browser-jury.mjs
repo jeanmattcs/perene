@@ -1,4 +1,4 @@
-﻿import {chromium} from 'playwright';
+import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -14,7 +14,7 @@ try {
   const title=async s=>checkpoint.getByRole('heading',{name:s}).waitFor({timeout:30000});
   const action=async s=>checkpoint.getByRole('button',{name:s}).click();
   const fit=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-  await page.goto(base+'/');await page.getByRole('heading',{name:/O patrim.nio continua/}).waitFor();await fit();await shot('01-home');
+  await page.goto(base+'/');await page.getByRole('heading',{name:/Cartório digital Perene/}).waitFor();await fit();await shot('01-home');
   await page.getByRole('button',{name:/Testar passo a passo/}).nth(mode==='A'?0:1).click();
   await title('A vontade já está registrada');await action(/Comunicar o falecimento/);
   await title('Este documento foi adulterado');await checkpoint.getByText(/Falha na verifica..o de integridade/).waitFor();await fit();await shot('02-invalid');

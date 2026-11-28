@@ -136,109 +136,89 @@ export default function Guide() {
         </a>
         <nav aria-label="Navegação da demonstração">
           <a href="/?view=verify">Verificar documento</a>
-          <a href="/?view=pitch">Sobre o projeto</a>
+          <a href="/?view=succession">Acompanhar processo</a>
         </nav>
-        <span className="jury-badge">DEMONSTRAÇÃO · HACKLAB GLINA</span>
+        <span className="jury-badge">Demonstração</span>
       </header>
       <main className="jury-main">
         {!busy && !ready && !error && (
           <>
-            <section className="jury-hero">
-              <div>
-                <p className="eyebrow">DESAFIO 06 / CARTÓRIO DIGITAL</p>
-                <h1>
-                  O patrimônio continua.
-                  <br />
-                  <em>A confiança também.</em>
-                </h1>
-                <p className="jury-lead">
-                  Quando alguém falece, como garantir que seus bens cheguem às pessoas certas? A
-                  Perene registra vontades, verifica documentos e acompanha a sucessão com
-                  segurança.
-                </p>
-                <div className="jury-meta">
-                  <span>Sem cadastro</span>
-                  <span>Dados 100% fictícios</span>
-                  <span>Sem dinheiro real</span>
-                </div>
-                <a className="jury-cta" href="#experiencias">
-                  Escolher uma demonstração <span aria-hidden="true">↓</span>
-                </a>
-              </div>
-              <aside className="jury-overview">
-                <p className="eyebrow">O QUE VOCÊ VAI TESTAR</p>
-                {steps.map((s, i) => (
-                  <div className="jury-overview-step" key={s}>
-                    <span>{String(i + 1).padStart(2, '0')}</span>
-                    <strong>{s}</strong>
-                  </div>
-                ))}
-                <small>
-                  Você assume o papel de diferentes pessoas; nós cuidamos da troca de perfil e dos
-                  passos repetitivos.
-                </small>
-              </aside>
+            <section className="service-intro">
+              <h1>Cartório digital Perene</h1>
+              <p className="jury-lead">
+                Registre uma vontade, acompanhe uma sucessão e confira os documentos e as decisões
+                do processo.
+              </p>
+              <p className="service-disclaimer">
+                Ambiente de demonstração. Nenhum documento, dado pessoal ou patrimônio real é
+                necessário.
+              </p>
+              <p className="service-subtitle">O patrimônio continua. A confiança também.</p>
             </section>
-            <section id="experiencias" className="jury-experiences">
-              <div className="jury-section-heading">
-                <p className="eyebrow">EXPERIMENTE NA PRÁTICA</p>
-                <h2>Escolha uma história para acompanhar</h2>
-                <p>
-                  Não precisa conhecer o sistema ou termos jurídicos. Cada etapa explica o que
-                  aconteceu, quem decide e por que.
-                </p>
-              </div>
-              <div className="jury-family-grid">
+            <section id="experiencias" className="service-group">
+              <h2>Conheça a Perene na prática</h2>
+              <p>
+                Escolha uma família fictícia. Cada etapa explica a situação e permite que você
+                participe das decisões.
+              </p>
+              <div className="service-list">
                 {(['A', 'B'] as const).map((s) => (
-                  <article className="jury-family" key={s}>
-                    <div className="jury-family-top">
-                      <span className="jury-avatar">{families[s].initials}</span>
-                      <span className="jury-badge">{families[s].duration}</span>
+                  <article className="service-row" key={s}>
+                    <div className="service-row-body">
+                      <h3>{families[s].name}</h3>
+                      <p className="service-row-title">{families[s].title}</p>
+                      <p>{families[s].story}</p>
+                      <p>{families[s].detail}</p>
                     </div>
-                    <p className="eyebrow">{families[s].name}</p>
-                    <h3>{families[s].title}</h3>
-                    <p>{families[s].story}</p>
-                    <p className="jury-family-detail">{families[s].detail}</p>
-                    <button
-                      className="primary"
-                      disabled={remaining > 0}
-                      onClick={() => void begin(s, true)}
-                    >
-                      Testar passo a passo <span aria-hidden="true">→</span>
-                    </button>
-                    <button
-                      className="jury-text-button"
-                      disabled={remaining > 0}
-                      onClick={() => void begin(s, false)}
-                    >
-                      Preparar família {s === 'A' ? 'Almeida' : 'Duarte'}
-                    </button>
-                    <small>Atalho: pula os exemplos e abre o resultado no modo livre.</small>
+                    <div className="service-row-actions">
+                      <button
+                        className="primary"
+                        disabled={remaining > 0}
+                        onClick={() => void begin(s, true)}
+                      >
+                        Testar passo a passo <span aria-hidden="true">›</span>
+                      </button>
+                      <button
+                        className="service-link-button"
+                        disabled={remaining > 0}
+                        onClick={() => void begin(s, false)}
+                      >
+                        Preparar família {s === 'A' ? 'Almeida' : 'Duarte'}
+                      </button>
+                    </div>
                   </article>
                 ))}
               </div>
+              <p className="service-caption">
+                No roteiro, você pode experimentar as decisões de cada personagem. Se preferir,
+                prepare o caso para explorar livremente.
+              </p>
             </section>
-            <section className="jury-secondary">
-              <article>
-                <p className="eyebrow">TESTE RÁPIDO</p>
-                <h3>Um documento pode ser adulterado?</h3>
-                <p>
-                  Compare o original com uma cópia alterada e descubra como a assinatura detecta a
-                  mudança.
-                </p>
-                <a href="/?view=verify">Verificar documento →</a>
-              </article>
-              <article>
-                <p className="eyebrow">EXPLORAÇÃO LIVRE</p>
-                <h3>Prefere usar o sistema inteiro?</h3>
-                <p>
-                  Monte seu próprio registro, escolha os beneficiários e navegue pelos diferentes
-                  papéis.
-                </p>
-                <a href="/?view=registry&fresh=1">Começar do zero →</a>
-                <br />
-                <a href="/?view=succession">Continuar sessão existente →</a>
-              </article>
+            <section className="service-group">
+              <h2>Outros serviços</h2>
+              <div className="service-list">
+                <a className="service-destination" href="/?view=registry&fresh=1">
+                  <div>
+                    <strong>Registrar uma vontade</strong>
+                    <p>Escolha beneficiários e pessoas de confiança.</p>
+                  </div>
+                  <span aria-hidden="true">›</span>
+                </a>
+                <a className="service-destination" href="/?view=succession">
+                  <div>
+                    <strong>Acompanhar meu processo</strong>
+                    <p>Consulte as decisões, documentos e próximos passos da sessão atual.</p>
+                  </div>
+                  <span aria-hidden="true">›</span>
+                </a>
+                <a className="service-destination" href="/?view=verify">
+                  <div>
+                    <strong>Verificar um documento</strong>
+                    <p>Compare um documento fictício original com uma cópia alterada.</p>
+                  </div>
+                  <span aria-hidden="true">›</span>
+                </a>
+              </div>
             </section>
           </>
         )}
@@ -274,7 +254,7 @@ export default function Guide() {
                 aria-label="Etapa interativa"
               >
                 <div className="jury-checkpoint-top">
-                  <span className="jury-badge">ETAPA {checkpoint.step} DE 5</span>
+                  <span className="service-step">Etapa {checkpoint.step} de 5</span>
                   <span className="jury-role">Você é: {checkpoint.role}</span>
                 </div>
                 <h2>{checkpoint.title}</h2>
@@ -444,7 +424,6 @@ export default function Guide() {
         <span>Simulador educacional, sem validade jurídica.</span>
         <nav>
           <a href="/?view=evidence">Evidências técnicas</a>
-          <a href="/?view=pitch">Apresentação</a>
         </nav>
       </footer>
     </div>
