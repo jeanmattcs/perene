@@ -1,0 +1,4 @@
+*.cs text eol=lf
+frontend/src/** text eol=lf
+frontend/.prettierrc.json text eol=lf
+*.ps1 text eol=crlf

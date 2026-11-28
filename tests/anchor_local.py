@@ -37,6 +37,10 @@ assert anchor('capture',w)['id']==cid
 assert db("SELECT count(*) FROM audit_checkpoint WHERE workspace_id='"+w+"'")=='1'
 assert before==db("SELECT audit_seq||':'||audit_head FROM workspace WHERE id='"+w+"'")
 assert out(cid)=='PENDING:0'
+projection=req(pos+'/audit')['anchor']
+assert projection['sequence']==cp['sequence'] and projection['recordedStatus']=='PENDING' and projection['network']=='LOCAL_EVM'
+assert set(projection)=={'sequence','network','recordedStatus','createdAt'}
+
 assert anchor('verify',cid)['status']=='NOT_ANCHORED'
 deny_sql('perene_runtime','SELECT nonce FROM audit_checkpoint')
 deny_sql('perene_anchor','UPDATE account SET balance=0')
@@ -50,6 +54,8 @@ assert anchor('verify',cid)['status']=='SUBMITTED'
 rpc('evm_mine');due(cid);assert anchor('process')['status']=='CONFIRMED'
 proof=anchor('verify',cid);assert proof['status']=='CONFIRMED' and proof['Valid'] and proof['VerifiedThrough']==cp['sequence']
 assert anchor('recheck',cid)['status']=='CONFIRMED'
+assert req(pos+'/audit')['anchor']['recordedStatus']=='CONFIRMED'
+
 assert rpc('evm_revert',snap)
 assert anchor('recheck',cid)['status']=='REFERENCE_CHANGED'
 assert out(cid)=='RETRYABLE_ERROR:0'

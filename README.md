@@ -30,3 +30,10 @@ Pré-requisitos: Windows PowerShell, SDK em global.json, Node/npm compatíveis c
 - [Índice de continuidade](docs/CONTINUATION_INDEX.md)
 
 Sem autenticação institucional real, validação jurídica, documentos reais, integração bancária ou custódia. A auditoria local depende de referência confiável; a âncora local não prova veracidade documental. Deploy público HTTPS, carga sustentada, privacidade/logs, piloto humano e gates formais do edital permanecem pendentes. O produto não usa IA. Ferramentas de IA generativa auxiliaram pesquisa, especificação, documentação, programação e testes; revisar e declarar no campo oficial. Inventário e condições de licenciamento/cessão ainda requerem confirmação de escopo, incluindo ferramentas de desenvolvimento e admissibilidade das notas preparatórias. Projeto independente, não incorpora Episyne ou Nayatsu. Código iniciado durante a janela oficial em 28/11/2026. Notas pré-janela preservadas separadamente, sem publicar automaticamente.
+
+
+## Revisão técnica para a banca
+
+- [Decisões de arquitetura e trade-offs](docs/ARCHITECTURE_REVIEW_V4.md)
+- [Diagramas editáveis](docs/ARCHITECTURE_DIAGRAMS_V4.md)
+- Execute `py -3 tests/architecture_boundaries.py` para verificar o grafo de dependências e a fronteira blockchain.

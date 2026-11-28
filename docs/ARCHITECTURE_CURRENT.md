@@ -39,3 +39,8 @@ Migration 012, representação imutável por versão e claim, aprovação vincul
 ## Âncora EVM local e demo guiada
 
 Migration 013, 32 tabelas; role perene_anchor isolada, captura/outbox, CLI worker local e verificação de recibo/reorg. Não Sepolia pública, não daemon ou signer externo. Projeção de representação em lote no snapshot, cancelamento de consultas auxiliares na troca de perfil, trilha humana com atores/UTC e divergência explícita. Rate limiter agregado IP 600/min + workspace válido 150/min + anônimo IP 120/min, criação 6/10min; processo local. Ver ANCHOR_INTEGRATION_V1.md e JURY_RED_TEAM_V1.md.
+
+
+## Revisão V4
+
+Migration 014, 32 tabelas e 1 view resumida de âncora local. AuditReadStore e AuditEndpoints dedicados, regra criptográfica compartilhada e port IAnchorChain. Frontend dividido e formatado, guard de dependências executável. A arquitetura de produção integral ainda não está certificada; ver ARCHITECTURE_REVIEW_V4.md e ARCHITECTURE_DIAGRAMS_V4.md.

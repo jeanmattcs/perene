@@ -25,3 +25,8 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Integração local e revisão da banca
 
 [ANCHOR_INTEGRATION_V1.md](ANCHOR_INTEGRATION_V1.md) documenta o worker local e seus limites. [JURY_RED_TEAM_V1.md](JURY_RED_TEAM_V1.md) consolida 20 achados, roteiro independente e gates de submissão. Nova jornada em /?view=demo; não publicação pública. Ver BUILD_STATUS.md para resultados observados.
+
+
+## Arquitetura V4
+
+[ARCHITECTURE_REVIEW_V4.md](ARCHITECTURE_REVIEW_V4.md): decisões, alternativas, trade-offs e dívida técnica. [ARCHITECTURE_DIAGRAMS_V4.md](ARCHITECTURE_DIAGRAMS_V4.md): oito diagramas Mermaid da implementação e do alvo de deploy. Ver BUILD_STATUS.md para testes da versão.

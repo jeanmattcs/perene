@@ -1,26 +1,335 @@
-import React,{useEffect,useState} from 'react';
+import React, { useEffect, useState } from 'react';
 
-
-import {api,ApiError} from '../../api/client';
+import { api, ApiError } from '../../api/client';
 import PreflightPanel from './PreflightPanel';
-import AuditPanel,{type Audit} from './AuditPanel';
-type Session={scenario:'A'|'B';positionId:string;csrfToken:string};
-type Person={id:string;name:string;role:'BENEFICIARY'|'GUARDIAN'};
-type Allocation={beneficiaryId:string;basisPoints:number};
-type Instruction={id:string;version:number;active:boolean;text:string;createdAt:string;allocations:Allocation[];guardianIds:string[]};
-type Position={id:string;name:string;units:number;valueCents:string;version:number;people:Person[];history:Instruction[]};
+import AuditPanel, { type Audit } from './AuditPanel';
+type Session = { scenario: 'A' | 'B'; positionId: string; csrfToken: string };
+type Person = { id: string; name: string; role: 'BENEFICIARY' | 'GUARDIAN' };
+type Allocation = { beneficiaryId: string; basisPoints: number };
+type Instruction = {
+  id: string;
+  version: number;
+  active: boolean;
+  text: string;
+  createdAt: string;
+  allocations: Allocation[];
+  guardianIds: string[];
+};
+type Position = {
+  id: string;
+  name: string;
+  units: number;
+  valueCents: string;
+  version: number;
+  people: Person[];
+  history: Instruction[];
+};
 
-const usd=(c:string)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'}).format(Number(c)/100);
-const percent=(bps:number)=>(bps/100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%';
-export default function Registry(){
- const [session,setSession]=useState<Session|null>(null),[position,setPosition]=useState<Position|null>(null),[audit,setAudit]=useState<Audit|null>(null);
- const [draft,setDraft]=useState<Record<string,string>>({}),[guardians,setGuardians]=useState<string[]>([]),[text,setText]=useState('');
- const [busy,setBusy]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const load=async(s:Session)=>{const p=await api<Position>('/positions/'+s.positionId);const cur=p.history.find(x=>x.active);setPosition(p);setDraft(Object.fromEntries(p.people.filter(x=>x.role==='BENEFICIARY').map((b,i)=>[b.id,String((cur?.allocations.find(x=>x.beneficiaryId===b.id)?.basisPoints??(s.scenario==='A'?(i===0?6000:4000):5000))/100)])));setGuardians(cur?.guardianIds??p.people.filter(x=>x.role==='GUARDIAN').map(x=>x.id));setText(cur?.text??'');setAudit(await api<Audit>('/positions/'+s.positionId+'/audit'));};
- useEffect(()=>{if(new URLSearchParams(location.search).get('fresh')==='1'){setBusy(false);return}void(async()=>{try{const s=await api<Session>('/demo/session');setSession(s);await load(s)}catch(e){if(!(e instanceof ApiError&&e.status===401))setError(e instanceof Error?e.message:'Falha ao carregar.')}finally{setBusy(false)}})()},[]);
- const start=async(scenario:'A'|'B')=>{setBusy(true);setError('');setNotice('');setPosition(null);setAudit(null);try{const s=await api<Session>('/demo/sessions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario})});setSession(s);await load(s)}catch(e){setError(e instanceof Error?e.message:'Falha ao iniciar.')}finally{setBusy(false)}};
- const total=Object.values(draft).reduce((n,s)=>n+Math.round(Number(s.replace(',','.'))*100),0);
- const publish=async(e:React.FormEvent)=>{e.preventDefault();if(!session||!position)return;setBusy(true);setError('');setNotice('');try{const result=await api<{version:number}>('/positions/'+position.id+'/instructions',{method:'POST',headers:{'Content-Type':'application/json','X-Perene-CSRF':session.csrfToken},body:JSON.stringify({expectedVersion:position.version,allocations:Object.entries(draft).map(([beneficiaryId,v])=>({beneficiaryId,basisPoints:Math.round(Number(v.replace(',','.'))*100)})),guardianIds:guardians,text})});setNotice('Instrução '+result.version+' publicada. A versão anterior foi preservada.');await load(session)}catch(e){setError(e instanceof Error?e.message:'Falha ao publicar.')}finally{setBusy(false)}};
- const reload=async()=>{if(!session)return;setBusy(true);setError('');try{await load(session)}catch(e){setError(e instanceof Error?e.message:'Falha ao carregar.')}finally{setBusy(false)}};
- return <><header><a className="brand" href="/">perene<span>.</span></a><a className="nav-link" href="/?view=succession">Acompanhar sucessão</a><span className="demo">Demonstração · dados fictícios</span></header><main>{error&&<div className="error" role="alert">{error}</div>}{!position?<section className="welcome"><p className="eyebrow">CONTINUIDADE PATRIMONIAL</p><h1>Prepare hoje.<br/>Proteja o amanhã.</h1><p>Organize beneficiários e registre suas instruções de forma transparente. Esta primeira versão demonstra o registro e o histórico de alterações.</p><a className="guide-link" href="/?view=demo">Experimentar jornada guiada</a><p className="note">Ou explore uma família desde o início.</p><div className="scenarios"><button disabled={busy} onClick={()=>void start('A')}>Família Almeida<span>US$ 240 mil · 2 beneficiários</span></button><button disabled={busy} onClick={()=>void start('B')}>Família Duarte<span>US$ 380 mil · 2 beneficiários</span></button></div></section>:<><section className="intro"><div><p className="eyebrow">SEU PLANEJAMENTO</p><h1>{position.name}</h1><p>Organize as instruções de continuidade da sua posição fictícia.</p></div><button disabled={busy} onClick={()=>void start(session?.scenario==='A'?'B':'A')}>Trocar cenário</button></section><section className="summary"><div><small>Patrimônio de referência</small><strong>{usd(position.valueCents)}</strong><span>{position.units.toLocaleString('pt-BR')} cotas fictícias</span></div><div><small>Instrução atual</small><strong className="version">{position.version?'Versão '+position.version:'Ainda não publicada'}</strong><span>O registro não autoriza uma transferência.</span></div></section><div className="layout"><form onSubmit={publish} className="panel"><h2>Beneficiários e instruções</h2><p>Distribua 100% das cotas entre as pessoas selecionadas.</p>{position.people.filter(p=>p.role==='BENEFICIARY').map(p=><label className="allocation" key={p.id}><span>{p.name}</span><span className="inputwrap"><input aria-label={'Percentual de '+p.name} inputMode="decimal" type="number" min="0.01" max="100" step="0.01" required value={draft[p.id]??''} onChange={e=>setDraft({...draft,[p.id]:e.target.value})}/>%</span></label>)}<div className="total"><span>Distribuição total</span><b>{Number.isFinite(total)?percent(total):'—'}</b></div><div className="bar"><div style={{width:Math.max(0,Math.min(100,total/100||0))+'%'}}/></div><h3>Pessoas de confiança</h3><p>Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.</p>{position.people.filter(p=>p.role==='GUARDIAN').map(p=><label className="check" key={p.id}><input type="checkbox" checked={guardians.includes(p.id)} onChange={e=>setGuardians(e.target.checked?[...guardians,p.id]:guardians.filter(x=>x!==p.id))}/>{p.name}</label>)}<label className="field">Instruções adicionais (opcional)<textarea maxLength={500} rows={3} value={text} onChange={e=>setText(e.target.value)} placeholder="Use apenas informações fictícias."/></label><button className="primary" disabled={busy||total!==10000||guardians.length!==3}>Publicar nova versão</button><button type="button" disabled={busy} onClick={()=>void reload()}>Recarregar</button>{notice&&<p role="status" className="success">{notice}</p>}</form><aside><PreflightPanel positionId={position.id} version={position.version}/><section className="panel"><h2>Histórico</h2>{position.history.length===0?<p>Nenhuma instrução publicada ainda.</p>:position.history.map(x=><div className="history" key={x.id}><strong>Versão {x.version}</strong><small>{x.active?'Vigente':'Substituída'} · {new Date(x.createdAt).toLocaleString('pt-BR')}</small>{x.allocations.map(a=><div className="history-row" key={a.beneficiaryId}><span>{position.people.find(p=>p.id===a.beneficiaryId)?.name??'Beneficiário'}</span><b>{percent(a.basisPoints)}</b></div>)}</div>)}</section><AuditPanel audit={audit}/></aside></div></>}</main><footer>Perene · protótipo em desenvolvimento. Não substitui procedimento jurídico nem movimenta patrimônio real.</footer></>;
+const usd = (c: string) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(Number(c) / 100);
+const percent = (bps: number) =>
+  (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
+export default function Registry() {
+  const [session, setSession] = useState<Session | null>(null),
+    [position, setPosition] = useState<Position | null>(null),
+    [audit, setAudit] = useState<Audit | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({}),
+    [guardians, setGuardians] = useState<string[]>([]),
+    [text, setText] = useState('');
+  const [busy, setBusy] = useState(true),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState('');
+  const load = async (s: Session) => {
+    const p = await api<Position>('/positions/' + s.positionId);
+    const cur = p.history.find((x) => x.active);
+    setPosition(p);
+    setDraft(
+      Object.fromEntries(
+        p.people
+          .filter((x) => x.role === 'BENEFICIARY')
+          .map((b, i) => [
+            b.id,
+            String(
+              (cur?.allocations.find((x) => x.beneficiaryId === b.id)?.basisPoints ??
+                (s.scenario === 'A' ? (i === 0 ? 6000 : 4000) : 5000)) / 100,
+            ),
+          ]),
+      ),
+    );
+    setGuardians(
+      cur?.guardianIds ?? p.people.filter((x) => x.role === 'GUARDIAN').map((x) => x.id),
+    );
+    setText(cur?.text ?? '');
+    setAudit(await api<Audit>('/positions/' + s.positionId + '/audit'));
+  };
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('fresh') === '1') {
+      setBusy(false);
+      return;
+    }
+    void (async () => {
+      try {
+        const s = await api<Session>('/demo/session');
+        setSession(s);
+        await load(s);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 401))
+          setError(e instanceof Error ? e.message : 'Falha ao carregar.');
+      } finally {
+        setBusy(false);
+      }
+    })();
+  }, []);
+  const start = async (scenario: 'A' | 'B') => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    setPosition(null);
+    setAudit(null);
+    try {
+      const s = await api<Session>('/demo/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario }),
+      });
+      setSession(s);
+      await load(s);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao iniciar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const total = Object.values(draft).reduce(
+    (n, s) => n + Math.round(Number(s.replace(',', '.')) * 100),
+    0,
+  );
+  const publish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !position) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api<{ version: number }>('/positions/' + position.id + '/instructions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Perene-CSRF': session.csrfToken },
+        body: JSON.stringify({
+          expectedVersion: position.version,
+          allocations: Object.entries(draft).map(([beneficiaryId, v]) => ({
+            beneficiaryId,
+            basisPoints: Math.round(Number(v.replace(',', '.')) * 100),
+          })),
+          guardianIds: guardians,
+          text,
+        }),
+      });
+      setNotice('Instrução ' + result.version + ' publicada. A versão anterior foi preservada.');
+      await load(session);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao publicar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const reload = async () => {
+    if (!session) return;
+    setBusy(true);
+    setError('');
+    try {
+      await load(session);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao carregar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <header>
+        <a className="brand" href="/">
+          perene<span>.</span>
+        </a>
+        <a className="nav-link" href="/?view=succession">
+          Acompanhar sucessão
+        </a>
+        <span className="demo">Demonstração · dados fictícios</span>
+      </header>
+      <main>
+        {error && (
+          <div className="error" role="alert">
+            {error}
+          </div>
+        )}
+        {!position ? (
+          <section className="welcome">
+            <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
+            <h1>
+              Prepare hoje.
+              <br />
+              Proteja o amanhã.
+            </h1>
+            <p>
+              Organize beneficiários e registre suas instruções de forma transparente. Acompanhe o
+              planejamento, as decisões e a entrega simulada do patrimônio em uma jornada
+              rastreável.
+            </p>
+            <a className="guide-link" href="/?view=demo">
+              Experimentar jornada guiada
+            </a>
+            <p className="note">Ou explore uma família desde o início.</p>
+            <div className="scenarios">
+              <button disabled={busy} onClick={() => void start('A')}>
+                Família Almeida<span>US$ 240 mil · 2 beneficiários</span>
+              </button>
+              <button disabled={busy} onClick={() => void start('B')}>
+                Família Duarte<span>US$ 380 mil · 2 beneficiários</span>
+              </button>
+            </div>
+          </section>
+        ) : (
+          <>
+            <section className="intro">
+              <div>
+                <p className="eyebrow">SEU PLANEJAMENTO</p>
+                <h1>{position.name}</h1>
+                <p>Organize as instruções de continuidade da sua posição fictícia.</p>
+              </div>
+              <button
+                disabled={busy}
+                onClick={() => void start(session?.scenario === 'A' ? 'B' : 'A')}
+              >
+                Trocar cenário
+              </button>
+            </section>
+            <section className="summary">
+              <div>
+                <small>Patrimônio de referência</small>
+                <strong>{usd(position.valueCents)}</strong>
+                <span>{position.units.toLocaleString('pt-BR')} cotas fictícias</span>
+              </div>
+              <div>
+                <small>Instrução atual</small>
+                <strong className="version">
+                  {position.version ? 'Versão ' + position.version : 'Ainda não publicada'}
+                </strong>
+                <span>O registro não autoriza uma transferência.</span>
+              </div>
+            </section>
+            <div className="layout">
+              <form onSubmit={publish} className="panel">
+                <h2>Beneficiários e instruções</h2>
+                <p>Distribua 100% das cotas entre as pessoas selecionadas.</p>
+                {position.people
+                  .filter((p) => p.role === 'BENEFICIARY')
+                  .map((p) => (
+                    <label className="allocation" key={p.id}>
+                      <span>{p.name}</span>
+                      <span className="inputwrap">
+                        <input
+                          aria-label={'Percentual de ' + p.name}
+                          inputMode="decimal"
+                          type="number"
+                          min="0.01"
+                          max="100"
+                          step="0.01"
+                          required
+                          value={draft[p.id] ?? ''}
+                          onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
+                        />
+                        %
+                      </span>
+                    </label>
+                  ))}
+                <div className="total">
+                  <span>Distribuição total</span>
+                  <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+                </div>
+                <div className="bar">
+                  <div style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }} />
+                </div>
+                <h3>Pessoas de confiança</h3>
+                <p>Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.</p>
+                {position.people
+                  .filter((p) => p.role === 'GUARDIAN')
+                  .map((p) => (
+                    <label className="check" key={p.id}>
+                      <input
+                        type="checkbox"
+                        checked={guardians.includes(p.id)}
+                        onChange={(e) =>
+                          setGuardians(
+                            e.target.checked
+                              ? [...guardians, p.id]
+                              : guardians.filter((x) => x !== p.id),
+                          )
+                        }
+                      />
+                      {p.name}
+                    </label>
+                  ))}
+                <label className="field">
+                  Instruções adicionais (opcional)
+                  <textarea
+                    maxLength={500}
+                    rows={3}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    placeholder="Use apenas informações fictícias."
+                  />
+                </label>
+                <button
+                  className="primary"
+                  disabled={busy || total !== 10000 || guardians.length !== 3}
+                >
+                  Publicar nova versão
+                </button>
+                <button type="button" disabled={busy} onClick={() => void reload()}>
+                  Recarregar
+                </button>
+                {notice && (
+                  <p role="status" className="success">
+                    {notice}
+                  </p>
+                )}
+              </form>
+              <aside>
+                <PreflightPanel positionId={position.id} version={position.version} />
+                <section className="panel">
+                  <h2>Histórico</h2>
+                  {position.history.length === 0 ? (
+                    <p>Nenhuma instrução publicada ainda.</p>
+                  ) : (
+                    position.history.map((x) => (
+                      <div className="history" key={x.id}>
+                        <strong>Versão {x.version}</strong>
+                        <small>
+                          {x.active ? 'Vigente' : 'Substituída'} ·{' '}
+                          {new Date(x.createdAt).toLocaleString('pt-BR')}
+                        </small>
+                        {x.allocations.map((a) => (
+                          <div className="history-row" key={a.beneficiaryId}>
+                            <span>
+                              {position.people.find((p) => p.id === a.beneficiaryId)?.name ??
+                                'Beneficiário'}
+                            </span>
+                            <b>{percent(a.basisPoints)}</b>
+                          </div>
+                        ))}
+                      </div>
+                    ))
+                  )}
+                </section>
+                <AuditPanel audit={audit} />
+              </aside>
+            </div>
+          </>
+        )}
+      </main>
+      <footer>
+        Perene · protótipo em desenvolvimento. Não substitui procedimento jurídico nem movimenta
+        patrimônio real.
+      </footer>
+    </>
+  );
 }

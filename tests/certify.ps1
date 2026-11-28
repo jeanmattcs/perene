@@ -21,6 +21,8 @@ function Start-Perene([string]$label) {
  throw 'API health timeout'
 }
 try {
+ & py -3 tests/architecture_boundaries.py
+ if($LASTEXITCODE -ne 0){throw 'Architecture boundary check failed'}
  foreach($suite in $Suites){
   Start-Perene $suite
   $env:PERENE_RACE_MODE='concurrent'
