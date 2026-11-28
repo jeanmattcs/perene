@@ -45,3 +45,7 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Backend security V5
 
 [BACKEND_SECURITY_V5.md](BACKEND_SECURITY_V5.md): contratos de leitura, cotações, constraints de liquidação, conciliação, contexto vigente e trade-offs. BUILD_STATUS contém resultados observados.
+
+## Backend security V6
+
+[BACKEND_SECURITY_V6.md](BACKEND_SECURITY_V6.md): ADR A18–A20, sanitized request telemetry, bounded delivery logs, readiness/liveness and consistent session snapshot. No frontend changes. Observed results in BUILD_STATUS.md.

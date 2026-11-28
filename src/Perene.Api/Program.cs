@@ -7,6 +7,7 @@ using Npgsql;
 using Perene.Domain;
 
 var builder = WebApplication.CreateBuilder(args);
+SafeRequestTelemetry.Configure(builder);
 var connection = builder.Configuration.GetConnectionString("Perene") ?? throw new InvalidOperationException("ConnectionStrings__Perene is required.");
 builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);
@@ -43,10 +44,13 @@ if (!string.IsNullOrWhiteSpace(trustedProxy))
     app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
     app.UseHsts();
+app.UseRouting();
+app.UseSafeRequestTelemetry();
 app.UseExceptionHandler(error => error.Run(async ctx =>
 {
     var ex = ctx.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
     var status = ex is BadHttpRequestException bad && bad.StatusCode is 400 or 413 or 415 ? bad.StatusCode : 500;
+    SafeRequestTelemetry.ReportException(ctx, ex, status);
     ctx.Response.StatusCode = status;
     await ctx.Response.WriteAsJsonAsync(new { code = status == 500 ? "INTERNAL_ERROR" : "INVALID_REQUEST", message = status == 500 ? "Não foi possível concluir a operação." : "Requisição inválida.", requestId = ctx.TraceIdentifier });
 }));
@@ -77,19 +81,11 @@ app.UseRateLimiter();
 app.UseDemoFairUse();
 app.UseDefaultFiles();
 app.UseStaticFiles();
-app.MapGet("/healthz", async (NpgsqlDataSource db, CancellationToken ct) =>
-{
-    try
-    {
-        await using var cmd = db.CreateCommand("SELECT 1 FROM workspace LIMIT 1");
-        await cmd.ExecuteScalarAsync(ct);
-        return Results.Ok(new { status = "ok" });
-    }
-    catch (NpgsqlException)
-    {
-        return Results.StatusCode(503);
-    }
-});
+app.MapGet("/livez", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/healthz", async Task<IResult> (NpgsqlDataSource db, CancellationToken ct) =>
+    await Perene.Infrastructure.ServiceReadiness.Check(db, ct)
+        ? Results.Ok(new { status = "ok" })
+        : Results.StatusCode(503));
 var api = app.MapGroup("/api/v1");
 RegistryEndpoints.Map(api, app.Environment.IsDevelopment());
 SuccessionEndpoints.Map(api, app.Environment.IsDevelopment());

@@ -22,13 +22,13 @@ internal static class DemoFairUse
 
             var token = ctx.Request.Cookies["perene_demo"];
             Guid? workspace = null;
-            if (token is { Length: 64 } && token.All(c => c is >= 'a' and <= 'f' or >= '0' and <= '9'))
+            if (SessionStore.IsValidToken(token))
             {
                 try
                 {
                     var source = ctx.RequestServices.GetRequiredService<NpgsqlDataSource>();
                     await using var c = await source.OpenConnectionAsync(ctx.RequestAborted);
-                    workspace = (Guid? )await Scalar(c, null, "SELECT s.workspace_id FROM demo_session s JOIN workspace w ON w.id=s.workspace_id WHERE token_hash=@h AND s.expires_at>clock_timestamp() AND w.expires_at>clock_timestamp()", ctx.RequestAborted, ("h", AuditHash.Digest(token)));
+                    workspace = (Guid? )await Scalar(c, null, "SELECT s.workspace_id FROM demo_session s JOIN workspace w ON w.id=s.workspace_id WHERE token_hash=@h AND s.expires_at>clock_timestamp() AND w.expires_at>clock_timestamp()", ctx.RequestAborted, ("h", AuditHash.Digest(token!)));
                 }
                 catch (NpgsqlException)
                 {

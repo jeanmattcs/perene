@@ -1,4 +1,4 @@
-param([string[]]$Suites=@('security_smoke','smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first','financial_edges','dispute_concurrent','dispute_dispute_first','dispute_execute_first','choice_and_idempotency','rate_smoke','authorization_matrix','architecture_smoke','preflight_smoke','guardian_replacement','guardian_race_concurrent','guardian_race_replace_first','guardian_race_execute_first','human_authorization','human_authorization_db','supervised_portability','supervised_redemption','supervised_replacement','supervised_dispute','supervised_database','supervised_race_withdraw_first','supervised_race_execute_first','supervised_race_concurrent','fair_use','audit_read','retention_smoke','exact_settlement_db','payload_privacy','account_reconciliation','live_settlement_db'),[switch]$LeaveRunning)
+param([string[]]$Suites=@('security_smoke','log_privacy','smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first','financial_edges','dispute_concurrent','dispute_dispute_first','dispute_execute_first','choice_and_idempotency','rate_smoke','authorization_matrix','architecture_smoke','preflight_smoke','guardian_replacement','guardian_race_concurrent','guardian_race_replace_first','guardian_race_execute_first','human_authorization','human_authorization_db','supervised_portability','supervised_redemption','supervised_replacement','supervised_dispute','supervised_database','supervised_race_withdraw_first','supervised_race_execute_first','supervised_race_concurrent','fair_use','audit_read','retention_smoke','exact_settlement_db','payload_privacy','account_reconciliation','live_settlement_db'),[switch]$LeaveRunning)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
@@ -31,6 +31,7 @@ try {
   if($suite.StartsWith('dispute_')){$env:PERENE_RACE_MODE=$suite.Substring(8);$file='dispute_races'}
   if($suite.StartsWith('guardian_race_')){$env:PERENE_RACE_MODE=$suite.Substring(14);$file='guardian_races'}
   if($suite.StartsWith('supervised_')){$env:PERENE_REP_MODE=$suite.Substring(11);$file='supervised_representation'}
+  $env:PERENE_API_LOG=Join-Path $logDir ($suite+'.api.log')
   Write-Host "=== $suite ==="
   & py -3 -u ("tests/"+$file+".py") | Tee-Object -FilePath (Join-Path $logDir ($suite+'.txt'))
   if($LASTEXITCODE -ne 0){throw "FAILED $suite"}

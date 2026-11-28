@@ -24,17 +24,19 @@ internal static partial class SuccessionEndpoints
         api.MapGet("/demo/context", async Task<IResult> (HttpContext ctx, NpgsqlDataSource db, CancellationToken ct) =>
         {
             await using var c = await db.OpenConnectionAsync(ct);
-            var a = await Session(c, null, ctx, ct);
+            await using var tx = await c.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+            var a = await Session(c, tx, ctx, ct);
             if (a is null)
                 return Err(401, "SESSION_REQUIRED", "Inicie uma demonstração.");
             var actors = new List<object>();
-            await using (var cmd = Cmd(c, null, "SELECT id,role,display_name FROM actor WHERE workspace_id=@w ORDER BY role,display_name", ("w", a.Workspace)))
+            await using (var cmd = Cmd(c, tx, "SELECT id,role,display_name FROM actor WHERE workspace_id=@w ORDER BY role,display_name", ("w", a.Workspace)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await r.ReadAsync(ct))
                     actors.Add(new { id = r.GetGuid(0), role = r.GetString(1), name = r.GetString(2) });
             }
 
+            await tx.CommitAsync(ct);
             return Results.Ok(new { actorId = a.Actor, role = a.Role, scenario = a.Scenario, positionId = a.Role is "HOLDER" or "OPERATOR" or "ADVISOR" ? a.Position : (Guid? )null, csrfToken = a.Csrf, actors, simulation = true });
         });
         api.MapPost("/demo/role", async Task<IResult> (RoleInput input, HttpContext ctx, NpgsqlDataSource db, CancellationToken ct) =>

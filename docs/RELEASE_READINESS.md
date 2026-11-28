@@ -55,3 +55,7 @@ Prioridade P0: fluxo claro por perfil, piloto humano (zero participantes até aq
 ## Incremento backend V5
 
 Migrations 016–018 e política de leitura por perfil; R06/R07/R08/R12 reforçados no núcleo e payloads R02/R03 minimizados. Novas garantias, testes e limites em BACKEND_SECURITY_V5.md. Frontend congelado até concluir engenharia; R14 e R16 continuam pendentes.
+
+## Backend V6 operational hardening
+
+Telemetry, readiness/liveness and consistent session read are implemented locally. See BACKEND_SECURITY_V6.md and BUILD_STATUS.md for decisions and evidence. Delivery log rotation is configured and confirmed after local lab container recreation; no public deployment or complete storage/abuse certification.

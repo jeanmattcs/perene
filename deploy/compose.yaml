@@ -1,5 +1,12 @@
+x-bounded-logs: &bounded-logs
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
 services:
   db:
+    logging: *bounded-logs
     image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
     environment:
       POSTGRES_DB: perene
@@ -17,6 +24,7 @@ services:
       retries: 30
     restart: unless-stopped
   migrate:
+    logging: *bounded-logs
     image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
     entrypoint: ["/bin/sh","/scripts/bootstrap.sh"]
     secrets: [admin_password, runtime_password, maintenance_password]
@@ -28,6 +36,7 @@ services:
       db:
         condition: service_healthy
   api:
+    logging: *bounded-logs
     build:
       context: ..
       dockerfile: deploy/Dockerfile
@@ -37,8 +46,6 @@ services:
       ASPNETCORE_URLS: http://+:8080
       ReverseProxy__TrustedIp: 10.254.71.2
       AllowedHosts: localhost
-      Logging__LogLevel__Default: Warning
-      Logging__LogLevel__Microsoft.AspNetCore: Warning
     secrets: [runtime_password]
     volumes:
       - ./entrypoint.sh:/scripts/entrypoint.sh:ro
@@ -55,6 +62,7 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
   proxy:
+    logging: *bounded-logs
     image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     ports: ["127.0.0.1:5443:5443"]
     volumes:
@@ -67,6 +75,7 @@ services:
     depends_on: [api]
     restart: unless-stopped
   maintenance:
+    logging: *bounded-logs
     image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
     profiles: [maintenance]
     entrypoint: ["/bin/sh","/scripts/maintenance.sh"]

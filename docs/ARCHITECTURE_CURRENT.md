@@ -49,3 +49,7 @@ Migration 014, 32 tabelas e 1 view resumida de âncora local. AuditReadStore e A
 ## Backend V5
 
 Schema 018, constraints de plano exato, conciliação e contexto relacional vigente; QuoteStore/QuoteIntegrity/ClaimVisibility isolados. Ver BACKEND_SECURITY_V5.md para ADR A15–A17, algoritmos, limites e dívida residual. Nenhuma mudança de frontend nesta rodada.
+
+## Operational boundaries (V6)
+
+SafeRequestTelemetry logs only route templates, allowlisted methods, status, duration and server request identifiers. Infrastructure ServiceReadiness separates process liveness from schema compatibility; session context uses RepeatableRead. Delivery lab rotates logs at 10m x3 per container. See BACKEND_SECURITY_V6.md for ADRs, tests and residual risks.
