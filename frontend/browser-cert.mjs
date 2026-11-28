@@ -26,12 +26,12 @@ try{
  await page.getByRole('button',{name:'Publicar nova versão'}).click();await textVisible('Instrução 1 publicada.');
  await page.getByRole('link',{name:'Acompanhar sucessão'}).click();await page.locator('select').waitFor();
  ctx=await call('/demo/context');
- const op=ctx.actors.find(a=>a.role==='OPERATOR'),holder=ctx.actors.find(a=>a.role==='HOLDER'),ben=ctx.actors.filter(a=>a.role==='BENEFICIARY'),guards=ctx.actors.filter(a=>a.role==='GUARDIAN'),positionId=ctx.positionId;
+ const op=ctx.actors.find(a=>a.role==='OPERATOR'),advisor=ctx.actors.find(a=>a.role==='ADVISOR'),fin=ctx.actors.find(a=>a.role==='FINANCIAL_AUTHORIZER'),holder=ctx.actors.find(a=>a.role==='HOLDER'),ben=ctx.actors.filter(a=>a.role==='BENEFICIARY'),guards=ctx.actors.filter(a=>a.role==='GUARDIAN'),positionId=ctx.positionId;
  // UI actor switch and event communication.
  await page.locator('select').selectOption(op.id);await page.getByRole('button',{name:'Comunicar evento fictício'}).click();await textVisible('Evento comunicado.');
  ctx=await call('/demo/context');const view=await call('/succession'),casePath='/cases/'+view.caseId,claims=new Map(view.claims.map(c=>[c.beneficiaryId,c.id]));
  // Seed repeated evidence review and guardian steps through the same authenticated HTTP API to keep the browser test concise.
- const death=await call(casePath+'/evidence',{claimId:null,kind:'DEATH',fixtureId:'VALID_FIXTURE'},201);await call('/evidence/'+death.id+'/review',{decision:'APPROVED'});
+ await switchActor(advisor);const death=await call(casePath+'/evidence',{claimId:null,kind:'DEATH',fixtureId:'VALID_FIXTURE'},201);await switchActor(op);await call('/evidence/'+death.id+'/review',{decision:'APPROVED'});
  for(const actor of ben){
   const cl=claims.get(actor.id);await call(casePath+'/invitations',{claimId:cl},201);await switchActor(actor);const v=await call('/succession');await call('/invitations/claim',{invitationId:v.invitations[0].id});
   const kinds=['IDENTITY','DOCUMENT',...(actor.name.startsWith('Miguel')||actor.name.startsWith('Lia')?['RESIDENCE']:[])];const proofs=[];
@@ -59,12 +59,22 @@ try{
   await page.locator('select').selectOption(clara.id);await page.getByRole('button',{name:'Portabilidade',exact:true}).click();await textVisible('Escolha registrada.');
   await page.locator('select').selectOption(miguel.id);await page.getByRole('button',{name:'Resgate',exact:true}).click();await textVisible('Escolha registrada.');
   await page.locator('select').selectOption(op.id);await page.getByRole('button',{name:'Avançar até próximo prazo'}).click();await textVisible('Relógio avançado até o próximo prazo.');
-  await (await panel(clara.name)).getByRole('button',{name:'Aprovar saída'}).click();await textVisible('Aprovação institucional registrada.');
+  await (await panel(clara.name)).getByRole('button',{name:'Concluir revisão institucional'}).click();await textVisible('Revisão institucional registrada.');
   await page.locator('select').selectOption(clara.id);await page.getByRole('button',{name:'Solicitar cotação'}).click();await textVisible('Não haverá crédito em dinheiro.');await shot('03-cotacao-portabilidade');
+  assert.equal(await page.getByRole('button',{name:'Confirmar e executar simulação'}).isDisabled(),true);
+  await page.locator('select').selectOption(fin.id);await page.getByRole('button',{name:'Autorizar esta cotação'}).click();await textVisible('Autorização financeira registrada.');
+  await page.locator('select').selectOption(clara.id);await page.getByRole('button',{name:'Confirmar e executar simulação'}).waitFor();await textVisible('Autorização financeira registrada.');
+
   await page.getByRole('button',{name:'Confirmar e executar simulação'}).click();await textVisible('Comprovante de Portabilidade');await shot('04-portabilidade');
   // Remaining repeated operator steps performed via API, then actual quote/confirmation in browser.
   ctx=await call('/demo/context');await switchActor(op);await call('/demo/clock',{step:'NEXT_WINDOW'});await call('/claims/'+claims.get(miguel.id)+'/approve',{});await switchActor(miguel);
   await page.reload();await page.getByRole('button',{name:'Solicitar cotação'}).click();await textVisible('Líquido:');await shot('05-cotacao-resgate');
+  assert.equal(await page.getByRole('button',{name:'Confirmar e executar simulação'}).isDisabled(),true);
+  // Move to a third identical API instance to avoid exhausting the production-equivalent per-IP limit.
+  if(process.env.PERENE_BROWSER_THIRD_BASE){base=process.env.PERENE_BROWSER_THIRD_BASE;await page.goto(base+'/?view=succession');await textVisible('Aguardando autorização financeira independente.')}else await new Promise(resolve=>setTimeout(resolve,65000));
+  await page.locator('select').selectOption(fin.id);await page.getByRole('button',{name:'Autorizar esta cotação'}).click();await textVisible('Autorização financeira registrada.');
+  await page.locator('select').selectOption(miguel.id);await textVisible('Autorização financeira registrada.');
+
   await page.getByRole('button',{name:'Confirmar e executar simulação'}).click();await textVisible('Comprovante de Resgate');await shot('06-resgate');
   console.log('PASS browser A: desktop registration, event, choice, approval, quotes and both receipts (evidence setup via API)');
  }

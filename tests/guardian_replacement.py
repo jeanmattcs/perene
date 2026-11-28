@@ -3,7 +3,7 @@ from pathlib import Path
 base=Path(__file__).with_name('settlement_smoke.py').read_text(encoding='utf-8')
 exec(base.split('switch(clara);q1=')[0])
 w=db("SELECT workspace_id FROM succession_case WHERE id='"+str(uuid.UUID(case_id))+"'")
-switch(clara);old=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);old=authorized_quote(c1)
 switch(op)
 initial=req(case+'/guardians')
 assert initial['version']==1 and len(initial['members'])==3

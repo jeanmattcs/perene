@@ -16,6 +16,13 @@ def switch(actor):
     ctx.update(req('/demo/role',{'actorId':actor['id']},ctx['csrfToken']))
 def post(path,body=None,expected=200):return req(path,{} if body is None else body,ctx['csrfToken'],expected)
 def key():return str(uuid.uuid4())
+def authorized_quote(cl):
+    actor=next(x for x in ctx['actors'] if x['id']==ctx['actorId'])
+    quote=post('/claims/'+cl+'/quotes',expected=201)
+    switch(next(x for x in ctx['actors'] if x['role']=='FINANCIAL_AUTHORIZER'))
+    post('/quotes/'+quote['id']+'/authorize')
+    switch(actor)
+    return quote
 s=req('/demo/sessions',{'scenario':'A'},expected=201);pos='/positions/'+s['positionId'];p=req(pos)
 ben=[a for a in p['people'] if a['role']=='BENEFICIARY'];g=[a for a in p['people'] if a['role']=='GUARDIAN']
 clara=next(a for a in ben if a['name'].startswith('Clara'));miguel=next(a for a in ben if a['name'].startswith('Miguel'))
@@ -23,7 +30,7 @@ req(pos+'/instructions',{'expectedVersion':0,'allocations':[{'beneficiaryId':cla
 ctx=req('/demo/context');op=next(a for a in ctx['actors'] if a['role']=='OPERATOR');holder=next(a for a in ctx['actors'] if a['role']=='HOLDER')
 switch(op);case_id=post('/cases',{'positionId':s['positionId'],'expectedVersion':1,'eventFixture':'DEATH_REPORTED'},201)['id'];case='/cases/'+case_id
 claims={c['beneficiaryId']:c['id'] for c in req('/succession')['claims']};c1=claims[clara['id']];c2=claims[miguel['id']]
-death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];post('/evidence/'+death+'/review',{'decision':'APPROVED'})
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];switch(op);post('/evidence/'+death+'/review',{'decision':'APPROVED'})
 for actor,cl in [(clara,c1),(miguel,c2)]:
     post(case+'/invitations',{'claimId':cl},201);switch(actor);invite=req('/succession')['invitations'][0]['id'];post('/invitations/claim',{'invitationId':invite})
     kinds=['IDENTITY','DOCUMENT']+(['RESIDENCE'] if actor==miguel else [])
@@ -39,7 +46,7 @@ switch(clara);post('/claims/'+c1+'/choice',{'action':'PORTABILITY'},201)
 switch(miguel);post('/claims/'+c2+'/choice',{'action':'REDEMPTION'},201)
 switch(op);post('/claims/'+c1+'/approve',expected=409);post('/demo/clock',{'step':'NEXT_WINDOW'});post('/claims/'+c1+'/approve');post('/claims/'+c2+'/approve',expected=409)
 print('PASS T26 before and exactly at window boundary; independent claim windows')
-switch(clara);q1=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);q1=authorized_quote(c1)
 assert (q1['units'],q1['grossCents'],q1['feeCents'],q1['netCents'])==(14400,0,0,0)
 k=key();payload={'quoteId':q1['id'],'idempotencyKey':k};barrier=threading.Barrier(2)
 def race(i):
@@ -50,11 +57,11 @@ post('/claims/'+c1+'/execute',{'quoteId':q1['id'],'idempotencyKey':key()},409)
 post('/claims/'+c1+'/execute',{'quoteId':key(),'idempotencyKey':k},409)
 print('PASS T19/T29/T31 portability, concurrent replay and payload conflict')
 switch(op);post('/demo/clock',{'step':'NEXT_WINDOW'});post('/claims/'+c2+'/approve')
-switch(miguel);q2=post('/claims/'+c2+'/quotes',expected=201)
+switch(miguel);q2=authorized_quote(c2)
 assert (q2['units'],q2['grossCents'],q2['feeCents'],q2['netCents'])==(9600,9600000,480000,9120000)
 switch(op);post('/demo/clock',{'step':'FIVE_MINUTES'});switch(miguel)
 post('/claims/'+c2+'/execute',{'quoteId':q2['id'],'idempotencyKey':key()},409)
-q3=post('/claims/'+c2+'/quotes',expected=201)
+q3=authorized_quote(c2)
 print('PASS T20/T22 early redemption and quote expires at exact boundary')
 # Scoped audit failure injected only in this newly generated workspace. No other database rows affected.
 w=db("SELECT workspace_id FROM succession_case WHERE id='"+str(uuid.UUID(case_id))+"'")

@@ -17,7 +17,7 @@ req(pos+'/instructions',draft,s['csrfToken'],201)
 ctx=req('/demo/context'); actors=ctx['actors']; operator=next(x for x in actors if x['role']=='OPERATOR'); holder=next(x for x in actors if x['role']=='HOLDER')
 def switch(actor):
     global ctx
-    req('/demo/role',{'actorId':actor['id']},ctx['csrfToken']);ctx=req('/demo/context')
+    ctx.update(req('/demo/role',{'actorId':actor['id']},ctx['csrfToken']))
     assert ctx['actorId']==actor['id']
 def post(path,body,expected=200): return req(path,body,ctx['csrfToken'],expected)
 post('/cases',{'positionId':s['positionId'],'expectedVersion':1,'eventFixture':'DEATH_REPORTED'},403)
@@ -33,9 +33,9 @@ assert req('/succession')['claims'][0]['state']=='CLAIMED';print('PASS private i
 identity=post(case+'/evidence',{'claimId':cl['id'],'kind':'IDENTITY','fixtureId':'VALID_FIXTURE'},201)['id']
 doc=post(case+'/evidence',{'claimId':cl['id'],'kind':'DOCUMENT','fixtureId':'VALID_FIXTURE'},201)['id']
 post('/evidence/'+identity+'/review',{'decision':'APPROVED'},403)
-switch(operator);death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'INCOMPLETE_FIXTURE'},201)['id']
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'INCOMPLETE_FIXTURE'},201)['id'];switch(operator)
 post('/evidence/'+death+'/review',{'decision':'APPROVED'},422)
-death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id']
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];switch(operator)
 post('/evidence/'+death+'/review',{'decision':'APPROVED'})
 post('/evidence/'+identity+'/review',{'decision':'APPROVED'})
 assert next(x for x in req('/succession')['claims'] if x['id']==cl['id'])['state']=='CLAIMED'
@@ -60,7 +60,7 @@ print('PASS versioned jurisdiction opinions and role-based visibility')
 
 switch(ben[0]);post(case+'/evidence',{'claimId':cl['id'],'kind':'IDENTITY','fixtureId':'VALID_FIXTURE'},201)
 assert req('/succession')['confirmations']==2 and req('/succession')['sharedRevision']==rev
-switch(operator);post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201);switch(operator)
 assert req('/succession')['confirmations']==0 and req('/succession')['sharedRevision']>rev
 switch(guardians[2]);post(case+'/attestations',{'expectedSharedRevision':rev,'decision':'CONFIRM'},409)
 print('PASS separate individual and shared evidence revisions')
@@ -68,7 +68,7 @@ switch(operator); stale=req(case+'/opinions')['opinions']; assert all(not o['cur
 pending=next(e for e in req('/succession')['evidence'] if e['kind']=='DEATH' and e['status']=='PENDING')
 post('/evidence/'+pending['id']+'/review',{'decision':'APPROVED'})
 switch(guardians[2]); v=req('/succession'); post(case+'/attestations',{'expectedSharedRevision':v['sharedRevision'],'decision':'CONTEST'})
-switch(operator);post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201);switch(operator)
 v=req('/succession'); assert v['state']=='ON_HOLD' and v['contests']>=1
 post(case+'/opinions',{'expectedVersion':v['version']},409)
 print('PASS stale opinions and persistent contest after evidence replacement')
@@ -82,7 +82,7 @@ draft={'expectedVersion':0,'allocations':[{'beneficiaryId':x['id'],'basisPoints'
 req(pos+'/instructions',draft,s['csrfToken'],201)
 ctx=req('/demo/context');operator=next(x for x in ctx['actors'] if x['role']=='OPERATOR')
 switch(operator); c=post('/cases',{'positionId':s['positionId'],'expectedVersion':1,'eventFixture':'DEATH_REPORTED'},201);case='/cases/'+c['id']
-death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];post('/evidence/'+death+'/review',{'decision':'APPROVED'})
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];switch(operator);post('/evidence/'+death+'/review',{'decision':'APPROVED'})
 for guardian in guardians[:2]:
     switch(guardian);v=req('/succession');post(case+'/attestations',{'expectedSharedRevision':v['sharedRevision'],'decision':'CONFIRM'})
 switch(operator);v=req('/succession');post(case+'/opinions',{'expectedVersion':v['version']},201)

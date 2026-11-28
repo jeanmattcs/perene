@@ -13,7 +13,7 @@ finally:db("UPDATE position SET price_cents=1000 WHERE workspace_id='"+w+"' AND 
 assert db("SELECT count(*) FROM settlement_order WHERE workspace_id='"+w+"'")==before_order
 assert db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")==before_audit
 print('PASS T22 changed price rejects old quote without mutation')
-q3=post('/claims/'+c2+'/quotes',expected=201)
+q3=authorized_quote(c2)
 before_audit=db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")
 reserve=db("SELECT balance FROM account WHERE workspace_id='"+w+"' AND code='RESERVE' AND asset='USD_CENTS'")
 db("UPDATE account SET balance=0 WHERE workspace_id='"+w+"' AND code='RESERVE' AND asset='USD_CENTS'")
@@ -28,7 +28,7 @@ print('PASS T23 insufficient reserve rolls back all preceding changes')
 # Move the clock to exactly 180 days after acquisition (event date + 90d), with an expired approval.
 switch(op)
 db("UPDATE workspace SET demo_now='2027-02-26T12:00:00Z' WHERE id='"+w+"'")
-post('/claims/'+c2+'/approve');switch(miguel);late=post('/claims/'+c2+'/quotes',expected=201)
+post('/claims/'+c2+'/approve');switch(miguel);late=authorized_quote(c2)
 assert late['grossCents']==9600000 and late['feeCents']==0 and late['netCents']==9600000
 post('/claims/'+c2+'/execute',{'quoteId':late['id'],'idempotencyKey':key()},201)
 print('PASS T21 exact maturity, zero penalty and real settlement')

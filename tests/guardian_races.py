@@ -14,7 +14,7 @@ def call(auth,path,body,expected):
     except urllib.error.HTTPError as e:code=e.code
     assert code in expected,(path,code,expected)
     return code
-switch(clara);q=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);q=authorized_quote(c1)
 switch(op);rev=req(case+'/guardians')['sharedRevision'];opauth=actor_session(op);benauth=actor_session(clara)
 replacement={'removedActorId':g[0]['id'],'expectedSharedRevision':rev,'fixture':'VALID_REPLACEMENT_FIXTURE'}
 payload={'quoteId':q['id'],'idempotencyKey':key()}

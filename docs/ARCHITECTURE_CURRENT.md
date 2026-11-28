@@ -24,3 +24,8 @@ P0 para piloto fictício local, não produção. Sem implementação de IA, ânc
 ## Evolução P1 local
 
 Migrations 009/010, 28 tabelas: Solaris declarativa, Preflight read-only, composição de guardiões versionada com autorização fictícia revisada. Primitivas de compromisso e verificação de prefixo sem RPC; contrato Solidity candidato não compilado/publicado. Ver ALGORITHMS_ARCHITECTURE_V3.md e BUILD_STATUS.md. Sem execução supervisionada, mercado ou redesign integral.
+
+
+## Segregação da autorização financeira
+
+Migration 011, perfil FINANCIAL_AUTHORIZER separado e quote_authorization por cotação. A revisão documental e a autorização exata não executam a operação; beneficiário confirma e o motor revalida sob lock. Provas autoaprovadas históricas não são válidas para novas operações. Ver HUMAN_AUTHORIZATION_V1.md. Simulador local, não autenticação real.

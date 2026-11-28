@@ -1,4 +1,4 @@
-param([string[]]$Suites=@('security_smoke','smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first','financial_edges','dispute_concurrent','dispute_dispute_first','dispute_execute_first','choice_and_idempotency','rate_smoke','authorization_matrix','architecture_smoke','preflight_smoke','guardian_replacement','guardian_race_concurrent','guardian_race_replace_first','guardian_race_execute_first'),[switch]$LeaveRunning)
+param([string[]]$Suites=@('security_smoke','smoke','succession_smoke','edge_smoke','settlement_smoke','guard_concurrent','guard_revoke_first','guard_execute_first','financial_edges','dispute_concurrent','dispute_dispute_first','dispute_execute_first','choice_and_idempotency','rate_smoke','authorization_matrix','architecture_smoke','preflight_smoke','guardian_replacement','guardian_race_concurrent','guardian_race_replace_first','guardian_race_execute_first','human_authorization','human_authorization_db'),[switch]$LeaveRunning)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root

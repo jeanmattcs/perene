@@ -18,7 +18,7 @@ def race(path,body,expected):
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:return sorted(ex.map(go,range(2)))
 def switch(actor):
     global ctx
-    req('/demo/role',{'actorId':actor['id']},ctx['csrfToken']);ctx=req('/demo/context')
+    ctx.update(req('/demo/role',{'actorId':actor['id']},ctx['csrfToken']))
 def post(path,body,expected=200):return req(path,body,ctx['csrfToken'],expected)
 def db(sql):
     return subprocess.check_output(['docker','compose','-p','perene-dev','exec','-T','db','psql','-U','perene_dev','-d','perene','-v','ON_ERROR_STOP=1','-tAc',sql],text=True).strip()
@@ -46,7 +46,7 @@ post('/invitations/claim',{'invitationId':inv},409);post('/invitations/claim',{'
 print('PASS T05 expired and superseded invitations denied')
 switch(guardians[0]);v=req('/succession');post(case+'/attestations',{'expectedSharedRevision':v['sharedRevision'],'decision':'CONFIRM'},422)
 switch(operator);post(case+'/opinions',{'expectedVersion':req('/succession')['version']},422)
-death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id']
+switch(next(a for a in ctx['actors'] if a['role']=='ADVISOR'));death=post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},201)['id'];switch(operator)
 post('/evidence/'+death+'/review',{'decision':'APPROVED'})
 print('PASS T06 no event evidence blocks quorum and opinion')
 switch(guardians[0]);rev=req('/succession')['sharedRevision']

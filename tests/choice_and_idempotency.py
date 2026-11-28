@@ -1,11 +1,11 @@
 from pathlib import Path
 base=Path(__file__).with_name('settlement_smoke.py').read_text(encoding='utf-8')
 exec(base.split('switch(clara);q1=')[0])
-switch(clara);old=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);old=authorized_quote(c1)
 post('/claims/'+c1+'/choice',{'action':'REDEMPTION'},201)
 post('/claims/'+c1+'/execute',{'quoteId':old['id'],'idempotencyKey':key()},409)
 switch(op);post('/claims/'+c1+'/approve')
-switch(clara);new=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);new=authorized_quote(c1)
 assert new['action']=='REDEMPTION' and new['grossCents']==14400000 and new['feeCents']==720000
 post('/claims/'+c1+'/execute',{'quoteId':old['id'],'idempotencyKey':key()},409)
 print('PASS T22 changed choice requires new approval and quote')

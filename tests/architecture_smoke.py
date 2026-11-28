@@ -6,13 +6,13 @@ exec(base.split('switch(clara);q1=')[0])
 w=db("SELECT workspace_id FROM succession_case WHERE id='"+str(uuid.UUID(case_id))+"'")
 assert uuid.UUID(w)
 assert req('/succession')['state']=='READY'
-switch(clara);q1=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);q1=authorized_quote(c1)
 # Explicitly try to commit invalid batches as the restricted runtime role.
 def bad_commit(sql):
     p=subprocess.run(['docker','compose','-p','perene-dev','exec','-T','db','psql','-U','perene_dev','-d','perene','-v','ON_ERROR_STOP=1','-c',sql],capture_output=True,text=True)
     assert p.returncode!=0 and ('Unbalanced or empty ledger batch' in p.stderr or 'Settlement has no ledger batch' in p.stderr),(p.stdout,p.stderr)
 def create_order(order):
-    return "INSERT INTO settlement_order(workspace_id,id,claim_id,quote_id,actor_id,idempotency_key,action,executed_at) VALUES('"+w+"','"+order+"','"+c1+"','"+q1['id']+"','"+clara['id']+"','"+key()+"','PORTABILITY',now());"
+    return "INSERT INTO settlement_order(workspace_id,id,claim_id,quote_id,actor_id,idempotency_key,action,executed_at) VALUES('"+w+"','"+order+"','"+c1+"','"+q1['id']+"','"+clara['id']+"','"+key()+"','PORTABILITY',(SELECT demo_now FROM workspace WHERE id='"+w+"'));"
 for mode in ('no_batch','empty','unbalanced'):
     order,batch=key(),key()
     sql='SET ROLE perene_runtime; BEGIN; '+create_order(order)
@@ -25,13 +25,13 @@ print('PASS database rejects missing, empty and unbalanced batches at commit')
 posid=str(uuid.UUID(s['positionId']))
 db("UPDATE position SET price_cents=1001 WHERE workspace_id='"+w+"' AND id='"+posid+"'; UPDATE position SET price_cents=1000 WHERE workspace_id='"+w+"' AND id='"+posid+"'")
 post('/claims/'+c1+'/execute',{'quoteId':q1['id'],'idempotencyKey':key()},409)
-fresh=post('/claims/'+c1+'/quotes',expected=201)
+fresh=authorized_quote(c1)
 post('/claims/'+c1+'/execute',{'quoteId':fresh['id'],'idempotencyKey':key()},201)
 assert db("SELECT count(*) FROM price_version WHERE workspace_id='"+w+"'")=='3'
 print('PASS price ABA change invalidates legacy quote even at same numeric price')
 # Finish both claims and verify fully settled case cannot mutate.
 switch(op);post('/demo/clock',{'step':'NEXT_WINDOW'});post('/claims/'+c2+'/approve')
-switch(miguel);q2=post('/claims/'+c2+'/quotes',expected=201);post('/claims/'+c2+'/execute',{'quoteId':q2['id'],'idempotencyKey':key()},201)
+switch(miguel);q2=authorized_quote(c2);post('/claims/'+c2+'/execute',{'quoteId':q2['id'],'idempotencyKey':key()},201)
 switch(op);assert req('/succession')['state']=='SETTLED'
 before=db("SELECT audit_seq FROM workspace WHERE id='"+w+"'")
 post(case+'/evidence',{'claimId':None,'kind':'DEATH','fixtureId':'VALID_FIXTURE'},409)

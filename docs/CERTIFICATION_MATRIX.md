@@ -79,3 +79,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## Regressão da arquitetura revisada
 
 23/23 domínio; 16/16 suítes HTTP em runtime restrito, inclusive arquitetura (ordem sem lote, lote vazio/desequilibrado, mudança ABA de preço, proteção terminal, manutenção TTL controlada); 2/2 Chromium Release, CSP. Schema limpo e reaplicação aprovados. Ver ARCHITECTURE_CURRENT.md e evidências locais cert-20261128-101702. Mantêm-se lacunas P1, piloto humano e deploy/edital.
+
+
+## Regressão do controle de quatro olhos
+
+27/27 domínio, 23/23 suítes HTTP distintas em três lotes, 2/2 Chromium, fresh 001–011 e replay 002–011. H01–H07/H09 nos cenários diretos; H08 e H10 integral pendentes. Evidências e lacunas em BUILD_STATUS.md e HUMAN_AUTHORIZATION_V1.md. Nenhum teste humano ou dinheiro real.

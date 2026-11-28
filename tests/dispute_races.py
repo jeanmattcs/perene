@@ -13,7 +13,7 @@ def action(auth,path,body,expected):
     except urllib.error.HTTPError as e:code=e.code
     assert code in expected,(path,code,expected)
     return code
-switch(clara);q=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);q=authorized_quote(c1)
 h=actor_session(holder);be=actor_session(clara);payload={'quoteId':q['id'],'idempotencyKey':key()}
 def dispute():return action(h,case+'/disputes',{'reason':'BENEFICIARY_CONFLICT'},(201,))
 def execute():return action(be,'/claims/'+c1+'/execute',payload,(201,409))

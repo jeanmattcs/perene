@@ -17,7 +17,7 @@ def as_actor(token,csrf,path,body,expected):
     except urllib.error.HTTPError as e:code=e.code;raw=e.read()
     assert code in expected,(path,code,expected,raw)
     return code,json.loads(raw)
-switch(clara);q1=post('/claims/'+c1+'/quotes',expected=201); token,csrf=actor_session(holder)
+switch(clara);q1=authorized_quote(c1); token,csrf=actor_session(holder)
 # Change the applicable policy version on this isolated local development catalog, then restore it.
 old=db("SELECT config_json FROM policy_version WHERE code='AST' AND version=1")
 policy=json.loads(old);policy['version']=999;policy['contestDays']=8;policy['effectiveFrom']='2026-12-01'
@@ -45,7 +45,7 @@ fresh=next(o for o in req(case+'/opinions')['opinions'] if o['claimId']==c1)
 post(case+'/windows',{'claimId':c1,'opinionId':fresh['id']},201)
 switch(clara);post('/claims/'+c1+'/choice',{'action':'PORTABILITY'},201)
 switch(op);post('/demo/clock',{'step':'NEXT_WINDOW'});post('/claims/'+c1+'/approve')
-switch(clara);q=post('/claims/'+c1+'/quotes',expected=201)
+switch(clara);q=authorized_quote(c1)
 benef_token,benef_csrf=actor_session(clara)
 # Exercise both serial orders deterministically via separate test fixtures across invocations.
 mode=os.getenv('PERENE_RACE_MODE','concurrent')

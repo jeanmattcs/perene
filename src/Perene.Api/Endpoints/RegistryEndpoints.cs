@@ -17,6 +17,7 @@ api.MapPost("/demo/sessions",async Task<IResult>(CreateSession input,HttpContext
  foreach(var name in names.Skip(1)){var jurisdiction=name.StartsWith("Clara")?"AST":name.StartsWith("Theo")?"SOL":"MER";var birth=name.StartsWith("Lia")?new DateOnly(2011,5,12):new DateOnly(1990,1,15);await Exec(conn,tx,"INSERT INTO actor(workspace_id,id,role,display_name,jurisdiction,birth_date) VALUES(@w,@a,'BENEFICIARY',@n,@j,@b)",ct,("w",workspace),("a",Guid.NewGuid()),("n",name),("j",jurisdiction),("b",birth));}
  await InsertActor(conn,tx,workspace,Guid.NewGuid(),"OPERATOR","Operador de compliance",ct);
  await InsertActor(conn,tx,workspace,Guid.NewGuid(),"ADVISOR","Assessor",ct);
+ await InsertActor(conn,tx,workspace,Guid.NewGuid(),"FINANCIAL_AUTHORIZER","Autorizador financeiro",ct);
  for(int i=1;i<=3;i++)await InsertActor(conn,tx,workspace,Guid.NewGuid(),"GUARDIAN",$"Pessoa de confiança {i}",ct);
  await Exec(conn,tx,"INSERT INTO position(workspace_id,id,holder_id,units,price_cents) VALUES(@w,@p,@h,@u,1000)",ct,("w",workspace),("p",pos),("h",holder),("u",input.Scenario=="A"?24000L:38000L));
  await LedgerStore.Seed(conn,tx,workspace,input.Scenario=="A"?24000L:38000L,1000,ct);
