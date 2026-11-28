@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { prepareScenario, type Scenario } from './prepareScenario';
 import { ApiError } from '../../api/client';
 export default function Guide() {
@@ -6,21 +6,35 @@ export default function Guide() {
     [stage, setStage] = useState(''),
     [error, setError] = useState(''),
     [ready, setReady] = useState<Awaited<ReturnType<typeof prepareScenario>> | null>(null);
+  const [retryAt, setRetryAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    if (!retryAt) return;
+    const tick = () => setRemaining(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
   const begin = async (s: Scenario) => {
-    if (busy) return;
+    if (busy || Date.now() < retryAt) return;
     setBusy(true);
     setError('');
+    setRetryAt(0);
+    setRemaining(0);
     setReady(null);
     try {
       setReady(await prepareScenario(s, setStage));
     } catch (e) {
-      setError(
-        e instanceof ApiError && e.status === 429
-          ? 'O limite temporário de requisições foi atingido. Você pode explorar o cenário parcialmente preparado; evite reiniciar repetidamente.'
-          : e instanceof Error
-            ? e.message
-            : 'Não foi possível preparar o cenário.',
-      );
+      if (e instanceof ApiError && e.status === 429) {
+        const seconds = e.retryAfterSeconds ?? 60;
+        setRetryAt(Date.now() + Math.max(1, seconds) * 1000);
+        setRemaining(Math.max(1, seconds));
+        setError(
+          'O servidor limitou temporariamente novas solicitações. Sua sessão anterior, se existir, foi preservada.',
+        );
+      } else {
+        setError(e instanceof Error ? e.message : 'Não foi possível preparar o cenário.');
+      }
     } finally {
       setBusy(false);
     }
@@ -70,7 +84,11 @@ export default function Guide() {
               Clara mantém as cotas. Miguel escolhe o resgate. Experimente a autorização
               independente das duas cotações, sem transferir dinheiro real.
             </p>
-            <button className="primary" disabled={busy} onClick={() => void begin('A')}>
+            <button
+              className="primary"
+              disabled={busy || remaining > 0}
+              onClick={() => void begin('A')}
+            >
               Preparar família Almeida
             </button>
           </article>
@@ -81,7 +99,11 @@ export default function Guide() {
               Lia precisa de representação supervisionada. Theo encontra uma restrição
               jurisdicional. Compare as decisões e explore uma contestação.
             </p>
-            <button className="primary" disabled={busy} onClick={() => void begin('B')}>
+            <button
+              className="primary"
+              disabled={busy || remaining > 0}
+              onClick={() => void begin('B')}
+            >
               Preparar família Duarte
             </button>
           </article>
@@ -103,6 +125,7 @@ export default function Guide() {
           <section className="panel" role="alert">
             <h2>Preparação interrompida</h2>
             <p>{error}</p>
+            {remaining > 0 && <p role="status">Nova tentativa disponível em {remaining} s.</p>}
             <p>
               As operações já registradas não foram ocultadas. Se houver uma sessão válida, você
               pode examinar o estado atual.

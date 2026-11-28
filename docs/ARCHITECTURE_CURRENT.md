@@ -56,3 +56,5 @@ SafeRequestTelemetry logs only route templates, allowlisted methods, status, dur
 
 ## Cartorio V1
 [CARTORIO_PRODUCT_V1.md](CARTORIO_PRODUCT_V1.md) descreve Domain DocumentRules, Application DossierProjection, Infrastructure DocumentStore/DocumentActStore/CartorioReadStore e API/SPA. As migrations 019-022 preservam o monolito e o commit atomico de auditoria/ato; emissor por workspace e verificacao no navegador. ADR A21-A25 e limites no documento.
+
+Quota atual de criação: token bucket por IP, capacidade 12, reposição 1/min, sem fila; substitui 6/10min. Preparação guiada usa Retry-After com espera limitada e preserva comandos já confirmados. Demais limites inalterados.

@@ -1,4 +1,4 @@
-import { get } from '../../api/client';
+import { ApiError, get as request } from '../../api/client';
 type Actor = { id: string; name: string; role: string };
 type Session = { positionId: string; csrfToken: string };
 type Context = {
@@ -23,8 +23,44 @@ type Opinion = {
 };
 export type Scenario = 'A' | 'B';
 export async function prepareScenario(scenario: Scenario, progress: (message: string) => void) {
+  // Only explicit application rate-limit responses are safe to retry: the handler never ran.
+  // Do not retry network failures, 5xx, or conflicts (the mutation may already have committed).
+  let stage = '';
+  let waitBudget = 65;
+  const report = (message: string) => {
+    stage = message;
+    progress(message);
+  };
+  async function get<T>(path: string, body?: unknown, csrf?: string): Promise<T> {
+    for (;;) {
+      try {
+        return await request<T>(path, body, csrf);
+      } catch (e) {
+        if (
+          !(e instanceof ApiError) ||
+          e.status !== 429 ||
+          e.code !== 'RATE_LIMITED' ||
+          !Number.isSafeInteger(e.retryAfterSeconds) ||
+          path === '/demo/sessions'
+        )
+          throw e;
+        const seconds = Math.max(1, e.retryAfterSeconds!);
+        if (seconds > waitBudget) throw e;
+        waitBudget -= seconds;
+        for (let remaining = seconds; remaining > 0; remaining--) {
+          progress(
+            'Limite temporário. Continuando automaticamente em ' +
+              remaining +
+              ' s, sem reiniciar a família.',
+          );
+          await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+        }
+        progress(stage);
+      }
+    }
+  }
   // Only existing authorized domain commands. No seed endpoint, direct DB access or fabricated receipts.
-  progress('Criando uma família fictícia independente');
+  report('Criando uma família fictícia independente');
   const session = await get<Session>('/demo/sessions', { scenario });
   const position = await get<{ people: Actor[] }>('/positions/' + session.positionId);
   const beneficiaries = position.people.filter((a) => a.role === 'BENEFICIARY');
@@ -67,7 +103,7 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
       })),
     };
   }
-  progress('Registrando o evento e a revisão documental fictícia');
+  report('Registrando o evento e a revisão documental fictícia');
   await sw(advisor);
   const k = await post<{ id: string }>('/cases', {
     positionId: session.positionId,
@@ -119,7 +155,7 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     await sw(op);
     for (const id of proofs) await post('/evidence/' + id + '/review', { decision: 'APPROVED' });
   }
-  progress('Registrando as duas confirmações independentes');
+  report('Registrando as duas confirmações independentes');
   for (const g of guards.slice(0, 2)) {
     await sw(g);
     const v = await get<View>('/succession');
@@ -129,7 +165,7 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     });
   }
   if (scenario === 'B') {
-    progress('Preparando a proteção de Lia e seus comprovantes');
+    report('Preparando a proteção de Lia e seus comprovantes');
     await sw(advisor);
     const link = await post<{ representativeId: string }>('/claims/' + c1 + '/representation', {
       expectedVersion: 0,
@@ -153,7 +189,7 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
     await sw(op);
     for (const id of proofs) await post('/evidence/' + id + '/review', { decision: 'APPROVED' });
   }
-  progress('Aplicando as regras jurisdicionais');
+  report('Aplicando as regras jurisdicionais');
   await sw(op);
   const v = await get<View>('/succession');
   await post(cp + '/opinions', { expectedVersion: v.version });
@@ -178,7 +214,7 @@ export async function prepareScenario(scenario: Scenario, progress: (message: st
         'Registro, comunicação, provas, quórum e pareceres. Nenhuma janela, cotação ou saída criada.',
     };
   }
-  progress('Preparando escolhas, prazos e cotações — sem executar');
+  report('Preparando escolhas, prazos e cotações — sem executar');
   for (const o of [o1, o2]) await post(cp + '/windows', { claimId: o.claimId, opinionId: o.id });
   await sw(first);
   await post('/claims/' + c1 + '/choice', { action: 'PORTABILITY' });

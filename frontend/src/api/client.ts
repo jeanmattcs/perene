@@ -2,6 +2,8 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code?: string,
+    public retryAfterSeconds?: number,
   ) {
     super(message);
   }
@@ -10,10 +12,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch('/api/v1' + path, { credentials: 'same-origin', ...init });
   if (!r.ok) {
     let message = 'Não foi possível concluir (' + r.status + ').';
+    let code: string | undefined;
     try {
-      message = (await r.json()).message ?? message;
+      const data = await r.json();
+      message = data.message ?? message;
+      code = data.code;
     } catch {}
-    throw new ApiError(r.status, message);
+    const header = r.headers.get('Retry-After');
+    const seconds = header !== null && /^\d+$/.test(header) ? Number(header) : undefined;
+    throw new ApiError(r.status, message, code, seconds);
   }
   return r.json() as Promise<T>;
 }

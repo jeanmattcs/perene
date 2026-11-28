@@ -22,7 +22,7 @@ builder.Services.AddRateLimiter(o =>
         await context.HttpContext.Response.WriteAsJsonAsync(new { code = "RATE_LIMITED", message = "Muitas solicitações. Aguarde a renovação do limite e tente novamente." }, ct);
     };
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
-    o.AddPolicy("new-session", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions { PermitLimit = 6, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+    o.AddPolicy("new-session", ctx => RateLimitPartition.GetTokenBucketLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new TokenBucketRateLimiterOptions { TokenLimit = 12, TokensPerPeriod = 1, ReplenishmentPeriod = TimeSpan.FromMinutes(1), AutoReplenishment = true, QueueLimit = 0 }));
 });
 var trustedProxy = builder.Configuration["ReverseProxy:TrustedIp"];
 if (!string.IsNullOrWhiteSpace(trustedProxy))
