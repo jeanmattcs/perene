@@ -9,7 +9,21 @@ import { labels } from './labels';
 import BeneficiaryInbox from './BeneficiaryInbox';
 import EvidencePanel from './EvidencePanel';
 import { DossierPanel } from './DossierPanel';
+import ProcessOverview, { sections, type Section } from './ProcessOverview';
 export default function Succession() {
+  const requested = new URLSearchParams(location.search).get('section');
+  const [section, setSection] = useState<Section>(
+    sections.some((s) => s.id === requested) ? (requested as Section) : 'overview',
+  );
+  useEffect(() => {
+    const sync = () => {
+      const id = new URLSearchParams(location.search).get('section');
+      setSection(sections.some((s) => s.id === id) ? (id as Section) : 'overview');
+    };
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  const [switching, setSwitching] = useState(false);
   const [ctx, setCtx] = useState<Context | null>(null),
     [view, setView] = useState<View | null>(null),
     [busy, setBusy] = useState(true),
@@ -27,10 +41,13 @@ export default function Succession() {
       v.settlement = await get<Settlement>('/cases/' + v.caseId + '/settlement');
     }
     setView(v);
+    if (!v.caseId) setSection((s) => (s === 'overview' || s === 'people' ? s : 'overview'));
   };
   useEffect(() => {
     void refresh()
-      .catch((e) => setError(e.message))
+      .catch((e) => {
+        if (e?.status !== 401) setError(e.message);
+      })
       .finally(() => setBusy(false));
   }, []);
   const action = async (path: string, body: unknown, success: string) => {
@@ -42,9 +59,21 @@ export default function Succession() {
       if (path === '/demo/role') flushSync(() => setView(null));
       await get(path, body, ctx.csrfToken);
       await refresh();
+      if (path === '/demo/role') {
+        setSection('overview');
+        history.replaceState(null, '', '/?view=succession');
+        setSwitching(false);
+      }
       setNotice(success);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha na operação.');
+      if (path === '/demo/role') {
+        try {
+          await refresh();
+        } catch {
+          /* keep error */
+        }
+      }
     } finally {
       setBusy(false);
     }
@@ -60,6 +89,13 @@ export default function Succession() {
       { kind, claimId, fixtureId },
       'Evidência enviada para revisão.',
     );
+  const open = (id: Section) => {
+    if (id === section) return;
+    setNotice('');
+    setSection(id);
+    history.pushState(null, '', '/?view=succession&section=' + id);
+  };
+  const closed = view?.state === 'SETTLED' || view?.state === 'REVOKED';
   const settlementPanel =
     ctx && view?.settlement ? (
       <SettlementPanel
@@ -79,346 +115,440 @@ export default function Succession() {
       />
     ) : null;
   return (
-    <>
-      <header>
+    <div className="process-app">
+      <header className="process-header">
         <a className="brand" href="/">
           perene<span>.</span>
         </a>
-        <a className="nav-link" href="/?view=demo">
-          Jornadas guiadas
-        </a>
-        <span className="demo">Demonstração · papéis e dados fictícios</span>
+        <nav aria-label="Navegação principal">
+          <a href="/?view=demo">Início e demonstrações</a>
+          {ctx?.role === 'HOLDER' && <a href="/?view=registry">Registro patrimonial</a>}
+        </nav>
+        <span className="process-demo">Ambiente demonstrativo</span>
       </header>
-      <main>
-        <section className="intro">
-          <div>
-            <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
-            <h1>Acompanhar sucessão</h1>
-            <p>
-              Modo livre: consulte o processo e experimente as ações de cada pessoa. Para seguir um
-              roteiro explicado, volte às jornadas guiadas.
-            </p>
-          </div>
-          {ctx?.role === 'HOLDER' && (
-            <a className="nav-link" href="/?view=registry">
-              Registro patrimonial
-            </a>
-          )}
-        </section>
+      <main className="process-main">
         {error && (
-          <div role="alert" className="error">
-            {error}
-          </div>
-        )}
-        {notice && (
-          <div role="status" className="success">
-            {notice}
+          <div role="alert" className="process-alert">
+            <strong>Não foi possível concluir</strong>
+            <p>{error}</p>
+            <button
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                setError('');
+                void refresh()
+                  .catch((e) => setError(e.message))
+                  .finally(() => setBusy(false));
+              }}
+            >
+              Atualizar informações
+            </button>
           </div>
         )}
         {!ctx ? (
-          <section className="panel">
+          <section className="process-section">
+            <h1>{busy ? 'Carregando seu processo' : 'Nenhum processo aberto'}</h1>
             <p>
-              Você ainda não tem um processo aberto. Escolha uma das histórias na demonstração para
-              começar.
+              {busy
+                ? 'Estamos consultando as informações disponíveis.'
+                : 'Escolha uma família fictícia para iniciar a demonstração.'}
             </p>
-            <a href="/">Abrir demonstração</a>
+            {!busy && (
+              <a className="jury-cta" href="/">
+                Abrir demonstração
+              </a>
+            )}
           </section>
         ) : (
           <>
-            <section className="panel">
-              <label className="field">
-                Quem você representa?
-                <select
+            <div className="process-top">
+              <div>
+                <p className="process-kicker">
+                  FAMÍLIA {ctx.scenario === 'A' ? 'ALMEIDA' : 'DUARTE'}
+                </p>
+                <h1>Acompanhar sucessão</h1>
+                <p>
+                  Consulte a situação, entenda as decisões e acompanhe o que ainda precisa ser
+                  feito.
+                </p>
+              </div>
+              <div className="process-profile">
+                <span className="process-kicker">PERSONAGEM DA DEMONSTRAÇÃO</span>
+                <strong>{name(ctx.actorId)}</strong>
+                <small>{labels[ctx.role] ?? ctx.role}</small>
+                <button
+                  className="process-link"
+                  aria-expanded={switching}
                   disabled={busy}
-                  value={ctx.actorId}
-                  onChange={(e) =>
-                    void action('/demo/role', { actorId: e.target.value }, 'Perfil alterado.')
-                  }
+                  onClick={() => setSwitching((v) => !v)}
                 >
-                  {ctx.actors.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} — {labels[a.role]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <small>
-                Escolha qual personagem você representa. As ações e informações disponíveis mudam
-                conforme a responsabilidade dessa pessoa.
-              </small>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  if (window.confirm('Reiniciar esta demonstração?')) {
-                    void get('/demo/reset', {}, ctx.csrfToken)
-                      .then(() => window.location.assign('/'))
-                      .catch((e) => setError(e.message));
-                  }
-                }}
-              >
-                Reiniciar demonstração
-              </button>
-            </section>
-            {view && (
-              <>
-                <section className="summary">
-                  <div>
-                    <small>Etapa atual</small>
-                    <strong className="version">{labels[view.state] ?? view.state}</strong>
-                    <span>Família {ctx.scenario === 'A' ? 'Almeida' : 'Duarte'}</span>
-                  </div>
-                  <div>
-                    <small>Confirmações da revisão atual</small>
-                    <strong>{view.confirmations ?? 0}/3</strong>
-                    <span>{view.contests ?? 0} contestações registradas</span>
-                  </div>
-                </section>
-                {view.caseId && (
-                  <section className="panel">
-                    <h2>O que fazer agora</h2>
-                    {view.contests ? (
-                      <p>Há uma contestação em aberto. As saídas pendentes estão bloqueadas.</p>
-                    ) : ctx.role === 'FINANCIAL_AUTHORIZER' ? (
-                      <>
-                        <p>
-                          Confira a modalidade, os valores e o destino antes de autorizar a cotação.
-                          Nenhuma transferência acontece ao autorizar.
-                        </p>
-                        <a className="nav-link" href="#financial">
-                          Ir para cotações
-                        </a>
-                      </>
-                    ) : operator ? (
-                      <>
-                        <p>
-                          Revise comprovantes, pareceres e condições aplicáveis. Se o parecer
-                          estiver vigente, confira os próximos passos.
-                        </p>
-                        <a className="nav-link" href="#opinions">
-                          Ver pareceres jurisdicionais
-                        </a>
-                      </>
-                    ) : (
-                      <p>
-                        Confira o estado da sua solicitação e as ações permitidas para seu perfil.
-                      </p>
-                    )}
-                  </section>
-                )}
-                {!view.caseId ? (
-                  <section className="panel">
-                    <h2>Comunicação do evento</h2>
-                    {staff ? (
-                      <>
-                        <p>Uma comunicação não comprova o evento e não autoriza a movimentação.</p>
-                        <button
-                          className="primary"
-                          disabled={busy || view.positionVersion < 1}
-                          onClick={() =>
-                            void action(
-                              '/cases',
-                              {
-                                positionId: ctx.positionId,
-                                expectedVersion: view.positionVersion,
-                                eventFixture: 'DEATH_REPORTED',
-                              },
-                              'Evento comunicado.',
-                            )
-                          }
-                        >
-                          Comunicar evento fictício
-                        </button>
-                        {view.positionVersion < 1 && (
-                          <p>O titular precisa publicar uma instrução primeiro.</p>
-                        )}
-                      </>
-                    ) : (
-                      <p>Aguardando comunicação pelo assessor ou operador.</p>
-                    )}
-                  </section>
-                ) : (
-                  <div
-                    className={
-                      ctx.role === 'FINANCIAL_AUTHORIZER' ? 'layout financial-layout' : 'layout'
+                  Trocar personagem
+                </button>
+              </div>
+            </div>
+            {switching && (
+              <section className="process-role-switch">
+                <h2>Experimente outro papel</h2>
+                <p>
+                  Somente para a demonstração: o sistema muda as ações e os dados autorizados de
+                  acordo com o personagem selecionado.
+                </p>
+                <label className="field">
+                  Quem você representa?
+                  <select
+                    disabled={busy}
+                    value={ctx.actorId}
+                    onChange={(e) =>
+                      void action('/demo/role', { actorId: e.target.value }, 'Perfil alterado.')
                     }
                   >
-                    <section className="panel">
-                      <h2>
-                        {ctx.role === 'FINANCIAL_AUTHORIZER'
-                          ? 'Revisão financeira'
-                          : 'Ações disponíveis neste perfil'}
-                      </h2>
-                      {ctx.role === 'FINANCIAL_AUTHORIZER' && settlementPanel}
-                      {ctx.role === 'ADVISOR' && (
+                    {ctx.actors.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} — {labels[a.role]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <button disabled={busy} onClick={() => setSwitching(false)}>
+                  Fechar
+                </button>
+              </section>
+            )}
+            {notice && (
+              <div
+                className={
+                  notice === 'Perfil alterado.' ? 'process-notice compact' : 'process-notice'
+                }
+                role="status"
+              >
+                <span aria-hidden="true">✓</span> {notice}
+              </div>
+            )}
+            {!view ? (
+              <section className="process-section" role="status">
+                Atualizando informações do processo…
+              </section>
+            ) : (
+              <div className="process-shell">
+                <aside className="process-sidebar">
+                  <nav aria-label="Seções do processo">
+                    {sections
+                      .filter((s) => view.caseId || s.id === 'overview' || s.id === 'people')
+                      .map((s) => (
+                        <button
+                          key={s.id}
+                          aria-current={section === s.id ? 'page' : undefined}
+                          onClick={() => open(s.id)}
+                        >
+                          <span>{s.label}</span>
+                          <small>{s.description}</small>
+                        </button>
+                      ))}
+                  </nav>
+                  <div className="process-sidebar-help">
+                    <strong>Precisa de orientação?</strong>
+                    <p>Volte ao roteiro explicado para conhecer cada etapa.</p>
+                    <a href="/?view=demo">Abrir guia da demonstração →</a>
+                  </div>
+                  <details className="process-reset">
+                    <summary>Opções da demonstração</summary>
+                    <p>Reiniciar encerra a sessão atual. Use apenas se quiser começar de novo.</p>
+                    <button
+                      disabled={busy}
+                      onClick={() => {
+                        if (window.confirm('Reiniciar esta demonstração?')) {
+                          void get('/demo/reset', {}, ctx.csrfToken)
+                            .then(() => location.assign('/'))
+                            .catch((e) => setError(e.message));
+                        }
+                      }}
+                    >
+                      Reiniciar demonstração
+                    </button>
+                  </details>
+                </aside>
+                <div className="process-content" aria-busy={busy}>
+                  {section === 'overview' && (
+                    <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
+                  )}
+                  {section === 'people' && (
+                    <section className="process-section">
+                      <div className="process-section-heading">
+                        <h2>Pessoas e comunicação</h2>
+                        <p>
+                          Convites individuais, representação e confirmações das pessoas de
+                          confiança.
+                        </p>
+                      </div>
+                      {!view.caseId ? (
                         <>
-                          <h3>Comprovante do evento</h3>
-                          <button disabled={busy} onClick={() => evidence('DEATH', null)}>
-                            Enviar comprovante fictício
-                          </button>{' '}
-                          <button
-                            disabled={busy}
-                            onClick={() => evidence('DEATH', null, 'INCOMPLETE_FIXTURE')}
-                          >
-                            Enviar prova incompleta
-                          </button>
-                          <button
-                            disabled={busy}
-                            onClick={() => evidence('DEATH', null, 'TAMPERED_FIXTURE')}
-                          >
-                            Enviar prova adulterada
-                          </button>
-                          <button
-                            disabled={busy}
-                            onClick={() => evidence('DEATH', null, 'WRONG_SUBJECT_FIXTURE')}
-                          >
-                            Enviar prova de outra pessoa
-                          </button>
+                          <section className="panel">
+                            <h2>Comunicação do evento</h2>
+                            {staff ? (
+                              <>
+                                <p>
+                                  Uma comunicação não comprova o evento e não autoriza a
+                                  movimentação.
+                                </p>
+                                <button
+                                  className="primary"
+                                  disabled={busy || view.positionVersion < 1}
+                                  onClick={() =>
+                                    void action(
+                                      '/cases',
+                                      {
+                                        positionId: ctx.positionId,
+                                        expectedVersion: view.positionVersion,
+                                        eventFixture: 'DEATH_REPORTED',
+                                      },
+                                      'Evento comunicado.',
+                                    )
+                                  }
+                                >
+                                  Comunicar evento fictício
+                                </button>
+                                {view.positionVersion < 1 && (
+                                  <p>O titular precisa publicar uma instrução primeiro.</p>
+                                )}
+                              </>
+                            ) : (
+                              <p>Aguardando comunicação pelo assessor ou operador.</p>
+                            )}
+                          </section>
+
+                          {ctx.role === 'HOLDER' && (
+                            <a href="/?view=registry" className="jury-cta">
+                              Abrir registro patrimonial
+                            </a>
+                          )}
                         </>
-                      )}
-                      {operator && (
+                      ) : closed ? (
+                        <p>
+                          O processo não recebe novos convites ou confirmações. Consulte a visão
+                          geral e o histórico.
+                        </p>
+                      ) : (
                         <>
-                          <h3>Beneficiários</h3>
-                          <p>
-                            Convide cada pessoa para que confirme sua identidade. Se o contato
-                            principal falhar, use a caixa fictícia.
-                          </p>
-                          {view.claims?.map((c) => (
-                            <div className="history" key={c.id}>
-                              <strong>{name(c.beneficiaryId)}</strong>
-                              <small>
-                                {labels[c.state]} · {c.reservedUnits?.toLocaleString('pt-BR')} cotas
-                                reservadas
-                              </small>
+                          {operator && (
+                            <>
+                              <h3>Beneficiários</h3>
+                              <p>
+                                Convide cada pessoa para que confirme sua identidade. Se o contato
+                                principal falhar, use a caixa fictícia.
+                              </p>
+                              {view.claims?.map((c) => (
+                                <div className="history" key={c.id}>
+                                  <strong>{name(c.beneficiaryId)}</strong>
+                                  <small>
+                                    {labels[c.state]} · {c.reservedUnits?.toLocaleString('pt-BR')}{' '}
+                                    cotas reservadas
+                                  </small>
+                                  <button
+                                    disabled={busy || c.state !== 'INVITED'}
+                                    onClick={() =>
+                                      void action(
+                                        casePath + '/invitations',
+                                        { claimId: c.id },
+                                        'Convite entregue à caixa fictícia do beneficiário.',
+                                      )
+                                    }
+                                  >
+                                    Enviar convite
+                                  </button>
+                                  <button
+                                    disabled={busy || c.state !== 'INVITED'}
+                                    onClick={() =>
+                                      void action(
+                                        casePath + '/invitations',
+                                        { claimId: c.id, channel: 'PRIMARY' },
+                                        'Tentativa de contato registrada. Consulte o dossiê.',
+                                      )
+                                    }
+                                  >
+                                    Tentar contato principal
+                                  </button>
+                                </div>
+                              ))}
+                            </>
+                          )}
+                          {ctx.role === 'BENEFICIARY' && (
+                            <BeneficiaryInbox
+                              invitations={view.invitations ?? []}
+                              own={own}
+                              busy={busy}
+                              closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
+                              action={action}
+                              evidence={evidence}
+                            />
+                          )}{' '}
+                          {(staff || ctx.role === 'BENEFICIARY' || ctx.role === 'REPRESENTATIVE') &&
+                            view.claims
+                              ?.filter((c) => c.state !== 'INVITED' && c.state !== 'SETTLED')
+                              .map((c) => (
+                                <RepresentationPanel
+                                  key={c.id}
+                                  claimId={c.id}
+                                  data={c.representation}
+                                  role={ctx.role}
+                                  name={name}
+                                  busy={busy}
+                                  action={action}
+                                />
+                              ))}
+                          {ctx.role === 'REPRESENTATIVE' && own && (
+                            <>
+                              <h3>Comprovantes do vínculo</h3>
+                              <p>
+                                Você representa somente este beneficiário. Nenhum valor poderá ser
+                                creditado à sua conta pessoal.
+                              </p>
                               <button
-                                disabled={busy || c.state !== 'INVITED'}
+                                disabled={busy}
+                                onClick={() => evidence('REPRESENTATION', own.id)}
+                              >
+                                Apresentar comprovante fictício de representação
+                              </button>{' '}
+                              <button
+                                disabled={busy}
+                                onClick={() => evidence('SUPERVISED_ACCOUNT', own.id)}
+                              >
+                                Apresentar comprovante fictício de conta supervisionada
+                              </button>
+                            </>
+                          )}
+                          {ctx.role === 'GUARDIAN' && (
+                            <>
+                              <p>
+                                Revise a evidência compartilhada, sem acesso aos valores
+                                patrimoniais.
+                              </p>
+                              <button
+                                disabled={busy || !view.deathApproved}
                                 onClick={() =>
                                   void action(
-                                    casePath + '/invitations',
-                                    { claimId: c.id },
-                                    'Convite entregue à caixa fictícia do beneficiário.',
+                                    casePath + '/attestations',
+                                    {
+                                      expectedSharedRevision: view.sharedRevision,
+                                      decision: 'CONFIRM',
+                                    },
+                                    'Confirmação registrada.',
                                   )
                                 }
                               >
-                                Enviar convite
+                                Confirmar evento
+                              </button>{' '}
+                              <button
+                                disabled={busy || !view.deathApproved}
+                                onClick={() =>
+                                  void action(
+                                    casePath + '/attestations',
+                                    {
+                                      expectedSharedRevision: view.sharedRevision,
+                                      decision: 'CONTEST',
+                                    },
+                                    'Contestação registrada.',
+                                  )
+                                }
+                              >
+                                Contestar evento
+                              </button>
+                            </>
+                          )}
+                          <>
+                            {operator && view.caseId && (
+                              <GuardianComposition
+                                casePath={casePath}
+                                revision={view.sharedRevision ?? 0}
+                                busy={busy}
+                                closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
+                                action={action}
+                              />
+                            )}
+                          </>
+                          {ctx.role === 'HOLDER' && (
+                            <p>
+                              O registro da vontade fica protegido durante o processo. As pessoas de
+                              confiança e o cartório acompanham as etapas.
+                            </p>
+                          )}
+                          {ctx.role === 'FINANCIAL_AUTHORIZER' && (
+                            <p>
+                              As confirmações e convites são responsabilidade dos demais
+                              personagens.
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </section>
+                  )}
+                  {view.caseId && section === 'documents' && (
+                    <div>
+                      {ctx.role === 'ADVISOR' && !closed && (
+                        <section className="process-section">
+                          <h2>Enviar comprovante</h2>
+                          <p>
+                            Apresente a certidão fictícia para revisão do cartório. Os exemplos
+                            inválidos servem para testar o bloqueio.
+                          </p>
+                          {ctx.role === 'ADVISOR' && (
+                            <>
+                              <button disabled={busy} onClick={() => evidence('DEATH', null)}>
+                                Enviar comprovante fictício
+                              </button>{' '}
+                              <button
+                                disabled={busy}
+                                onClick={() => evidence('DEATH', null, 'INCOMPLETE_FIXTURE')}
+                              >
+                                Enviar prova incompleta
                               </button>
                               <button
                                 disabled={busy}
-                                onClick={() =>
-                                  void action(
-                                    casePath + '/invitations',
-                                    { claimId: c.id, channel: 'PRIMARY' },
-                                    'Tentativa de contato registrada. Consulte o dossiê.',
-                                  )
-                                }
+                                onClick={() => evidence('DEATH', null, 'TAMPERED_FIXTURE')}
                               >
-                                Tentar contato principal
+                                Enviar prova adulterada
                               </button>
-                            </div>
-                          ))}
-                        </>
+                              <button
+                                disabled={busy}
+                                onClick={() => evidence('DEATH', null, 'WRONG_SUBJECT_FIXTURE')}
+                              >
+                                Enviar prova de outra pessoa
+                              </button>
+                            </>
+                          )}
+                        </section>
                       )}
-                      {ctx.role === 'BENEFICIARY' && (
-                        <BeneficiaryInbox
-                          invitations={view.invitations ?? []}
-                          own={own}
-                          busy={busy}
-                          closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
-                          action={action}
-                          evidence={evidence}
-                        />
-                      )}{' '}
-                      {(staff || ctx.role === 'BENEFICIARY' || ctx.role === 'REPRESENTATIVE') &&
-                        view.claims
-                          ?.filter((c) => c.state !== 'INVITED' && c.state !== 'SETTLED')
-                          .map((c) => (
-                            <RepresentationPanel
-                              key={c.id}
-                              claimId={c.id}
-                              data={c.representation}
-                              role={ctx.role}
-                              name={name}
-                              busy={busy}
-                              action={action}
-                            />
-                          ))}
-                      {ctx.role === 'REPRESENTATIVE' && own && (
-                        <>
-                          <h3>Comprovantes do vínculo</h3>
-                          <p>
-                            Você representa somente este beneficiário. Nenhum valor poderá ser
-                            creditado à sua conta pessoal.
-                          </p>
-                          <button
-                            disabled={busy}
-                            onClick={() => evidence('REPRESENTATION', own.id)}
-                          >
-                            Apresentar comprovante fictício de representação
-                          </button>{' '}
-                          <button
-                            disabled={busy}
-                            onClick={() => evidence('SUPERVISED_ACCOUNT', own.id)}
-                          >
-                            Apresentar comprovante fictício de conta supervisionada
+                      {ctx.role === 'BENEFICIARY' && !closed && own && own.state !== 'INVITED' && (
+                        <section className="process-section">
+                          <h2>Seus documentos</h2>
+                          <p>Envie os comprovantes na sua solicitação individual.</p>
+                          <button className="primary" onClick={() => open('people')}>
+                            Abrir minha solicitação
                           </button>
-                        </>
+                        </section>
                       )}
-                      {ctx.role === 'GUARDIAN' && (
-                        <>
-                          <p>
-                            Revise a evidência compartilhada, sem acesso aos valores patrimoniais.
-                          </p>
-                          <button
-                            disabled={busy || !view.deathApproved}
-                            onClick={() =>
-                              void action(
-                                casePath + '/attestations',
-                                {
-                                  expectedSharedRevision: view.sharedRevision,
-                                  decision: 'CONFIRM',
-                                },
-                                'Confirmação registrada.',
-                              )
-                            }
-                          >
-                            Confirmar evento
-                          </button>{' '}
-                          <button
-                            disabled={busy || !view.deathApproved}
-                            onClick={() =>
-                              void action(
-                                casePath + '/attestations',
-                                {
-                                  expectedSharedRevision: view.sharedRevision,
-                                  decision: 'CONTEST',
-                                },
-                                'Contestação registrada.',
-                              )
-                            }
-                          >
-                            Contestar evento
-                          </button>
-                        </>
-                      )}
-                      {ctx.role === 'HOLDER' && (
+                      <EvidencePanel
+                        evidence={view.evidence ?? []}
+                        claims={view.claims ?? []}
+                        operator={operator}
+                        busy={busy}
+                        closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
+                        name={name}
+                        action={action}
+                      />
+                    </div>
+                  )}
+                  {view.caseId && section === 'review' && (
+                    <section className="process-section">
+                      <div className="process-section-heading">
+                        <h2>Decisões sobre o caso</h2>
                         <p>
-                          O registro está congelado enquanto o caso sucessório estiver aberto. A
-                          revogação congela saídas pendentes sem reverter operações concluídas.
+                          Entenda as condições, os impedimentos e por que o patrimônio pode ou não
+                          ser recebido.
                         </p>
-                      )}
-                      <>
-                        {operator && view.caseId && (
-                          <GuardianComposition
-                            casePath={casePath}
-                            revision={view.sharedRevision ?? 0}
-                            busy={busy}
-                            closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
-                            action={action}
-                          />
-                        )}
-                      </>
+                      </div>
                       <h3 id="opinions">Análise das regras de sucessão</h3>
-                      {operator && (
+                      {operator && !closed && (
                         <button
                           disabled={
                             busy ||
@@ -448,12 +578,18 @@ export default function Succession() {
                             {o.decision.contestDays} dias
                           </small>
                           {o.decision.reasons.map((reason) => (
-                            <p key={reason}>{labels[reason] ?? reason}</p>
+                            <p key={reason}>
+                              {labels[reason] ??
+                                'Condição específica da regra fictícia. Consulte os detalhes técnicos.'}
+                            </p>
                           ))}
                           {o.decision.missingEvidence.length > 0 && (
                             <p>
                               Pendências:{' '}
-                              {o.decision.missingEvidence.map((e) => labels[e] ?? e).join(', ')}.
+                              {o.decision.missingEvidence
+                                .map((e) => labels[e] ?? 'Documento complementar')
+                                .join(', ')}
+                              .
                             </p>
                           )}
                           <small>
@@ -469,18 +605,41 @@ export default function Succession() {
                         O parecer usa regras fictícias, não autoriza movimentação e não substitui
                         revisão jurídica. As decisões e movimentações são inteiramente simuladas.
                       </p>
-                      {ctx.role !== 'FINANCIAL_AUTHORIZER' && settlementPanel}
+
+                      {!view.opinions?.length && (
+                        <p>
+                          Nenhuma decisão disponível para este perfil. A análise depende da revisão
+                          dos documentos e das confirmações necessárias.
+                        </p>
+                      )}
                     </section>
+                  )}
+                  {view.caseId && section === 'receiving' && (
+                    <section className="process-section">
+                      <div className="process-section-heading">
+                        <h2>Recebimento do patrimônio</h2>
+                        <p>
+                          Manter as cotas significa conservar o investimento. Resgatar significa
+                          converter as cotas em dinheiro, com as condições aplicáveis.
+                        </p>
+                      </div>
+                      {settlementPanel ?? <p>Nenhuma operação disponível para este perfil.</p>}
+                    </section>
+                  )}
+                  {view.caseId && section === 'history' && (
                     <div>
-                      <EvidencePanel
-                        evidence={view.evidence ?? []}
-                        claims={view.claims ?? []}
-                        operator={operator}
-                        busy={busy}
-                        closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
-                        name={name}
-                        action={action}
-                      />
+                      <section className="process-section">
+                        <h2>Histórico e comprovantes</h2>
+                        <p>
+                          Consulte os atos registrados para este personagem. Documentos assinados
+                          podem ser abertos, verificados e salvos.
+                        </p>
+                        {ctx.role === 'HOLDER' && (
+                          <a href="/?view=registry" className="nav-link">
+                            Consultar registro e auditoria completa →
+                          </a>
+                        )}
+                      </section>
                       {view.dossier && (
                         <DossierPanel
                           dossier={view.dossier}
@@ -489,15 +648,21 @@ export default function Succession() {
                           }
                         />
                       )}
+
+                      {!view.dossier && (
+                        <section className="process-section">
+                          <p>Nenhum comprovante disponível para este perfil.</p>
+                        </section>
+                      )}
                     </div>
-                  </div>
-                )}
-              </>
+                  )}
+                </div>
+              </div>
             )}
           </>
         )}
       </main>
-      <footer>Perene · protótipo em desenvolvimento. Nenhum dado ou patrimônio real.</footer>
-    </>
+      <footer>Perene · Demonstração educacional. Nenhum dado ou patrimônio real.</footer>
+    </div>
   );
 }

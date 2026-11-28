@@ -12,23 +12,24 @@ try{
  await page.getByRole('button',{name:mode==='A'?'Preparar família Almeida':'Preparar família Duarte'}).click();
  await page.getByRole('link',{name:'Abrir cenário preparado'}).waitFor({timeout:60000});
  const preparedMs=Date.now()-start;await shot('02-prepared');
- await page.getByRole('link',{name:'Abrir cenário preparado'}).click();await page.locator('select').waitFor();
+ await page.getByRole('link',{name:'Abrir cenário preparado'}).click();await page.getByRole('button',{name:'Trocar personagem'}).waitFor();
  const initial=await context.request.get(base+'/api/v1/demo/context');const actors=(await initial.json()).actors;
- const select=async actor=>{await page.locator('select').selectOption(actor.id);await visible('Perfil alterado.')};
+ const tab=async name=>page.getByRole('navigation',{name:'Seções do processo'}).getByRole('button',{name:new RegExp('^'+name)}).click();
+ const select=async actor=>{await page.getByRole('button',{name:'Trocar personagem'}).click();await page.locator('select').selectOption(actor.id);await visible('Perfil alterado.')};
  if(mode==='A'){
   await page.getByRole('button',{name:'Autorizar esta cotação'}).first().waitFor({timeout:20000});
   assert.equal(await page.getByRole('button',{name:'Autorizar esta cotação'}).count(),2);
   await shot('03-financial');
   for(const [person,receipt] of [['Clara','Comprovante de Portabilidade'],['Miguel','Comprovante de Resgate']]){
    const row=page.locator('.settlement .history').filter({hasText:person});await row.getByRole('button',{name:'Autorizar esta cotação'}).click();await visible('Autorização financeira registrada.');
-   await select(actors.find(a=>a.name.startsWith(person)));await page.getByRole('button',{name:'Confirmar e executar simulação'}).click();await visible(receipt);await shot(person);
-   if(person==='Clara')await select(actors.find(a=>a.role==='FINANCIAL_AUTHORIZER'));
+   await select(actors.find(a=>a.name.startsWith(person)));await tab('Recebimento');await page.getByRole('button',{name:'Confirmar e executar simulação'}).click();await visible(receipt);await shot(person);
+   if(person==='Clara'){await select(actors.find(a=>a.role==='FINANCIAL_AUTHORIZER'));await tab('Recebimento');}
   }
-  await select(actors.find(a=>a.role==='HOLDER'));await page.getByRole('link',{name:'Registro patrimonial'}).click();
-  await page.getByText('Ver quem fez o quê e quando',{exact:true}).click();await visible('Cotação autorizada');await visible('Saída simulada executada');await shot('05-audit');
+  await select(actors.find(a=>a.role==='HOLDER'));await page.getByRole('heading',{name:'Recebimento concluído',exact:true}).waitFor();await page.getByRole('heading',{name:'O que foi recebido'}).waitFor();await shot('06-overview-complete');await page.getByRole('button',{name:'Ver comprovantes',exact:false}).click();await page.getByRole('heading',{name:'Histórico e comprovantes'}).waitFor();await page.getByRole('link',{name:'Registro patrimonial'}).click();
+  await page.getByRole('navigation',{name:'Seções do registro'}).getByRole('button',{name:/Histórico/}).click();await page.getByText('Ver quem fez o quê e quando',{exact:true}).click();await visible('Cotação autorizada');await visible('Saída simulada executada');await shot('05-audit');
  }else{
   await visible('Recebimento direto vedado');await visible('Conta supervisionada');await shot('03-opinions');
-  await select(actors.find(a=>a.role==='HOLDER'));await page.getByRole('button',{name:'Abrir contestação'}).click();await visible('Caso bloqueado por contestação.');await shot('04-dispute');
+  await select(actors.find(a=>a.role==='HOLDER'));await tab('Recebimento');await page.getByRole('button',{name:'Abrir contestação'}).click();await visible('Caso bloqueado por contestação.');await tab('Visão geral');await page.getByRole('heading',{name:'O processo está em revisão'}).waitFor();await shot('04-dispute');
  }
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);assert.equal(http.filter(x=>x.status>=400).length,0,JSON.stringify(http.filter(x=>x.status>=400)));

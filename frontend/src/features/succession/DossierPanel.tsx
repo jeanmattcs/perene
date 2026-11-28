@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { get } from '../../api/client';
 
 export type ActSummary = {
@@ -80,9 +80,9 @@ export function DossierPanel({
 }) {
   return (
     <section className="panel dossier-panel">
-      <h2>Dossiê sucessório</h2>
+      <h2>Registros do processo</h2>
       <p className="note">
-        Visão autorizada do processo, construída a partir dos registros existentes.
+        Aqui ficam as comunicações e os documentos disponíveis para este personagem.
       </p>
       {dossier.pending.length > 0 && (
         <>

@@ -12,7 +12,9 @@ page.on('response',r=>{if(r.url().includes('/api/v1/'))http.push(r.status())});
 const base=process.env.PERENE_BROWSER_BASE??'http://127.0.0.1:5080';
 const visible=async s=>page.getByText(s,{exact:false}).first().waitFor({state:'visible',timeout:15000});
 const shot=async s=>page.screenshot({path:resolve(dir,s+'.png'),fullPage:true});
+const tab=async name=>page.getByRole('navigation',{name:'Seções do processo'}).getByRole('button',{name:new RegExp('^'+name)}).click();
 const role=async s=>{
+ await page.getByRole('button',{name:'Trocar personagem'}).click();
  const options=await page.locator('select option').allTextContents();
  const idx=options.findIndex(x=>x.includes(s));assert.ok(idx>=0,options);
  await page.locator('select').selectOption({index:idx});
@@ -24,20 +26,20 @@ try{
  await page.getByRole('button',{name:'Publicar nova versão'}).click();
  await visible('Instrução 1 publicada.');
  await page.getByRole('link',{name:'Acompanhar sucessão'}).click();
- await page.locator('select').waitFor();
- await role('Assessor');await page.getByRole('button',{name:'Comunicar evento fictício'}).click();await visible('Evento comunicado.');
- await page.getByRole('button',{name:'Enviar prova incompleta'}).click();await visible('Evidência enviada para revisão.');
- await role('Operador documental');await visible('Comprovante fictício incompleto');
+ await page.getByRole('button',{name:'Trocar personagem'}).waitFor();
+ await role('Assessor');await tab('Pessoas');await page.getByRole('button',{name:'Comunicar evento fictício'}).click();await visible('Evento comunicado.');
+ await tab('Documentos');await page.getByRole('button',{name:'Enviar prova incompleta'}).click();await visible('Evidência enviada para revisão.');
+ await role('Operador documental');await tab('Documentos');await visible('Comprovante fictício incompleto');
  const card=page.locator('aside .history').filter({hasText:'Comprovante fictício incompleto'});
  assert.equal(await card.getByRole('button',{name:'Aprovar',exact:true}).isDisabled(),true);
  await card.getByText('O que revisar',{exact:true}).click();await visible('A evidência não pode ser aprovada.');
  await shot('01-review-incomplete');
  await card.getByRole('button',{name:'Rejeitar',exact:true}).click();await visible('Evidência rejeitada.');
- await role('Assessor');await page.getByRole('button',{name:'Enviar comprovante fictício',exact:true}).click();await visible('Evidência enviada para revisão.');
- await role('Operador documental');const complete=page.locator('aside .history').filter({hasText:'Comprovante fictício completo'}); await complete.getByText('O que revisar',{exact:true}).click(); await complete.getByText('Assinatura e digest conferidos no navegador.').waitFor(); await complete.getByRole('checkbox').check(); await complete.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
- await page.locator('.history').filter({has:page.getByText('Clara Almeida',{exact:true})}).getByRole('button',{name:'Enviar convite'}).click();
+ await role('Assessor');await tab('Documentos');await page.getByRole('button',{name:'Enviar comprovante fictício',exact:true}).click();await visible('Evidência enviada para revisão.');
+ await role('Operador documental');await tab('Documentos');const complete=page.locator('aside .history').filter({hasText:'Comprovante fictício completo'}); await complete.getByText('O que revisar',{exact:true}).click(); await complete.getByText('Assinatura e digest conferidos no navegador.').waitFor(); await complete.getByRole('checkbox').check(); await complete.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
+ await tab('Pessoas');await page.locator('.history').filter({has:page.getByText('Clara Almeida',{exact:true})}).getByRole('button',{name:'Enviar convite'}).click();
  await visible('Convite entregue à caixa fictícia');
- await role('Clara Almeida');
+ await role('Clara Almeida');await tab('Pessoas');
  await visible('Comunicação sucessória da instituição fictícia');
  await visible('Antes de revelar o patrimônio');
  assert.equal(await page.getByText(/Reserva:.*cotas fictícias/).count(),0);
@@ -45,12 +47,12 @@ try{
  await page.getByRole('button',{name:'Aceitar convite'}).click();await visible('Reivindicação iniciada.');
  await page.getByRole('button',{name:'Enviar identidade fictícia'}).click();await visible('Evidência enviada para revisão.');
  await page.getByRole('button',{name:'Enviar documento fictício'}).click();await visible('Evidência enviada para revisão.');
- await role('Operador documental');
+ await role('Operador documental');await tab('Documentos');
  for(const kind of ['Prova de identidade','Documento complementar']){
   const proof=page.locator('aside .history').filter({hasText:kind});
   await proof.getByText('O que revisar',{exact:true}).click(); await proof.getByText('Assinatura e digest conferidos no navegador.').waitFor(); await proof.getByRole('checkbox').check(); await proof.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
  }
- await role('Clara Almeida');await visible('Identidade verificada');await visible('Reserva:');
+ await role('Clara Almeida');await tab('Pessoas');await visible('Identidade verificada');await visible('Reserva:');
  await shot('03-verified');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  assert.deepEqual(errors,[]);assert.equal(http.filter(s=>s>=400).length,0,http);

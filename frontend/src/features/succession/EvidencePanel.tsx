@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import type { Action, Claim, Evidence } from './types';
 import { labels } from './labels';
 import DocumentPreview, { issueLabels } from './DocumentPreview';
@@ -105,9 +105,29 @@ function EvidenceCard({
 export default function EvidencePanel(props: Props) {
   return (
     <aside className="panel">
-      <h2>Evidências</h2>
+      <h2>Documentos do processo</h2>
+      <p>
+        Abra cada documento para conferir os dados e entender a decisão. Os registros substituídos
+        permanecem no histórico.
+      </p>
       {props.evidence.length ? (
-        props.evidence.map((item) => <EvidenceCard key={item.id} item={item} {...props} />)
+        <>
+          {props.evidence
+            .filter((e) => e.current)
+            .map((item) => (
+              <EvidenceCard key={item.id} item={item} {...props} />
+            ))}
+          {props.evidence.some((e) => !e.current) && (
+            <details>
+              <summary>Documentos anteriores e substituídos</summary>
+              {props.evidence
+                .filter((e) => !e.current)
+                .map((item) => (
+                  <EvidenceCard key={item.id} item={item} {...props} />
+                ))}
+            </details>
+          )}
+        </>
       ) : (
         <p>Nenhuma evidência registrada.</p>
       )}

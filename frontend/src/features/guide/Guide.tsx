@@ -407,7 +407,13 @@ export default function Guide() {
                         </>
                       )}
                     </ol>
-                    <a className="guide-link" href="/?view=succession">
+                    <a
+                      className="guide-link"
+                      href={
+                        '/?view=succession&section=' +
+                        (ready.scenario === 'A' ? 'receiving' : 'review')
+                      }
+                    >
                       Abrir cenário preparado
                     </a>
                     <p>

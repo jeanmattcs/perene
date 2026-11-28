@@ -1,4 +1,4 @@
-﻿import {chromium} from 'playwright';
+import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -20,7 +20,7 @@ try{
  await page.goto(base+'/?view=registry&fresh=1');
  await page.getByRole('button',{name:/Fam.lia Almeida/}).click();
  await page.getByRole('button',{name:/Publicar nova vers.o/}).click();
- await page.getByRole('link',{name:/Abrir comprovante verific.vel/}).first().click();
+ await page.getByRole('navigation',{name:'Seções do registro'}).getByRole('button',{name:/Documentos/}).click();await page.getByRole('link',{name:/Abrir comprovante verific.vel/}).first().click();
  await page.getByRole('heading',{name:/Termo de instru.*sucess.ria/}).waitFor();
  await page.getByText(/Assinatura, digest e refer.ncia de auditoria conferidos/).waitFor();
  await page.getByRole('img',{name:/QR Code/}).waitFor();

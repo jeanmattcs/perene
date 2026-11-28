@@ -160,10 +160,13 @@ export default function SettlementPanel({
     });
   return (
     <section className="settlement" id="financial">
-      <h3>Contestação e liquidação</h3>
-      <p>
-        Relógio da demonstração: <b>{date(data.now)}</b>. Não representa tempo real.
-      </p>
+      <h3>Situação das operações</h3>
+      <details>
+        <summary>Data simulada e prazos</summary>
+        <p>
+          Data da demonstração: <b>{date(data.now)}</b>. Não representa tempo real.
+        </p>
+      </details>
       {data.revoked ? (
         <p className="error">
           Instrução revogada. Operações já concluídas permanecem no histórico.
@@ -279,7 +282,10 @@ export default function SettlementPanel({
                     representante.
                   </p>
                 )}
-                <small>Operação fictícia · {row.receipt.id}</small>
+                <details>
+                  <summary>Referência da operação</summary>
+                  <small className="break-value">{row.receipt.id}</small>
+                </details>
               </div>
             ) : (
               <>

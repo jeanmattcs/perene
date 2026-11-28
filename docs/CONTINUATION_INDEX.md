@@ -55,3 +55,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Interface da banca V2
 [JURY_EXPERIENCE_V2.md](JURY_EXPERIENCE_V2.md): jornada interativa, arquitetura de informação, linguagem, erros e testes do navegador. O núcleo do cartório permanece congelado.
+
+## Experiência livre V3
+[FREE_EXPERIENCE_V3.md](FREE_EXPERIENCE_V3.md): arquitetura de informação do acompanhamento, registro e estados por perfil.

@@ -31,6 +31,8 @@ const usd = (c: string) =>
 const percent = (bps: number) =>
   (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
 export default function Registry() {
+  const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
+  const [locked, setLocked] = useState(false);
   const [session, setSession] = useState<Session | null>(null),
     [position, setPosition] = useState<Position | null>(null),
     [audit, setAudit] = useState<Audit | null>(null);
@@ -61,7 +63,12 @@ export default function Registry() {
       cur?.guardianIds ?? p.people.filter((x) => x.role === 'GUARDIAN').map((x) => x.id),
     );
     setText(cur?.text ?? '');
-    setAudit(await api<Audit>('/positions/' + s.positionId + '/audit'));
+    const [trail, caseView] = await Promise.all([
+      api<Audit>('/positions/' + s.positionId + '/audit'),
+      api<{ caseId: string | null }>('/succession'),
+    ]);
+    setAudit(trail);
+    setLocked(!!caseView.caseId);
   };
   useEffect(() => {
     if (new URLSearchParams(location.search).get('fresh') === '1') {
@@ -86,6 +93,8 @@ export default function Registry() {
     setError('');
     setNotice('');
     setPosition(null);
+    setLocked(false);
+    setTab('planning');
     setAudit(null);
     try {
       const s = await api<Session>('/demo/sessions', {
@@ -107,7 +116,7 @@ export default function Registry() {
   );
   const publish = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!session || !position) return;
+    if (!session || !position || locked) return;
     setBusy(true);
     setError('');
     setNotice('');
@@ -146,8 +155,8 @@ export default function Registry() {
     }
   };
   return (
-    <>
-      <header>
+    <div className="process-app">
+      <header className="process-header">
         <a className="brand" href="/">
           perene<span>.</span>
         </a>
@@ -156,7 +165,7 @@ export default function Registry() {
         </a>
         <span className="demo">Demonstração · dados fictícios</span>
       </header>
-      <main>
+      <main className="process-main">
         {error && (
           <div className="error" role="alert">
             {error}
@@ -220,132 +229,204 @@ export default function Registry() {
                 <span>O registro não autoriza uma transferência.</span>
               </div>
             </section>
-            <div className="layout">
-              <form onSubmit={publish} className="panel">
-                <h2>Beneficiários e instruções</h2>
-                <p>Distribua 100% das cotas entre as pessoas selecionadas.</p>
-                {position.people
-                  .filter((p) => p.role === 'BENEFICIARY')
-                  .map((p) => (
-                    <label className="allocation" key={p.id}>
-                      <span>{p.name}</span>
-                      <span className="inputwrap">
-                        <input
-                          aria-label={'Percentual de ' + p.name}
-                          inputMode="decimal"
-                          type="number"
-                          min="0.01"
-                          max="100"
-                          step="0.01"
-                          required
-                          value={draft[p.id] ?? ''}
-                          onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
-                        />
-                        %
-                      </span>
-                    </label>
-                  ))}
-                <div className="total">
-                  <span>Distribuição total</span>
-                  <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+            <div className="process-shell">
+              <aside className="process-sidebar">
+                <nav aria-label="Seções do registro">
+                  <button
+                    aria-current={tab === 'planning' ? 'page' : undefined}
+                    onClick={() => setTab('planning')}
+                  >
+                    <span>Minha vontade</span>
+                    <small>Beneficiários e pessoas de confiança</small>
+                  </button>
+                  <button
+                    aria-current={tab === 'documents' ? 'page' : undefined}
+                    onClick={() => setTab('documents')}
+                  >
+                    <span>Documentos</span>
+                    <small>Termos e comprovantes</small>
+                  </button>
+                  <button
+                    aria-current={tab === 'history' ? 'page' : undefined}
+                    onClick={() => setTab('history')}
+                  >
+                    <span>Histórico</span>
+                    <small>Versões e auditoria</small>
+                  </button>
+                </nav>
+                <div className="process-sidebar-help">
+                  <strong>Conheça a demonstração</strong>
+                  <p>Explore um caso completo com orientações passo a passo.</p>
+                  <a href="/">Voltar ao guia →</a>
                 </div>
-                <div className="bar">
-                  <div style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }} />
-                </div>
-                <h3>Pessoas de confiança</h3>
-                <p>Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.</p>
-                {position.people
-                  .filter((p) => p.role === 'GUARDIAN')
-                  .map((p) => (
-                    <label className="check" key={p.id}>
-                      <input
-                        type="checkbox"
-                        checked={guardians.includes(p.id)}
-                        onChange={(e) =>
-                          setGuardians(
-                            e.target.checked
-                              ? [...guardians, p.id]
-                              : guardians.filter((x) => x !== p.id),
-                          )
-                        }
-                      />
-                      {p.name}
-                    </label>
-                  ))}
-                <label className="field">
-                  Instruções adicionais (opcional)
-                  <textarea
-                    maxLength={500}
-                    rows={3}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    placeholder="Use apenas informações fictícias."
-                  />
-                </label>
-                {total !== 10000 && (
-                  <p className="note">
-                    A distribuição deve somar exatamente 100%. Ajuste os percentuais para publicar.
-                  </p>
-                )}
-                {guardians.length !== 3 && (
-                  <p className="note">Selecione três pessoas de confiança para continuar.</p>
-                )}
-                <button
-                  className="primary"
-                  disabled={busy || total !== 10000 || guardians.length !== 3}
-                >
-                  Publicar nova versão
-                </button>
-                <p className="note">
-                  Ao publicar, você confirma a instrução fictícia e gera um termo versionado, sem
-                  validade jurídica.
-                </p>
-                <button type="button" disabled={busy} onClick={() => void reload()}>
-                  Recarregar
-                </button>
-                {position.version > 0 && (
-                  <p>
-                    <a className="guide-link" href="/?view=succession">
-                      Continuar para o processo sucessório
-                    </a>
-                  </p>
-                )}
-                {notice && (
-                  <p role="status" className="success">
-                    {notice}
-                  </p>
-                )}
-              </form>
-              <aside>
-                <PreflightPanel positionId={position.id} version={position.version} />
-                <section className="panel">
-                  <h2>Histórico</h2>
-                  {position.history.length === 0 ? (
-                    <p>Nenhuma instrução publicada ainda.</p>
-                  ) : (
-                    position.history.map((x) => (
-                      <div className="history" key={x.id}>
-                        <strong>Versão {x.version}</strong>
-                        <small>
-                          {x.active ? 'Vigente' : 'Substituída'} ·{' '}
-                          {new Date(x.createdAt).toLocaleString('pt-BR')}
-                        </small>
-                        {x.allocations.map((a) => (
-                          <div className="history-row" key={a.beneficiaryId}>
-                            <span>
-                              {position.people.find((p) => p.id === a.beneficiaryId)?.name ??
-                                'Beneficiário'}
-                            </span>
-                            <b>{percent(a.basisPoints)}</b>
-                          </div>
-                        ))}
-                      </div>
-                    ))
-                  )}
-                </section>
-                <RegistryActs version={position.version} />
-                <AuditPanel audit={audit} />
               </aside>
+              <div className="process-content">
+                {tab === 'planning' && (
+                  <>
+                    <form onSubmit={publish} className="panel">
+                      {locked && (
+                        <div className="process-focus warning">
+                          <div className="process-focus-icon">!</div>
+                          <div>
+                            <h2>Registro preservado</h2>
+                            <p>
+                              Uma sucessão já foi aberta. As instruções não podem ser alteradas
+                              durante o processo.
+                            </p>
+                            <a href="/?view=succession" className="jury-cta">
+                              Acompanhar processo
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                      <h2>Beneficiários e instruções</h2>
+                      <p>Distribua 100% das cotas entre as pessoas selecionadas.</p>
+                      {position.people
+                        .filter((p) => p.role === 'BENEFICIARY')
+                        .map((p) => (
+                          <label className="allocation" key={p.id}>
+                            <span>{p.name}</span>
+                            <span className="inputwrap">
+                              <input
+                                aria-label={'Percentual de ' + p.name}
+                                inputMode="decimal"
+                                type="number"
+                                min="0.01"
+                                max="100"
+                                step="0.01"
+                                required
+                                disabled={locked || busy}
+                                value={draft[p.id] ?? ''}
+                                onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
+                              />
+                              %
+                            </span>
+                          </label>
+                        ))}
+                      <div className="total">
+                        <span>Distribuição total</span>
+                        <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+                      </div>
+                      <div className="bar">
+                        <div
+                          style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }}
+                        />
+                      </div>
+                      <h3>Pessoas de confiança</h3>
+                      <p>
+                        Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.
+                      </p>
+                      {position.people
+                        .filter((p) => p.role === 'GUARDIAN')
+                        .map((p) => (
+                          <label className="check" key={p.id}>
+                            <input
+                              type="checkbox"
+                              disabled={locked || busy}
+                              checked={guardians.includes(p.id)}
+                              onChange={(e) =>
+                                setGuardians(
+                                  e.target.checked
+                                    ? [...guardians, p.id]
+                                    : guardians.filter((x) => x !== p.id),
+                                )
+                              }
+                            />
+                            {p.name}
+                          </label>
+                        ))}
+                      <label className="field">
+                        Instruções adicionais (opcional)
+                        <textarea
+                          disabled={locked || busy}
+                          maxLength={500}
+                          rows={3}
+                          value={text}
+                          onChange={(e) => setText(e.target.value)}
+                          placeholder="Use apenas informações fictícias."
+                        />
+                      </label>
+                      {total !== 10000 && (
+                        <p className="note">
+                          A distribuição deve somar exatamente 100%. Ajuste os percentuais para
+                          publicar.
+                        </p>
+                      )}
+                      {guardians.length !== 3 && (
+                        <p className="note">Selecione três pessoas de confiança para continuar.</p>
+                      )}
+                      <button
+                        className="primary"
+                        disabled={busy || locked || total !== 10000 || guardians.length !== 3}
+                      >
+                        Publicar nova versão
+                      </button>
+                      <p className="note">
+                        Ao publicar, você confirma a instrução fictícia e gera um termo versionado,
+                        sem validade jurídica.
+                      </p>
+                      <button type="button" disabled={busy} onClick={() => void reload()}>
+                        Recarregar
+                      </button>
+                      {position.version > 0 && (
+                        <p>
+                          <button
+                            type="button"
+                            className="process-link"
+                            onClick={() => setTab('documents')}
+                          >
+                            Consultar termo registrado →
+                          </button>
+                        </p>
+                      )}
+                      {position.version > 0 && (
+                        <p>
+                          <a className="guide-link" href="/?view=succession">
+                            Continuar para o processo sucessório
+                          </a>
+                        </p>
+                      )}
+                      {notice && (
+                        <p role="status" className="success">
+                          {notice}
+                        </p>
+                      )}
+                    </form>
+                    <PreflightPanel positionId={position.id} version={position.version} />
+                  </>
+                )}
+                {tab === 'history' && (
+                  <>
+                    <section className="panel">
+                      <h2>Histórico</h2>
+                      {position.history.length === 0 ? (
+                        <p>Nenhuma instrução publicada ainda.</p>
+                      ) : (
+                        position.history.map((x) => (
+                          <div className="history" key={x.id}>
+                            <strong>Versão {x.version}</strong>
+                            <small>
+                              {x.active ? 'Vigente' : 'Substituída'} ·{' '}
+                              {new Date(x.createdAt).toLocaleString('pt-BR')}
+                            </small>
+                            {x.allocations.map((a) => (
+                              <div className="history-row" key={a.beneficiaryId}>
+                                <span>
+                                  {position.people.find((p) => p.id === a.beneficiaryId)?.name ??
+                                    'Beneficiário'}
+                                </span>
+                                <b>{percent(a.basisPoints)}</b>
+                              </div>
+                            ))}
+                          </div>
+                        ))
+                      )}
+                    </section>
+                    <AuditPanel audit={audit} />
+                  </>
+                )}
+                {tab === 'documents' && <RegistryActs version={position.version} />}
+              </div>
             </div>
           </>
         )}
@@ -354,6 +435,6 @@ export default function Registry() {
         Perene · protótipo em desenvolvimento. Não substitui procedimento jurídico nem movimenta
         patrimônio real.
       </footer>
-    </>
+    </div>
   );
 }

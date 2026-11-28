@@ -277,7 +277,7 @@ export function ActPage() {
             )}
             <div className="no-print">
               <button onClick={() => window.print()}>Imprimir / salvar PDF</button>{' '}
-              <a className="nav-link" href="/?view=succession">
+              <a className="nav-link" href="/?view=succession&section=history">
                 Voltar ao processo
               </a>
             </div>

@@ -132,7 +132,15 @@ export default function DocumentPreview({
           </>
         )}
       </dl>
-      <p>
+      <p
+        className={
+          valid === true
+            ? 'document-check good'
+            : valid === false
+              ? 'document-check bad'
+              : 'document-check'
+        }
+      >
         {valid === null
           ? 'Verificando assinatura no navegador…'
           : valid
@@ -148,8 +156,8 @@ export default function DocumentPreview({
         </ul>
       ) : (
         <p>
-          Validação contextual sem inconsistências registradas. Revisão humana ainda necessária
-          quando pendente.
+          Os dados correspondem ao cadastro. A decisão do operador ainda é necessária se o documento
+          estiver pendente.
         </p>
       )}
       {detail.reviewReason && (
@@ -169,7 +177,12 @@ export default function DocumentPreview({
       )}
       <details>
         <summary>Detalhes técnicos da verificação</summary>
-        <small className="break-value">Registro: {String(doc.registration)}</small>
+        <small className="break-value">
+          Registro:{' '}
+          {doc.registration === '00000000-0000-0000-0000-000000000000'
+            ? 'Ausente (exemplo inválido)'
+            : String(doc.registration)}
+        </small>
         <small className="break-value">SHA-256: {detail.digest}</small>
       </details>
     </div>

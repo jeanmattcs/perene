@@ -85,3 +85,6 @@ Base b08c44b. Logs final.api.log registraram quatro POST /demo/sessions 429 apó
 
 ## Experiência da banca V2
 Frontend apenas: entrada / e /?view=demo, histórias passo a passo, cinco etapas, papel e ação explícitos, erros amigáveis, retomada limitada de 429, atalhos para modo livre. Sem alteração de backend ou banco. Build TS/Vite e Prettier passaram. Browser Edge final: A desktop 81 respostas API, B mobile 63, zero erros JS/HTTP, sem overflow; atos 6/4 e histórico verificado. Injeção de 429 na criação/revisão passou. Cartório WebCrypto/QR/PDF/isolamento passou; inbox 108 respostas sem erro; atalhos A 114 e B 65 sem erro/429. Capturas da home e revisão mobile inspecionadas visualmente. Nenhum participante humano; não houve nova regressão integral do backend, que permaneceu inalterado. Ver JURY_EXPERIENCE_V2.md.
+
+## Experiência livre V3
+Navegação orientada a tarefas, visão geral contextual, seis áreas, registro patrimonial separado, revisão de documentos e histórico, opções de demonstração secundárias. Backend e banco inalterados. Build TS/Vite aprovado. Browser livre A 114 respostas API, B 64, inbox 104 sem falhas; cartório WebCrypto/QR/PDF/isolamento aprovado. Capturas desktop concluído e mobile bloqueado inspecionadas. Ver FREE_EXPERIENCE_V3.md. Sem piloto humano ou certificação WCAG formal.
