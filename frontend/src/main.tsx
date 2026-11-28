@@ -4,7 +4,16 @@ import './style.css';
 import Registry from './features/registry/Registry';
 import Succession from './features/succession/Succession';
 import Guide from './features/guide/Guide';
+import EvidencePage from './features/guide/EvidencePage';
 const view = new URLSearchParams(window.location.search).get('view');
 createRoot(document.getElementById('root')!).render(
-  view === 'demo' ? <Guide /> : view === 'succession' ? <Succession /> : <Registry />,
+  view === 'evidence' ? (
+    <EvidencePage />
+  ) : view === 'demo' ? (
+    <Guide />
+  ) : view === 'succession' ? (
+    <Succession />
+  ) : (
+    <Registry />
+  ),
 );

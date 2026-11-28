@@ -42,3 +42,8 @@ Sem autenticação institucional real, validação jurídica, documentos reais, 
 ## Laboratório de entrega
 
 [Infraestrutura e ensaios de entrega](docs/DELIVERY_LAB_V1.md): Release em Docker Linux com Caddy HTTPS local, PostgreSQL privado, backup/restore e carga 1/5/10 sessões. Execute o roteiro no documento para reproduzir. A CA local não é válida para a banca; a publicação pública permanece pendente.
+
+
+## Estado consolidado
+
+[RELEASE_READINESS.md](docs/RELEASE_READINESS.md): requisitos, evidências e pendências. Página de evidências no ambiente executado: /?view=evidence. A retenção automática é opt-in no laboratório, não ativada por padrão.

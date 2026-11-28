@@ -19,7 +19,7 @@ services:
   migrate:
     image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
     entrypoint: ["/bin/sh","/scripts/bootstrap.sh"]
-    secrets: [admin_password, runtime_password]
+    secrets: [admin_password, runtime_password, maintenance_password]
     volumes:
       - ../db:/migrations:ro
       - ./bootstrap.sh:/scripts/bootstrap.sh:ro
@@ -66,6 +66,23 @@ services:
         ipv4_address: 10.254.71.2
     depends_on: [api]
     restart: unless-stopped
+  maintenance:
+    image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
+    profiles: [maintenance]
+    entrypoint: ["/bin/sh","/scripts/maintenance.sh"]
+    secrets: [maintenance_password]
+    volumes:
+      - ./maintenance.sh:/scripts/maintenance.sh:ro
+    networks: [backend]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "999:999"
+    restart: unless-stopped
 networks:
   backend:
     internal: true
@@ -83,3 +100,6 @@ secrets:
     file: ../local-data/deploy-secrets/admin
   runtime_password:
     file: ../local-data/deploy-secrets/runtime
+
+  maintenance_password:
+    file: ../local-data/deploy-secrets/maintenance

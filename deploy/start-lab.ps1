@@ -2,7 +2,7 @@ $ErrorActionPreference='Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $dir=Join-Path (Get-Location) 'local-data/deploy-secrets'
 New-Item -ItemType Directory -Force $dir|Out-Null
-foreach($n in @('admin','runtime')){
+foreach($n in @('admin','runtime','maintenance')){
  $p=Join-Path $dir $n
  if(!(Test-Path $p)){
   $bytes=New-Object byte[] 32

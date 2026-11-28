@@ -35,3 +35,8 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Entrega V1
 
 [DELIVERY_LAB_V1.md](DELIVERY_LAB_V1.md): compose separado, TLS local, backup/restore, teste de logs, carga curta e gates de deploy público. Não usar endereço local na submissão.
+
+
+## Referência de fechamento
+
+[RELEASE_READINESS.md](RELEASE_READINESS.md) consolida R01–R16, lacunas de teste e gates atuais. As seções anteriores são histórico.

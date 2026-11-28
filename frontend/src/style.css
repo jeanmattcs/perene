@@ -524,3 +524,35 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+.evidence-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.evidence-metrics > div {
+  border: 1px solid #dde4dd;
+  padding: 16px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.evidence-metrics dt {
+  font-size: 14px;
+  color: #53635c;
+}
+.evidence-metrics dd {
+  margin: 4px 0 0;
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.guide a:focus-visible {
+  outline: 3px solid #245449;
+  outline-offset: 4px;
+}
+@media (max-width: 450px) {
+  .evidence-metrics {
+    grid-template-columns: 1fr;
+  }
+}

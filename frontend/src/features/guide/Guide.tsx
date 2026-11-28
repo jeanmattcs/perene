@@ -147,6 +147,11 @@ export default function Guide() {
           <a className="nav-link" href="/?view=registry">
             Explorar o sistema sem roteiro
           </a>
+          <p>
+            <a className="nav-link" href="/?view=evidence">
+              Consultar evidências e limites
+            </a>
+          </p>
         </section>
       </main>
       <footer>Perene · demonstração de continuidade patrimonial. Nenhum dado ou ativo real.</footer>

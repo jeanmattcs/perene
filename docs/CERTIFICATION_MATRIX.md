@@ -94,3 +94,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## Regressão da âncora local e experiência guiada
 
 33/33 suítes HTTP, 29/29 domínio, 20/20 replay, 2/2 Chromium guiados simultâneos no mesmo IP, fresh 001–013 e replay 002–013 aprovados. AN01–AN06 exercitados no escopo EVM local, não rede pública. Ver BUILD_STATUS.md, ANCHOR_INTEGRATION_V1.md e JURY_RED_TEAM_V1.md. H10 integral e testes humanos/carga/deploy seguem pendentes.
+
+
+## Retenção e página de evidências
+
+2/2 suítes selecionadas em schema 015, retenção de resgate supervisionado com lease de âncora protegida, browser evidence 4/4 e reteste HTTPS/restore. Última regressão integral continua 33/33 em b5a88ed; 34 suítes cadastradas atualmente. Estado consolidado em RELEASE_READINESS.md.
