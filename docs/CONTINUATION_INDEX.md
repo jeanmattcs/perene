@@ -30,3 +30,8 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Arquitetura V4
 
 [ARCHITECTURE_REVIEW_V4.md](ARCHITECTURE_REVIEW_V4.md): decisões, alternativas, trade-offs e dívida técnica. [ARCHITECTURE_DIAGRAMS_V4.md](ARCHITECTURE_DIAGRAMS_V4.md): oito diagramas Mermaid da implementação e do alvo de deploy. Ver BUILD_STATUS.md para testes da versão.
+
+
+## Entrega V1
+
+[DELIVERY_LAB_V1.md](DELIVERY_LAB_V1.md): compose separado, TLS local, backup/restore, teste de logs, carga curta e gates de deploy público. Não usar endereço local na submissão.

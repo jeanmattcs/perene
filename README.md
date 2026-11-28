@@ -37,3 +37,8 @@ Sem autenticação institucional real, validação jurídica, documentos reais, 
 - [Decisões de arquitetura e trade-offs](docs/ARCHITECTURE_REVIEW_V4.md)
 - [Diagramas editáveis](docs/ARCHITECTURE_DIAGRAMS_V4.md)
 - Execute `py -3 tests/architecture_boundaries.py` para verificar o grafo de dependências e a fronteira blockchain.
+
+
+## Laboratório de entrega
+
+[Infraestrutura e ensaios de entrega](docs/DELIVERY_LAB_V1.md): Release em Docker Linux com Caddy HTTPS local, PostgreSQL privado, backup/restore e carga 1/5/10 sessões. Execute o roteiro no documento para reproduzir. A CA local não é válida para a banca; a publicação pública permanece pendente.

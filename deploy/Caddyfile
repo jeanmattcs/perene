@@ -1,0 +1,21 @@
+{
+	log default {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+				request>uri delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+				resp_headers delete
+			}
+		}
+	}
+}
+https://localhost:5443 {
+	tls internal
+	header Strict-Transport-Security "max-age=86400"
+	reverse_proxy api:8080
+}

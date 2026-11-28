@@ -2,3 +2,7 @@
 frontend/src/** text eol=lf
 frontend/.prettierrc.json text eol=lf
 *.ps1 text eol=crlf
+
+*.sh text eol=lf
+deploy/Dockerfile text eol=lf
+deploy/Caddyfile text eol=lf

@@ -1,0 +1,6 @@
+**
+!deploy/
+!deploy/Dockerfile
+!local-data/
+!local-data/publish/
+!local-data/publish/**

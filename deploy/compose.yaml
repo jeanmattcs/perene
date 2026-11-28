@@ -1,0 +1,85 @@
+services:
+  db:
+    image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
+    environment:
+      POSTGRES_DB: perene
+      POSTGRES_USER: perene_dev
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin_password
+    secrets: [admin_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../db/001_registry.sql:/docker-entrypoint-initdb.d/001_registry.sql:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U perene_dev -d perene"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  migrate:
+    image: postgres:17@sha256:67f41722b7a8cbdb868a44a4995c846eddfdc2973bccb291ce937dce88ad5675
+    entrypoint: ["/bin/sh","/scripts/bootstrap.sh"]
+    secrets: [admin_password, runtime_password]
+    volumes:
+      - ../db:/migrations:ro
+      - ./bootstrap.sh:/scripts/bootstrap.sh:ro
+    networks: [backend]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    entrypoint: ["/bin/sh","/scripts/entrypoint.sh"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ReverseProxy__TrustedIp: 10.254.71.2
+      AllowedHosts: localhost
+      Logging__LogLevel__Default: Warning
+      Logging__LogLevel__Microsoft.AspNetCore: Warning
+    secrets: [runtime_password]
+    volumes:
+      - ./entrypoint.sh:/scripts/entrypoint.sh:ro
+    networks:
+      backend: {}
+      edge:
+        ipv4_address: 10.254.71.3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  proxy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    ports: ["127.0.0.1:5443:5443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks:
+      edge:
+        ipv4_address: 10.254.71.2
+    depends_on: [api]
+    restart: unless-stopped
+networks:
+  backend:
+    internal: true
+    ipam:
+      config: [{subnet: 10.254.72.0/28}]
+  edge:
+    ipam:
+      config: [{subnet: 10.254.71.0/28}]
+volumes:
+  pgdata:
+  caddydata:
+  caddyconfig:
+secrets:
+  admin_password:
+    file: ../local-data/deploy-secrets/admin
+  runtime_password:
+    file: ../local-data/deploy-secrets/runtime
