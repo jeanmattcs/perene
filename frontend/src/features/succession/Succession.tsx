@@ -8,6 +8,7 @@ import type { Context, View, Opinion } from './types';
 import { labels } from './labels';
 import BeneficiaryInbox from './BeneficiaryInbox';
 import EvidencePanel from './EvidencePanel';
+import { DossierPanel } from './DossierPanel';
 export default function Succession() {
   const [ctx, setCtx] = useState<Context | null>(null),
     [view, setView] = useState<View | null>(null),
@@ -254,6 +255,18 @@ export default function Succession() {
                           >
                             Enviar prova incompleta
                           </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => evidence('DEATH', null, 'TAMPERED_FIXTURE')}
+                          >
+                            Enviar prova adulterada
+                          </button>
+                          <button
+                            disabled={busy}
+                            onClick={() => evidence('DEATH', null, 'WRONG_SUBJECT_FIXTURE')}
+                          >
+                            Enviar prova de outra pessoa
+                          </button>
                         </>
                       )}
                       {operator && (
@@ -277,6 +290,18 @@ export default function Succession() {
                                 }
                               >
                                 Enviar convite
+                              </button>
+                              <button
+                                disabled={busy}
+                                onClick={() =>
+                                  void action(
+                                    casePath + '/invitations',
+                                    { claimId: c.id, channel: 'PRIMARY' },
+                                    'Tentativa de contato registrada. Consulte o dossiê.',
+                                  )
+                                }
+                              >
+                                Tentar contato principal
                               </button>
                             </div>
                           ))}
@@ -435,15 +460,25 @@ export default function Succession() {
                       </p>
                       {ctx.role !== 'FINANCIAL_AUTHORIZER' && settlementPanel}
                     </section>
-                    <EvidencePanel
-                      evidence={view.evidence ?? []}
-                      claims={view.claims ?? []}
-                      operator={operator}
-                      busy={busy}
-                      closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
-                      name={name}
-                      action={action}
-                    />
+                    <div>
+                      <EvidencePanel
+                        evidence={view.evidence ?? []}
+                        claims={view.claims ?? []}
+                        operator={operator}
+                        busy={busy}
+                        closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
+                        name={name}
+                        action={action}
+                      />
+                      {view.dossier && (
+                        <DossierPanel
+                          dossier={view.dossier}
+                          claimName={(id) =>
+                            name(view.claims?.find((c) => c.id === id)?.beneficiaryId ?? '')
+                          }
+                        />
+                      )}
+                    </div>
                   </div>
                 )}
               </>

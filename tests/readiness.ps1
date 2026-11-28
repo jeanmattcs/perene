@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference='Stop'
+$ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot
 Set-Location $root
 . (Join-Path $root 'dev-env.ps1')
@@ -30,7 +30,7 @@ try {
   if(!$live){throw 'Readiness API startup timed out'}
   if((Status '/healthz') -ne 503){throw 'Incomplete schema incorrectly ready'}
   Write-Host 'PASS liveness independent of DB schema; incomplete schema fails readiness'
-  DbSql $dbName 'INSERT INTO public.schema_migration(version) VALUES(18)'
+  DbSql $dbName 'INSERT INTO public.schema_migration(version) VALUES(22)'
   if((Status '/healthz') -ne 200){throw 'Expected schema not ready'}
   Write-Host 'PASS expected schema marker and runtime access ready'
   DbSql $dbName 'REVOKE SELECT ON public.workspace FROM perene_runtime'

@@ -76,7 +76,7 @@ internal static partial class SuccessionEndpoints
             };
             var evidenceRefs = new List<Guid>();
             var representation = await Representation(c, tx, a.Workspace, f.Claim, ct);
-            await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(kind) id,kind,CASE WHEN status='APPROVED' AND submitted_by=reviewed_by THEN 'PENDING' ELSE status END,submitted_by FROM evidence WHERE workspace_id=@w AND case_id=@k AND (claim_id=@cl OR claim_id IS NULL) ORDER BY kind,submitted_at DESC,id DESC", ("w", a.Workspace), ("k", id), ("cl", f.Claim)))
+            await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(kind) id,kind,CASE WHEN status='APPROVED' AND (submitted_by=reviewed_by OR issuer_public_key IS NULL OR cardinality(validation_codes)<>0) THEN 'PENDING' ELSE status END,submitted_by FROM evidence WHERE workspace_id=@w AND case_id=@k AND (claim_id=@cl OR claim_id IS NULL) ORDER BY kind,submitted_at DESC,id DESC", ("w", a.Workspace), ("k", id), ("cl", f.Claim)))
             await using (var rd = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await rd.ReadAsync(ct))
@@ -107,7 +107,7 @@ internal static partial class SuccessionEndpoints
             var result = JsonSerializer.Serialize(new { decision, facts = snapshot, policyAsOf, policyVersions = configs.Select(p => new { p.Code, p.Version, p.EffectiveFrom }).ToArray() }, PolicyJson);
             var oid = Guid.NewGuid();
             await Exec(c, tx, "INSERT INTO opinion(workspace_id,id,case_id,claim_id,shared_revision,identity_revision,outcome,input_digest,policy_digest,result_json,created_at,created_by) VALUES(@w,@id,@k,@cl,@sr,@ir,@o,@d,@pd,@j,clock_timestamp(),@a)", ct, ("w", a.Workspace), ("id", oid), ("k", id), ("cl", f.Claim), ("sr", k.Revision), ("ir", f.Revision), ("o", decision.Outcome), ("d", digest), ("pd", policyDigest), ("j", result), ("a", a.Actor));
-            await Audit(c, tx, a, "OPINION_ISSUED", oid, new { caseId = id, claimId = f.Claim, decision, inputDigest = digest, policyDigest }, ct);
+            await DocumentActStore.Record(c, tx, a.Workspace, a.Actor, "OPINION_ISSUED", oid, f.Claim, new { caseId = id, claimId = f.Claim, decision, inputDigest = digest, policyDigest }, ct);
             results.Add(new { id = oid, claimId = f.Claim, decision });
         }
 

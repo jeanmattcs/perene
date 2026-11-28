@@ -53,3 +53,6 @@ Schema 018, constraints de plano exato, conciliação e contexto relacional vige
 ## Operational boundaries (V6)
 
 SafeRequestTelemetry logs only route templates, allowlisted methods, status, duration and server request identifiers. Infrastructure ServiceReadiness separates process liveness from schema compatibility; session context uses RepeatableRead. Delivery lab rotates logs at 10m x3 per container. See BACKEND_SECURITY_V6.md for ADRs, tests and residual risks.
+
+## Cartorio V1
+[CARTORIO_PRODUCT_V1.md](CARTORIO_PRODUCT_V1.md) descreve Domain DocumentRules, Application DossierProjection, Infrastructure DocumentStore/DocumentActStore/CartorioReadStore e API/SPA. As migrations 019-022 preservam o monolito e o commit atomico de auditoria/ato; emissor por workspace e verificacao no navegador. ADR A21-A25 e limites no documento.

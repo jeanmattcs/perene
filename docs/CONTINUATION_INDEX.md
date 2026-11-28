@@ -49,3 +49,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Backend security V6
 
 [BACKEND_SECURITY_V6.md](BACKEND_SECURITY_V6.md): ADR A18–A20, sanitized request telemetry, bounded delivery logs, readiness/liveness and consistent session snapshot. No frontend changes. Observed results in BUILD_STATUS.md.
+
+## Cartorio V1
+[CARTORIO_PRODUCT_V1.md](CARTORIO_PRODUCT_V1.md) consolida as sete funcionalidades de produto, ADR A21-A25, diagramas, matriz de acesso, roteiro e resultados. A regressao e a entrega local constam no BUILD_STATUS.md; nao assumir deploy publico.

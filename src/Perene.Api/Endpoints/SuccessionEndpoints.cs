@@ -12,10 +12,10 @@ internal static partial class SuccessionEndpoints
 {
     record RoleInput(Guid ActorId);
     record CaseInput(Guid PositionId, long ExpectedVersion, string EventFixture);
-    record InviteInput(Guid ClaimId);
+    record InviteInput(Guid ClaimId, string Channel = "DEMO_INBOX");
     record ClaimInput(Guid InvitationId);
     record EvidenceInput(Guid? ClaimId, string Kind, string FixtureId);
-    record ReviewInput(string Decision);
+    record ReviewInput(string Decision, string? Reason = null);
     record AttestInput(long ExpectedSharedRevision, string Decision);
     record CaseRow(Guid Id, Guid Instruction, long Revision, long Version);
     record ClaimRow(Guid Id, Guid Beneficiary, string State, long Units);
@@ -104,7 +104,7 @@ internal static partial class SuccessionEndpoints
             await Exec(c, tx, "INSERT INTO case_guardian_member(workspace_id,case_id,set_version,actor_id) SELECT workspace_id,@k,1,actor_id FROM guardian_member WHERE workspace_id=@w AND instruction_id=@i", ct, ("w", a.Workspace), ("k", id), ("i", instruction));
             foreach (var claim in reserved)
                 await Exec(c, tx, "INSERT INTO claim(workspace_id,id,case_id,instruction_id,beneficiary_id,reserved_units) VALUES(@w,@id,@case,@i,@b,@u)", ct, ("w", a.Workspace), ("id", Guid.NewGuid()), ("case", id), ("i", instruction), ("b", claim.BeneficiaryId), ("u", claim.Units));
-            await Audit(c, tx, a, "EVENT_REPORTED", id, new { positionId = a.Position, instructionId = instruction, fixture = input.EventFixture }, ct);
+            await DocumentActStore.Record(c, tx, a.Workspace, a.Actor, "EVENT_REPORTED", id, null, new { positionId = a.Position, instructionId = instruction, fixture = input.EventFixture }, ct);
             await tx.CommitAsync(ct);
             return Results.Json(new { id, state = "REPORTED" }, statusCode: 201);
         });
@@ -155,16 +155,29 @@ internal static partial class SuccessionEndpoints
                     invitations.Add(new { id = rr.GetGuid(0), claimId = rr.GetGuid(1), expiresAt = rr.GetDateTime(2) });
             }
 
-            var evidence = new List<object>();
-            await using (var cmd = Cmd(c, tx, "SELECT e.id,e.claim_id,e.kind,e.status,e.fixture_ref,e.submitted_at FROM evidence e LEFT JOIN claim cl ON cl.workspace_id=e.workspace_id AND cl.id=e.claim_id WHERE e.workspace_id=@w AND e.case_id=@k AND (@staff OR e.claim_id IS NULL OR cl.beneficiary_id=@a OR cl.id=@rep) ORDER BY e.submitted_at DESC,e.id DESC", ("w", a.Workspace), ("k", k.Id), ("staff", staff), ("a", a.Actor), ("rep", representativeClaim is Guid rc ? (object)rc : DBNull.Value)))
+            var evidence = new List<object>(); var evidenceStatus = new List<EvidenceStatus>();
+            await using (var cmd = Cmd(c, tx, "SELECT e.id,e.claim_id,e.kind,e.status,e.fixture_ref,e.submitted_at,e.validation_codes,e.issuer_public_key IS NOT NULL,e.review_reason,NOT EXISTS(SELECT 1 FROM evidence n WHERE n.workspace_id=e.workspace_id AND n.case_id=e.case_id AND n.claim_id IS NOT DISTINCT FROM e.claim_id AND n.kind=e.kind AND (n.submitted_at,n.id)>(e.submitted_at,e.id)),e.submitted_by,cl.state FROM evidence e LEFT JOIN claim cl ON cl.workspace_id=e.workspace_id AND cl.id=e.claim_id WHERE e.workspace_id=@w AND e.case_id=@k AND (@staff OR e.claim_id IS NULL OR cl.beneficiary_id=@a OR cl.id=@rep) ORDER BY e.submitted_at DESC,e.id DESC", ("w", a.Workspace), ("k", k.Id), ("staff", staff), ("a", a.Actor), ("rep", representativeClaim is Guid rc ? (object)rc : DBNull.Value)))
             await using (var rr = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await rr.ReadAsync(ct))
-                    evidence.Add(new { id = rr.GetGuid(0), claimId = rr.IsDBNull(1) ? (Guid? )null : rr.GetGuid(1), kind = rr.GetString(2), status = rr.GetString(3), fixture = rr.GetString(4), submittedAt = rr.GetDateTime(5) });
+                {
+                    var claimId = rr.IsDBNull(1) ? (Guid?)null : rr.GetGuid(1);
+                    var kind = rr.GetString(2); var status = rr.GetString(3); var current = rr.GetBoolean(9);
+                    var canReadDocument = a.Role == "OPERATOR" || (a.Role == "ADVISOR" && kind == "DEATH")
+                        || (a.Role == "BENEFICIARY" && claimId is not null && rr.GetString(11) != "INVITED")
+                        || (a.Role == "REPRESENTATIVE" && claimId is not null && representativeClaim == claimId && rr.GetGuid(10) == a.Actor && rr.GetString(11) != "INVITED");
+                    evidenceStatus.Add(new(kind,status,current));
+                    evidence.Add(new { id = rr.GetGuid(0), claimId, kind, status, fixture = rr.GetString(4),
+                        submittedAt = rr.GetDateTime(5), validationCodes = canReadDocument && !rr.IsDBNull(6) ? rr.GetFieldValue<string[]>(6) : null,
+                        hasDocument = rr.GetBoolean(7), reviewReason = canReadDocument && !rr.IsDBNull(8) ? rr.GetString(8) : null, current, canReadDocument });
+                }
             }
 
+            var acts = await CartorioReadStore.Acts(c, tx, a, ct);
+            var contacts = await CartorioReadStore.Contacts(c, tx, a, ct);
+            var dossier = new { instructionId = staff ? (Guid?)k.Instruction : null, acts, contacts, pending = DossierProjection.Pending(a.Role,state,death=="APPROVED",yes,visible.Select(x=>x.State).ToArray(),evidenceStatus,invitations.Count>0) };
             await tx.CommitAsync(ct);
-            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = ClaimVisibility.CanReadReservedUnits(a.Role, x.State) ? (long?)x.Units : null }), invitations, evidence, simulation = true });
+            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = ClaimVisibility.CanReadReservedUnits(a.Role, x.State) ? (long?)x.Units : null }), invitations, evidence, dossier, simulation = true });
         });
         api.MapPost("/cases/{id:guid}/invitations", Invite);
         api.MapPost("/invitations/claim", Claim);
@@ -248,7 +261,7 @@ internal static partial class SuccessionEndpoints
     }
 
     static async Task<bool> IsGuardian(NpgsqlConnection c, NpgsqlTransaction tx, ActorSession a, CaseRow k, CancellationToken ct) => (bool)(await Scalar(c, tx, "SELECT EXISTS(SELECT 1 FROM case_guardian_member WHERE workspace_id=@w AND case_id=@k AND actor_id=@a AND set_version=(SELECT max(version) FROM case_guardian_set WHERE workspace_id=@w AND case_id=@k))", ct, ("w", a.Workspace), ("k", k.Id), ("a", a.Actor)))!;
-    static async Task<string?> Latest(NpgsqlConnection c, NpgsqlTransaction tx, Guid w, Guid k, Guid? cl, string kind, CancellationToken ct) => (string? )await Scalar(c, tx, "SELECT CASE WHEN status='APPROVED' AND submitted_by=reviewed_by THEN 'PENDING' ELSE status END FROM evidence WHERE workspace_id=@w AND case_id=@k AND claim_id IS NOT DISTINCT FROM @cl AND kind=@kind ORDER BY submitted_at DESC,id DESC LIMIT 1", ct, ("w", w), ("k", k), ("cl", cl.HasValue ? (object)cl.Value : DBNull.Value), ("kind", kind));
+    static async Task<string?> Latest(NpgsqlConnection c, NpgsqlTransaction tx, Guid w, Guid k, Guid? cl, string kind, CancellationToken ct) => (string? )await Scalar(c, tx, "SELECT CASE WHEN status='APPROVED' AND (submitted_by=reviewed_by OR issuer_public_key IS NULL OR cardinality(validation_codes)<>0) THEN 'PENDING' ELSE status END FROM evidence WHERE workspace_id=@w AND case_id=@k AND claim_id IS NOT DISTINCT FROM @cl AND kind=@kind ORDER BY submitted_at DESC,id DESC LIMIT 1", ct, ("w", w), ("k", k), ("cl", cl.HasValue ? (object)cl.Value : DBNull.Value), ("kind", kind));
     static async Task<(int Yes, int No)> Votes(NpgsqlConnection c, NpgsqlTransaction tx, Guid w, CaseRow k, CancellationToken ct)
     {
         await using var cmd = Cmd(c, tx, "SELECT count(*) FILTER(WHERE decision='CONFIRM' AND shared_revision=@r AND guardian_set_version=(SELECT max(version) FROM case_guardian_set WHERE workspace_id=@w AND case_id=@k)),count(*) FILTER(WHERE decision='CONTEST' AND resolved_at IS NULL) FROM attestation WHERE workspace_id=@w AND case_id=@k", ("w", w), ("k", k.Id), ("r", k.Revision));

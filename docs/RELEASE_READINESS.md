@@ -7,8 +7,8 @@ Este é o índice vigente de fechamento. Os documentos V1–V4 e notas originais
 | Requisito | Estado no simulador | Evidência principal / lacuna |
 |---|---|---|
 | R01 | Implementado | T01–03: registro, versão, alocação e histórico |
-| R02 | Implementado fictício | T04–05 e browser inbox; entrega apenas na caixa fictícia |
-| R03 | Implementado fictício | T06–08 e browser inbox; revisão simulada, não KYC real |
+| R02 | Implementado fictício | T04–05 e browser inbox; contato principal atual/desatualizado, tentativa auditada e alternativa na caixa fictícia |
+| R03 | Implementado fictício | T06–08 e browser inbox; documento sintético assinado, verificação contextual e revisão independente; não KYC real |
 | R04 | Implementado | T09–11, guardian_replacement e guardian_races |
 | R05 | Implementado | T13–18, preflight, replay e policy config |
 | R06 | Implementado | T19–23, settlement, financial_edges, supervised |
@@ -20,7 +20,7 @@ Este é o índice vigente de fechamento. Os documentos V1–V4 e notas originais
 | R12 | Implementado no cenário supervisionado | T16–18/H08; não modela todas formas de representação |
 | R13 | Implementado | T33, Solaris via migration/config; não editor administrativo |
 | R14 | Não implementado | T34–39; definir cotas versus moedas com organização; não requisito D06 médio |
-| R15 | Implementado no escopo atual | T40–41 read-only; contatos não modelados |
+| R15 | Implementado no escopo atual | T40–41 read-only; contato principal desatualizado sinalizado |
 | R16 | Parcial | T42–46, demo local, browser, laboratório HTTPS; deploy público/piloto/edital faltam |
 
 T42–43 continuam parciais: matriz de permissão e payloads por perfil não exaustiva, entradas inválidas e logs não integralmente auditados. T44–45: navegador automatizado passou, falta humano e navegador alternativo. T46: reset/expiração testados, rotina de retenção ampliada na migration 015. Os resultados são atribuídos aos commits/rodadas em BUILD_STATUS, não cobertura percentual.
@@ -59,3 +59,6 @@ Migrations 016–018 e política de leitura por perfil; R06/R07/R08/R12 reforça
 ## Backend V6 operational hardening
 
 Telemetry, readiness/liveness and consistent session read are implemented locally. See BACKEND_SECURITY_V6.md and BUILD_STATUS.md for decisions and evidence. Delivery log rotation is configured and confirmed after local lab container recreation; no public deployment or complete storage/abuse certification.
+
+## Produto cartorial V1
+[Contrato, diagramas, testes e limites](CARTORIO_PRODUCT_V1.md). Migrations 019-022: documento sintetico validado, revisao humana, contatos, dossie, atos assinados, verificacao WebCrypto, QR privado e PDF via navegador. D-6 medio mantido. 36/36 checks e 5/5 suites selecionadas finais; browser inbox e cartorio aprovados. Regressao integral 41/41 cert-20261128-151103; detalhes em BUILD_STATUS.md. R14 continua fora do recorte medio; R16 depende de publicacao, piloto e submissao.

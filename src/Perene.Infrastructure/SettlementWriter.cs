@@ -21,6 +21,6 @@ public sealed class SettlementWriter(NpgsqlConnection c, NpgsqlTransaction tx) :
             await Exec(c, tx, "INSERT INTO ledger_entry(workspace_id,batch_id,code,asset,delta) VALUES(@w,@b,@c,@a,@d)", ct, ("w", v.Workspace), ("b", batch), ("c", e.Code), ("a", e.Asset), ("d", e.Delta));
         await Exec(c, tx, "UPDATE claim SET state='SETTLED' WHERE workspace_id=@w AND id=@cl", ct, ("w", v.Workspace), ("cl", v.Claim));
         await Exec(c, tx, "UPDATE succession_case SET version=version+1 WHERE workspace_id=@w AND id=@k", ct, ("w", v.Workspace), ("k", v.Case));
-        await AuditStore.Append(c, tx, v.Workspace, v.Actor, "SETTLEMENT_EXECUTED", order, new { claimId = v.Claim, quoteId = v.Quote, action = v.Action, units = v.Units, Gross = v.Money.GrossCents, Fee = v.Money.FeeCents, Net = v.Money.NetCents, batch, destinationKind = v.RepresentationId is null ? "DIRECT" : "SUPERVISED", destinationId = v.RepresentationId, context = v.ContextDigest }, ct);
+        await DocumentActStore.Record(c, tx, v.Workspace, v.Actor, "SETTLEMENT_EXECUTED", order, v.Claim, new { claimId = v.Claim, quoteId = v.Quote, action = v.Action, units = v.Units, Gross = v.Money.GrossCents, Fee = v.Money.FeeCents, Net = v.Money.NetCents, batch, destinationKind = v.RepresentationId is null ? "DIRECT" : "SUPERVISED", destinationId = v.RepresentationId, context = v.ContextDigest }, ct);
     }
 }

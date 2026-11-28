@@ -34,7 +34,7 @@ try{
  await shot('01-review-incomplete');
  await card.getByRole('button',{name:'Rejeitar',exact:true}).click();await visible('Evidência rejeitada.');
  await role('Assessor');await page.getByRole('button',{name:'Enviar comprovante fictício',exact:true}).click();await visible('Evidência enviada para revisão.');
- await role('Operador documental');await page.locator('aside .history').filter({hasText:'Comprovante fictício completo'}).getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
+ await role('Operador documental');const complete=page.locator('aside .history').filter({hasText:'Comprovante fictício completo'}); await complete.getByText('O que revisar',{exact:true}).click(); await complete.getByText('Assinatura e digest conferidos no navegador.').waitFor(); await complete.getByRole('checkbox').check(); await complete.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
  await page.locator('.history').filter({has:page.getByText('Clara Almeida',{exact:true})}).getByRole('button',{name:'Enviar convite'}).click();
  await visible('Convite entregue à caixa fictícia');
  await role('Clara Almeida');
@@ -48,7 +48,7 @@ try{
  await role('Operador documental');
  for(const kind of ['Prova de identidade','Documento complementar']){
   const proof=page.locator('aside .history').filter({hasText:kind});
-  await proof.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
+  await proof.getByText('O que revisar',{exact:true}).click(); await proof.getByText('Assinatura e digest conferidos no navegador.').waitFor(); await proof.getByRole('checkbox').check(); await proof.getByRole('button',{name:'Aprovar',exact:true}).click();await visible('Evidência aprovada.');
  }
  await role('Clara Almeida');await visible('Identidade verificada');await visible('Reserva:');
  await shot('03-verified');

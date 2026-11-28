@@ -44,6 +44,8 @@ internal static class RegistryEndpoints
                 await Exec(conn, tx, "INSERT INTO actor(workspace_id,id,role,display_name,jurisdiction,birth_date) VALUES(@w,@a,'BENEFICIARY',@n,@j,@b)", ct, ("w", workspace), ("a", Guid.NewGuid()), ("n", name), ("j", jurisdiction), ("b", birth));
             }
 
+            await Exec(conn, tx, "INSERT INTO actor_contact(workspace_id,actor_id,channel,status) SELECT workspace_id,id,'PRIMARY',CASE WHEN display_name LIKE 'Miguel %' OR display_name LIKE 'Theo %' THEN 'STALE' ELSE 'CURRENT' END FROM actor WHERE workspace_id=@w AND role='BENEFICIARY'", ct, ("w", workspace));
+            await Exec(conn, tx, "INSERT INTO actor_contact(workspace_id,actor_id,channel,status) SELECT workspace_id,id,'DEMO_INBOX','CURRENT' FROM actor WHERE workspace_id=@w AND role='BENEFICIARY'", ct, ("w", workspace));
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "OPERATOR", "Operador de compliance", ct);
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "ADVISOR", "Assessor", ct);
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "FINANCIAL_AUTHORIZER", "Autorizador financeiro", ct);
@@ -184,7 +186,7 @@ internal static class RegistryEndpoints
             foreach (var g in draft.GuardianIds)
                 await Exec(conn, tx, "INSERT INTO guardian_member(workspace_id,instruction_id,actor_id) VALUES(@w,@i,@a)", ct, ("w", s.Workspace), ("i", instruction), ("a", g));
             await Exec(conn, tx, "UPDATE position SET version=@v WHERE workspace_id=@w AND id=@p", ct, ("v", nextVersion), ("w", s.Workspace), ("p", id));
-            var audit = await AuditStore.Append(conn, tx, s.Workspace, s.Actor, "INSTRUCTION_PUBLISHED", instruction, new { positionId = id, instructionId = instruction, version = nextVersion, allocations = draft.Allocations.OrderBy(x => x.BeneficiaryId), guardians = draft.GuardianIds.OrderBy(x => x), draft.Text }, ct);
+            var audit = await DocumentActStore.Record(conn, tx, s.Workspace, s.Actor, "INSTRUCTION_PUBLISHED", instruction, null, new { positionId = id, instructionId = instruction, version = nextVersion, allocations = draft.Allocations.OrderBy(x => x.BeneficiaryId), guardians = draft.GuardianIds.OrderBy(x => x), draft.Text }, ct);
             await tx.CommitAsync(ct);
             return Results.Json(new { id = instruction, version = nextVersion, auditSequence = audit.Sequence, auditHash = audit.Hash }, statusCode: 201);
         });

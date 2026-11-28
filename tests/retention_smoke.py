@@ -20,7 +20,7 @@ assert run("SELECT perene_maintain_expired(1,'"+w+"')")=='0'
 assert run("SELECT count(*) FROM settlement_order WHERE workspace_id='"+w+"'")=='1'
 run("UPDATE audit_anchor_outbox SET lease_until=clock_timestamp()-interval '1 second' WHERE checkpoint_id='"+cid+"'")
 assert run("SELECT perene_maintain_expired(1,'"+w+"')")=='1'
-for table in ['workspace','actor','representation','quote_authorization','settlement_order','ledger_entry','audit_event','audit_checkpoint','audit_anchor_outbox']:
+for table in ['workspace','actor','representation','quote_authorization','settlement_order','ledger_entry','audit_event','audit_checkpoint','audit_anchor_outbox','document_issuer','document_act','actor_contact','contact_attempt','evidence']:
     field='id' if table=='workspace' else 'workspace_id'
     assert run("SELECT count(*) FROM "+table+" WHERE "+field+"='"+w+"'")=='0',table
 assert run("SELECT perene_maintain_expired(1,'"+w+"')")=='0'

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import { api, ApiError } from '../../api/client';
 import PreflightPanel from './PreflightPanel';
+import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
 type Session = { scenario: 'A' | 'B'; positionId: string; csrfToken: string };
 type Person = { id: string; name: string; role: 'BENEFICIARY' | 'GUARDIAN' };
@@ -284,6 +285,10 @@ export default function Registry() {
                 >
                   Publicar nova versão
                 </button>
+                <p className="note">
+                  Ao publicar, você confirma a instrução fictícia e gera um termo versionado, sem
+                  validade jurídica.
+                </p>
                 <button type="button" disabled={busy} onClick={() => void reload()}>
                   Recarregar
                 </button>
@@ -320,6 +325,7 @@ export default function Registry() {
                     ))
                   )}
                 </section>
+                <RegistryActs version={position.version} />
                 <AuditPanel audit={audit} />
               </aside>
             </div>

@@ -8,7 +8,7 @@ type Props = {
   busy: boolean;
   closed: boolean;
   action: Action;
-  evidence: (kind: string, claimId: string) => void;
+  evidence: (kind: string, claimId: string, fixture?: string) => void;
 };
 
 export default function BeneficiaryInbox({
@@ -70,6 +70,27 @@ export default function BeneficiaryInbox({
               <button disabled={busy || closed} onClick={() => evidence('IDENTITY', own.id)}>
                 Enviar identidade fictícia
               </button>{' '}
+              <details>
+                <summary>Testar uma identidade inválida</summary>
+                <button
+                  disabled={busy || closed}
+                  onClick={() => evidence('IDENTITY', own.id, 'INCOMPLETE_FIXTURE')}
+                >
+                  Identidade incompleta
+                </button>
+                <button
+                  disabled={busy || closed}
+                  onClick={() => evidence('IDENTITY', own.id, 'TAMPERED_FIXTURE')}
+                >
+                  Identidade adulterada
+                </button>
+                <button
+                  disabled={busy || closed}
+                  onClick={() => evidence('IDENTITY', own.id, 'WRONG_SUBJECT_FIXTURE')}
+                >
+                  Identidade de outra pessoa
+                </button>
+              </details>
               <button disabled={busy || closed} onClick={() => evidence('DOCUMENT', own.id)}>
                 Enviar documento fictício
               </button>{' '}

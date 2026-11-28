@@ -47,8 +47,11 @@ assert p['units']==24000
 body={'expectedVersion':0,'allocations':[{'beneficiaryId':x['id'],'basisPoints':5000} for x in p['people'] if x['role']=='BENEFICIARY'],'guardianIds':[x['id'] for x in p['people'] if x['role']=='GUARDIAN'],'text':'delivery synthetic fixture'}
 api(b,pos+'/instructions',body,a['csrfToken'],201)
 audit,_=api(b,pos+'/audit');assert audit['verified']
+acts,_=api(b,'/acts');assert len(acts['acts'])==1
+act_id=acts['acts'][0]['id'];act,_=api(b,'/acts/'+act_id);assert act['verified'] and act['auditMatches']
 other=browser();x,_=api(other,'/demo/sessions',{'scenario':'B'},expected=201)
 api(other,pos,expected=404);api(other,pos+'/audit',expected=404)
+api(other,'/acts/'+act_id,expected=404);api(browser(),'/acts/'+act_id,expected=401)
 api(other,pos+'/instructions',body,x['csrfToken'],404)
 api(browser(),pos,expected=401)
 api(b,pos+'/instructions',body,None,403)
@@ -57,6 +60,8 @@ print('PASS TLS with lab CA, HSTS/CSP, Secure/HttpOnly/SameSite, no-store, cross
 compose('restart','api');healthy()
 again,_=api(b,pos);assert again['version']==1
 assert api(b,pos+'/audit')[0]['verified']
+restored_act,_=api(b,'/acts/'+act_id);assert restored_act==act and restored_act['verified']
+print('PASS signed act persists after API restart; anonymous and cross-workspace reads denied',flush=True)
 print('PASS API restart preserves secure session, instruction and audit',flush=True)
 # Persist only synthetic fixture IDs needed for backup verification, never credentials.
 Path('local-data/delivery-fixture.json').write_text(json.dumps({'position':a['positionId'],'version':1}),encoding='utf-8')

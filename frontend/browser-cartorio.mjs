@@ -1,0 +1,37 @@
+﻿import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir,readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const base=process.env.PERENE_BROWSER_BASE??'http://127.0.0.1:5080';
+const dir=resolve('../local-data/browser-cartorio');
+await mkdir(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,executablePath:process.env.PERENE_CHROMIUM});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+try{
+ await page.goto(base+'/?view=verify');
+ await page.getByRole('button',{name:'Verificar documento original'}).click();
+ await page.getByText('Integridade confirmada no navegador.').waitFor();
+ await page.getByRole('button',{name:'Verificar documento adulterado'}).click();
+ await page.getByText(/Adultera.*detectada/).waitFor();
+ assert.equal((await context.cookies()).length,0);
+ await page.screenshot({path:resolve(dir,'01-adulteracao.png'),fullPage:true});
+ await page.goto(base+'/?view=registry&fresh=1');
+ await page.getByRole('button',{name:/Fam.lia Almeida/}).click();
+ await page.getByRole('button',{name:/Publicar nova vers.o/}).click();
+ await page.getByRole('link',{name:/Abrir comprovante verific.vel/}).first().click();
+ await page.getByRole('heading',{name:/Termo de instru.*sucess.ria/}).waitFor();
+ await page.getByText(/Assinatura, digest e refer.ncia de auditoria conferidos/).waitFor();
+ await page.getByRole('img',{name:/QR Code/}).waitFor();
+ await page.getByText(/Clara Almeida:/).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.screenshot({path:resolve(dir,'02-termo.png'),fullPage:true});
+ const pdf=resolve(dir,'termo.pdf');await page.pdf({path:pdf,format:'A4',printBackground:true});
+ assert.equal((await readFile(pdf)).subarray(0,4).toString(),'%PDF');
+ const anon=await browser.newContext();const p=await anon.newPage();await p.goto(page.url());
+ await p.getByRole('alert').waitFor();assert.equal(await p.getByRole('heading',{name:/Termo de instru/}).count(),0);
+ await anon.close();
+ assert.deepEqual(errors,[]);
+ console.log('PASS independent WebCrypto original/tampered, signed term with beneficiary names, QR, PDF, mobile and cross-session denial');
+}catch(e){await page.screenshot({path:resolve(dir,'failure.png'),fullPage:true});console.error((await page.locator('body').innerText()).slice(-3500));throw e}finally{await browser.close()}

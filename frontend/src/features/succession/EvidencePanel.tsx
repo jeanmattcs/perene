@@ -1,6 +1,7 @@
-import React from 'react';
+﻿import { useState } from 'react';
 import type { Action, Claim, Evidence } from './types';
-import { labels, preview } from './labels';
+import { labels } from './labels';
+import DocumentPreview, { issueLabels } from './DocumentPreview';
 
 type Props = {
   evidence: Evidence[];
@@ -12,78 +13,101 @@ type Props = {
   action: Action;
 };
 
-export default function EvidencePanel({
-  evidence,
+function EvidenceCard({
+  item,
   claims,
   operator,
   busy,
   closed,
   name,
   action,
-}: Props) {
+}: Omit<Props, 'evidence'> & { item: Evidence }) {
+  const [opened, setOpened] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const claim = claims.find((c) => c.id === item.claimId);
+  const complete = item.hasDocument && item.validationCodes?.length === 0;
+  const codes = item.validationCodes ?? [];
+  const reason = codes.includes('SIGNATURE_INVALID')
+    ? 'SIGNATURE_INVALID'
+    : codes.includes('SUBJECT_MISMATCH')
+      ? 'FIELD_MISMATCH'
+      : codes.length
+        ? 'INSUFFICIENT_PROOF'
+        : 'OTHER';
+  return (
+    <div className="history">
+      <strong>
+        {labels[item.kind] ?? item.kind}
+        {claim ? ' · ' + name(claim.beneficiaryId) : ''}
+      </strong>
+      <small>
+        {labels[item.status] ?? item.status} ·{' '}
+        {item.canReadDocument
+          ? complete
+            ? 'Comprovante fictício completo'
+            : 'Comprovante fictício incompleto'
+          : 'Evidência registrada'}
+        {!item.current ? ' · Substituída' : ''}
+      </small>
+      {item.canReadDocument && (
+        <details onToggle={(e) => setOpened(e.currentTarget.open)}>
+          <summary>O que revisar</summary>
+          {opened && <DocumentPreview id={item.id} />}
+          {codes.length > 0 && (
+            <p className="error">
+              {codes.map((c) => issueLabels[c] ?? c).join(' · ')}. A evidência não pode ser
+              aprovada.
+            </p>
+          )}
+          {operator && complete && item.current && item.status === 'PENDING' && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+              />{' '}
+              Conferi o documento e sua correspondência com a solicitação.
+            </label>
+          )}
+        </details>
+      )}
+      {operator && item.current && item.status === 'PENDING' && (
+        <>
+          <button
+            disabled={busy || closed || !complete || !confirmed}
+            onClick={() =>
+              void action(
+                '/evidence/' + item.id + '/review',
+                { decision: 'APPROVED', reason: 'REVIEW_CONFIRMED' },
+                'Evidência aprovada.',
+              )
+            }
+          >
+            Aprovar
+          </button>{' '}
+          <button
+            disabled={busy || closed}
+            onClick={() =>
+              void action(
+                '/evidence/' + item.id + '/review',
+                { decision: 'REJECTED', reason },
+                'Evidência rejeitada.',
+              )
+            }
+          >
+            Rejeitar
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+export default function EvidencePanel(props: Props) {
   return (
     <aside className="panel">
       <h2>Evidências</h2>
-      {evidence.length ? (
-        evidence.map((item) => {
-          const claim = claims.find((c) => c.id === item.claimId);
-          const complete = item.fixture === 'VALID_FIXTURE';
-          return (
-            <div className="history" key={item.id}>
-              <strong>
-                {labels[item.kind] ?? item.kind}
-                {claim ? ' · ' + name(claim.beneficiaryId) : ''}
-              </strong>
-              <small>
-                {labels[item.status] ?? item.status} ·{' '}
-                {complete ? 'Comprovante fictício completo' : 'Comprovante fictício incompleto'}
-              </small>
-              {operator && (
-                <details>
-                  <summary>O que revisar</summary>
-                  <p>
-                    {complete
-                      ? preview[item.kind]
-                      : 'O cenário simula ausência de informação necessária. A evidência não pode ser aprovada.'}{' '}
-                    Não houve consulta a uma fonte real.
-                  </p>
-                  <small>
-                    Revisão independente: confira a correspondência com a solicitação e registre sua
-                    decisão.
-                  </small>
-                </details>
-              )}
-              {operator && item.status === 'PENDING' && (
-                <>
-                  <button
-                    disabled={busy || closed || !complete}
-                    onClick={() =>
-                      void action(
-                        '/evidence/' + item.id + '/review',
-                        { decision: 'APPROVED' },
-                        'Evidência aprovada.',
-                      )
-                    }
-                  >
-                    Aprovar
-                  </button>{' '}
-                  <button
-                    disabled={busy || closed}
-                    onClick={() =>
-                      void action(
-                        '/evidence/' + item.id + '/review',
-                        { decision: 'REJECTED' },
-                        'Evidência rejeitada.',
-                      )
-                    }
-                  >
-                    Rejeitar
-                  </button>
-                </>
-              )}
-            </div>
-          );
-        })
+      {props.evidence.length ? (
+        props.evidence.map((item) => <EvidenceCard key={item.id} item={item} {...props} />)
       ) : (
         <p>Nenhuma evidência registrada.</p>
       )}

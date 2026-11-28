@@ -43,7 +43,13 @@ internal static class PreflightEndpoints
             guardians = checked((int)(long)(await Scalar(c, tx, "SELECT count(*) FROM guardian_member WHERE workspace_id=@w AND instruction_id=@i", ct, ("w", a.Workspace), ("i", instruction)))!);
         }
 
-        var items = Preflight.Evaluate(plan is Guid, people, guardians, "AST", date, configs);
+        var items = Preflight.Evaluate(plan is Guid, people, guardians, "AST", date, configs).ToList();
+        if (plan is Guid)
+        {
+            await using var cmd = Cmd(c, tx, "SELECT a.id,a.display_name FROM allocation l JOIN actor a ON a.workspace_id=l.workspace_id AND a.id=l.beneficiary_id LEFT JOIN actor_contact co ON co.workspace_id=a.workspace_id AND co.actor_id=a.id AND co.channel='PRIMARY' WHERE l.workspace_id=@w AND l.instruction_id=@i AND co.status IS DISTINCT FROM 'CURRENT'", ("w", a.Workspace), ("i", plan));
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) items.Add(new("CONTACT_STALE","ATTENTION",r.GetString(1)+": contato principal desatualizado.","Confirme o canal alternativo ficticio.",[],r.GetGuid(0)));
+        }
         await tx.CommitAsync(ct);
         return Results.Ok(new { referenceDate = date, simulation = true, authorizesSettlement = false, items });
     }

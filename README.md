@@ -47,3 +47,6 @@ Sem autenticação institucional real, validação jurídica, documentos reais, 
 ## Estado consolidado
 
 [RELEASE_READINESS.md](docs/RELEASE_READINESS.md): requisitos, evidências e pendências. Página de evidências no ambiente executado: /?view=evidence. A retenção automática é opt-in no laboratório, não ativada por padrão.
+
+## Cartorio documental
+[Produto cartorial V1](docs/CARTORIO_PRODUCT_V1.md): evidencias sinteticas assinadas e validadas, revisao humana, termo/protocolo/parecer/recibo, dossie, contatos e pendencias. Em `/?view=verify` confira original e adulterado sem sessao; atos privados tem QR autorizado e impressao/salvar PDF. Assinatura do emissor ficticio, sem validade juridica.

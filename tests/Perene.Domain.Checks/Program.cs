@@ -65,4 +65,41 @@ Check("read-side claim visibility is fail-closed for nonowners and unverified fi
     Assert(!ClaimVisibility.CanReadReservedUnits("BENEFICIARY","CLAIMED"));
     Assert(ClaimVisibility.CanReadReservedUnits("HOLDER","INVITED"));
 });
+Check("document exact contextual identity and tampered fields", () =>
+{
+    var c = new DocumentContext(a,b,"IDENTITY",b,"Clara",adult,"AST",date,null,null);
+    var d = new DocumentContent(1,DocumentRules.Issuer,Guid.NewGuid(),a,b,"IDENTITY",b,"Clara",adult,"AST",null,null,null,null);
+    Assert(DocumentRules.Validate(d,c).Length==0);
+    Assert(DocumentRules.Validate(d with { Name=null },c).Contains("REQUIRED_FIELD_MISSING"));
+    Assert(DocumentRules.Validate(d with { SubjectId=a },c).Contains("SUBJECT_MISMATCH"));
+    Assert(DocumentRules.Validate(d with { Birth=minor },c).Contains("BIRTH_DATE_MISMATCH"));
+    Assert(DocumentRules.Validate(d with { CaseId=b },c).Contains("CASE_OR_KIND_MISMATCH"));
+});
+Check("document death and residence contextual checks", () =>
+{
+    var c = new DocumentContext(a,null,"DEATH",a,"Helena",null,null,date,null,null);
+    var d = new DocumentContent(1,DocumentRules.Issuer,Guid.NewGuid(),a,null,"DEATH",a,"Helena",null,null,date,null,null,null);
+    Assert(DocumentRules.Validate(d,c).Length==0);
+    Assert(DocumentRules.Validate(d with { EventDate=date.AddDays(-1) },c).Contains("EVENT_DATE_MISMATCH"));
+    var r=c with { Kind="RESIDENCE",ClaimId=b,SubjectId=b,Name="Clara",Birth=adult,Jurisdiction="AST" };
+    var rd=d with { Kind="RESIDENCE",ClaimId=b,SubjectId=b,Name="Clara",Birth=adult,Jurisdiction="MER",EventDate=null };
+    Assert(DocumentRules.Validate(rd,r).Contains("JURISDICTION_MISMATCH"));
+});
+Check("document supervision binds current representative and destination", () =>
+{
+    var link=Guid.NewGuid();var rep=Guid.NewGuid();
+    var c=new DocumentContext(a,b,"SUPERVISED_ACCOUNT",b,"Lia",minor,"MER",date,link,rep);
+    var d=new DocumentContent(1,DocumentRules.Issuer,Guid.NewGuid(),a,b,"SUPERVISED_ACCOUNT",b,"Lia",minor,"MER",null,link,rep,"SUPERVISED:"+link.ToString("D"));
+    Assert(DocumentRules.Validate(d,c).Length==0);
+    Assert(DocumentRules.Validate(d with { RepresentativeId=a },c).Contains("REPRESENTATION_MISMATCH"));
+    Assert(DocumentRules.Validate(d with { Destination="DIRECT" },c).Contains("DESTINATION_MISMATCH"));
+});
+Check("dossier is guidance, terminal and contest precedence", () =>
+{
+    var items=DossierProjection.Pending("OPERATOR","ON_HOLD",true,2,["VERIFIED"],[new("IDENTITY","PENDING",true)],false);
+    Assert(items.Count==1&&items[0].Code=="CONTEST");
+    Assert(DossierProjection.Pending("OPERATOR","SETTLED",true,2,["SETTLED"],[],false).Count==0);
+    Assert(!DossierProjection.Pending("OPERATOR","EVIDENCE_REVIEW",false,0,[],[new("IDENTITY","PENDING",false)],false).Any(x=>x.Code=="REVIEW"));
+    Assert(DossierProjection.Pending("BENEFICIARY","EVIDENCE_REVIEW",false,0,["CLAIMED"],[],false).Single().Code=="DOCUMENTS");
+});
 Console.WriteLine($"{count-failures}/{count} checks passed");return failures==0?0:1;

@@ -1,5 +1,6 @@
 import type { RepresentationLink } from './RepresentationPanel';
 import type { Settlement } from './SettlementPanel';
+import type { Dossier } from './DossierPanel';
 
 export type Actor = { id: string; role: string; name: string };
 export type Context = {
@@ -23,6 +24,11 @@ export type Evidence = {
   kind: string;
   status: string;
   fixture: string;
+  validationCodes: string[] | null;
+  hasDocument: boolean;
+  current: boolean;
+  canReadDocument: boolean;
+  reviewReason: string | null;
 };
 export type Opinion = {
   id: string;
@@ -54,5 +60,6 @@ export type View = {
   claims?: Claim[];
   invitations?: Invitation[];
   evidence?: Evidence[];
+  dossier?: Dossier;
 };
 export type Action = (path: string, body: unknown, success: string) => Promise<void>;

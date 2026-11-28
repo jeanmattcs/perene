@@ -556,3 +556,125 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+.document-preview {
+  border: 1px solid #c8d9d2;
+  background: #fff;
+  padding: 1rem;
+  margin: 0.8rem 0;
+  border-radius: 10px;
+}
+.document-preview dl,
+.print-document dl {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: 0.35rem 0.8rem;
+}
+.document-preview dt,
+.print-document dt {
+  font-weight: 600;
+  color: #435951;
+}
+.document-preview dd,
+.print-document dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.break-value {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.dossier-panel {
+  margin-top: 1rem;
+}
+.qr-block {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.qr-block small {
+  max-width: 280px;
+}
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+    color: black;
+  }
+  main.guide {
+    max-width: none;
+    padding: 0;
+  }
+  .print-document {
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.pitch-deck {
+  display: grid;
+  gap: 24px;
+}
+.pitch-slide {
+  border: 1px solid #d4e2d8;
+  background: #fff;
+  border-radius: 14px;
+  padding: clamp(24px, 6vw, 66px);
+  min-height: 340px;
+}
+.pitch-slide h1,
+.pitch-slide h2 {
+  font-size: clamp(28px, 5vw, 48px);
+  line-height: 1.13;
+  letter-spacing: -0.03em;
+}
+.pitch-slide p {
+  max-width: 740px;
+}
+.pitch-opening {
+  background: #183e35;
+  color: #fff;
+}
+.pitch-opening .eyebrow {
+  color: #cce6d7;
+}
+.pitch-tag {
+  font-weight: 700;
+}
+.pitch-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.pitch-steps > div {
+  border-top: 2px solid #c8d9d2;
+  padding-top: 10px;
+}
+.pitch-steps strong {
+  color: #466f5e;
+}
+@media (max-width: 560px) {
+  .pitch-steps {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .pitch-deck {
+    display: block;
+  }
+  .pitch-slide {
+    break-inside: avoid;
+    break-after: page;
+    border: 0;
+    min-height: 0;
+  }
+  .pitch-slide:last-child {
+    break-after: auto;
+  }
+}

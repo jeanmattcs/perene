@@ -15,7 +15,7 @@ public static class SuccessionRules
 
     public static void ValidateEvidence(string kind, string fixture)
     {
-        if (kind is not ("DEATH" or "IDENTITY" or "DOCUMENT" or "RESIDENCE" or "REPRESENTATION" or "SUPERVISED_ACCOUNT") || fixture is not ("VALID_FIXTURE" or "INCOMPLETE_FIXTURE"))
+        if (kind is not ("DEATH" or "IDENTITY" or "DOCUMENT" or "RESIDENCE" or "REPRESENTATION" or "SUPERVISED_ACCOUNT") || fixture is not ("VALID_FIXTURE" or "INCOMPLETE_FIXTURE" or "TAMPERED_FIXTURE" or "WRONG_SUBJECT_FIXTURE"))
             throw new RuleViolation("FIXTURE_INVALID", "Use uma evidência fictícia disponível.");
     }
 }

@@ -148,8 +148,18 @@ export default function Guide() {
             Explorar o sistema sem roteiro
           </a>
           <p>
+            <a className="nav-link" href="/?view=verify">
+              Verificar um documento original e adulterado
+            </a>
+          </p>
+          <p>
             <a className="nav-link" href="/?view=evidence">
               Consultar evidências e limites
+            </a>
+          </p>
+          <p>
+            <a className="nav-link" href="/?view=pitch">
+              Ver apresentação do projeto
             </a>
           </p>
         </section>

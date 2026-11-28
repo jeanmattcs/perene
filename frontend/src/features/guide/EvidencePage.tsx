@@ -41,25 +41,25 @@ export default function EvidencePage() {
         <section className="panel">
           <h2>Última regressão integral do núcleo</h2>
           <p>
-            28 de novembro de 2026 · commit b5a88ed · testes automatizados locais, não auditoria
+            28 de novembro de 2026 · Cartório V1 · testes automatizados locais, não auditoria
             independente.
           </p>
           <dl className="evidence-metrics">
             <div>
               <dt>Domínio</dt>
-              <dd>30/30</dd>
+              <dd>36/36</dd>
             </div>
             <div>
               <dt>Suítes HTTP</dt>
-              <dd>33/33</dd>
+              <dd>41/41</dd>
             </div>
             <div>
               <dt>Pareceres reconstruídos</dt>
               <dd>20/20</dd>
             </div>
             <div>
-              <dt>Jornadas no navegador</dt>
-              <dd>3/3</dd>
+              <dt>Novos testes de navegador</dt>
+              <dd>2/2</dd>
             </div>
           </dl>
           <small>
@@ -79,17 +79,17 @@ export default function EvidencePage() {
         <section className="panel">
           <h2>Desempenho observado</h2>
           <p>
-            Laboratório HTTPS local · commit 10ba16a · três fases de 21 segundos, 336 operações
-            medidas sem falhas.
+            Laboratório HTTPS local · Cartório V1 · três fases de 21 segundos, 336 operações medidas
+            sem falhas.
           </p>
           <dl className="evidence-metrics">
             <div>
               <dt>10 sessões: p95 leitura</dt>
-              <dd>40,87 ms</dd>
+              <dd>46,99 ms</dd>
             </div>
             <div>
               <dt>10 sessões: p95 escrita</dt>
-              <dd>56,41 ms</dd>
+              <dd>69,08 ms</dd>
             </div>
           </dl>
           <small>
