@@ -40,3 +40,8 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 ## Referência de fechamento
 
 [RELEASE_READINESS.md](RELEASE_READINESS.md) consolida R01–R16, lacunas de teste e gates atuais. As seções anteriores são histórico.
+
+
+## Backend security V5
+
+[BACKEND_SECURITY_V5.md](BACKEND_SECURITY_V5.md): contratos de leitura, cotações, constraints de liquidação, conciliação, contexto vigente e trade-offs. BUILD_STATUS contém resultados observados.

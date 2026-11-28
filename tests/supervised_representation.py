@@ -66,11 +66,11 @@ if mode in ('database','race_withdraw_first','race_execute_first','race_concurre
         db_deny(order_sql(key(),lia),'Exact quote authorization required')
         order,batch=key(),key()
         # Balanced but wrong destination: this must fail the supervised semantic constraint.
-        wrong='BENEFICIARY:'+rep['id']
+        wrong='BENEFICIARY:'+lia['id']
         sql="BEGIN; INSERT INTO account(workspace_id,code,asset,opening_balance,balance) VALUES('"+w+"','"+wrong+"','USD_CENTS',0,0); "+order_sql(order,rep)
         sql+="INSERT INTO ledger_batch VALUES('"+w+"','"+batch+"','"+order+"');"
         entries=[('HOLDER','UNITS',-19000),('REDEEMED','UNITS',19000),('RESERVE','USD_CENTS',-19000000),(wrong,'USD_CENTS',18050000),('FEES','USD_CENTS',950000)]
-        sql+="INSERT INTO ledger_entry VALUES "+','.join("('"+w+"','"+batch+"','"+code+"','"+asset+"',"+str(delta)+")" for code,asset,delta in entries)+"; COMMIT;"
+        sql+="INSERT INTO ledger_entry VALUES "+','.join("('"+w+"','"+batch+"','"+code+"','"+asset+"',"+str(delta)+")" for code,asset,delta in entries)+"; "+" ".join("UPDATE account SET balance=balance+("+str(delta)+") WHERE workspace_id='"+w+"' AND code='"+code+"' AND asset='"+asset+"';" for code,asset,delta in entries)+" COMMIT;"
         db_deny(sql,'Invalid supervised destination ledger')
         assert db("SELECT count(*) FROM settlement_order WHERE workspace_id='"+w+"'")=='0'
         assert db("SELECT count(*) FROM account WHERE workspace_id='"+w+"' AND code='"+wrong+"'")=='0'

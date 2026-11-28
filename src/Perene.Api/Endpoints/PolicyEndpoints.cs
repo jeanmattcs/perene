@@ -135,11 +135,12 @@ internal static partial class SuccessionEndpoints
         var policyDigest = await CurrentPolicyDigest(c, tx, a.Workspace, id, ct);
         var revoked = await IsRevoked(c, tx, a.Workspace, id, ct);
         var list = new List<object>();
-        await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(o.claim_id) o.id,o.claim_id,o.shared_revision,o.identity_revision,o.result_json,cl.identity_revision,cl.beneficiary_id,o.created_at,o.policy_digest FROM opinion o JOIN claim cl ON cl.workspace_id=o.workspace_id AND cl.id=o.claim_id WHERE o.workspace_id=@w AND o.case_id=@k AND (@staff OR cl.beneficiary_id=@a OR cl.id=@rep) ORDER BY o.claim_id,o.created_at DESC,o.id DESC", ("w", a.Workspace), ("k", id), ("staff", a.Role is "OPERATOR" or "ADVISOR" or "HOLDER" or "FINANCIAL_AUTHORIZER"), ("a", a.Actor), ("rep", representativeClaim is Guid rc ? (object)rc : DBNull.Value)))
+        await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(o.claim_id) o.id,o.claim_id,o.shared_revision,o.identity_revision,o.result_json,cl.identity_revision,cl.beneficiary_id,o.created_at,o.policy_digest,cl.state FROM opinion o JOIN claim cl ON cl.workspace_id=o.workspace_id AND cl.id=o.claim_id WHERE o.workspace_id=@w AND o.case_id=@k AND (@staff OR cl.beneficiary_id=@a OR cl.id=@rep) ORDER BY o.claim_id,o.created_at DESC,o.id DESC", ("w", a.Workspace), ("k", id), ("staff", a.Role is "OPERATOR" or "ADVISOR" or "HOLDER" or "FINANCIAL_AUTHORIZER"), ("a", a.Actor), ("rep", representativeClaim is Guid rc ? (object)rc : DBNull.Value)))
         await using (var rd = await cmd.ExecuteReaderAsync(ct))
         {
             while (await rd.ReadAsync(ct))
             {
+                if (!ClaimVisibility.CanReadOpinion(a.Role, a.Actor, rd.GetGuid(6), rd.GetGuid(1), representativeClaim, rd.GetString(9))) continue;
                 using var doc = JsonDocument.Parse(rd.GetString(4));
                 var root = doc.RootElement;
                 list.Add(new { id = rd.GetGuid(0), claimId = rd.GetGuid(1), beneficiaryId = rd.GetGuid(6), current = rd.GetInt64(2) == k.Revision && rd.GetInt64(3) == rd.GetInt64(5) && votes.No == 0 && !revoked && rd.GetString(8) == policyDigest, decision = root.GetProperty("decision").Clone(), policyVersions = root.GetProperty("policyVersions").Clone(), createdAt = rd.GetDateTime(7) });

@@ -65,12 +65,12 @@ internal static class RegistryEndpoints
         api.MapGet("/positions/{id:guid}", async Task<IResult> (Guid id, HttpContext ctx, NpgsqlDataSource db, CancellationToken ct) =>
         {
             await using var conn = await db.OpenConnectionAsync(ct);
-            var s = await HolderSession(ctx, conn, null, ct);
+            await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
+            var s = await HolderSession(ctx, conn, tx, ct);
             if (s is null)
                 return Error(ctx, 401, "SESSION_REQUIRED", "Inicie uma demonstração.");
             if (s.Position != id)
                 return Error(ctx, 404, "NOT_FOUND", "Posição não encontrada.");
-            await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
             long units, price, version;
             string name;
             await using (var cmd = Cmd(conn, tx, "SELECT p.units,p.price_cents,p.version,a.display_name FROM position p JOIN actor a ON a.workspace_id=p.workspace_id AND a.id=p.holder_id WHERE p.workspace_id=@w AND p.id=@p AND p.holder_id=@a", ("w", s.Workspace), ("p", id), ("a", s.Actor)))

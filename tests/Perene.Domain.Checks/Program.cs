@@ -40,4 +40,29 @@ Check("AN05 local prefix detects rewritten chain and ignores later unanchored ev
 Check("T16-T18 supervised policy requires representation and account",()=>{var all=new HashSet<string>{"DEATH","IDENTITY","DOCUMENT","RESIDENCE","REPRESENTATION","SUPERVISED_ACCOUNT"};var d=JurisdictionPolicy.Evaluate("AST","MER",minor,date,[ast,mer],all,true);Assert(d.Outcome=="ELIGIBLE"&&d.RequiredDestination=="SUPERVISED"&&d.AllowedActions.Length==2);all.Remove("SUPERVISED_ACCOUNT");d=JurisdictionPolicy.Evaluate("AST","MER",minor,date,[ast,mer],all,true);Assert(d.Outcome=="REVIEW_REQUIRED"&&d.MissingEvidence.Contains("SUPERVISED_ACCOUNT")&&d.AllowedActions.Length==0);});
 Check("H08 supervised ledger never credits representative personal account",()=>{var link=Guid.NewGuid();var dest="SUPERVISED:"+link.ToString("D");var keep=SettlementPlan.Build("PORTABILITY",a,19000,new Redemption(0,0,0),link);Assert(keep.Count==2&&keep.Any(x=>x.Code==dest&&x.Asset=="UNITS"&&x.Delta==19000));var redeem=SettlementPlan.Build("REDEMPTION",a,19000,new Redemption(19000000,950000,18050000),link);Assert(redeem.Count==5&&redeem.Any(x=>x.Code==dest&&x.Asset=="USD_CENTS"&&x.Delta==18050000));Assert(!redeem.Any(x=>x.Code.StartsWith("BENEFICIARY:"))&&redeem.GroupBy(e=>e.Asset).All(g=>g.Sum(e=>e.Delta)==0));});
 Check("audit shared validator checks metadata and malformed JSON",()=>{var facts="{}";var at=DateTimeOffset.UnixEpoch;var canonical=AuditHash.Canonical(a,1,AuditHash.Genesis,b,"PUBLISHED",a,at,AuditHash.Digest(facts));var e=new AuditProofEvent(1,canonical,facts,AuditHash.Genesis,AuditHash.Digest(canonical));Assert(AuditPrefixVerifier.ValidateEvent(a,1,AuditHash.Genesis,e,new(b,"PUBLISHED",a,at)) is null);Assert(AuditPrefixVerifier.ValidateEvent(a,1,AuditHash.Genesis,e,new(b,"PUBLISHED",a,at.AddSeconds(1)))=="COLUMN_DIVERGED");Assert(AuditPrefixVerifier.ValidateEvent(a,1,AuditHash.Genesis,e,new(a,"PUBLISHED",a,at))=="COLUMN_DIVERGED");var malformed=e with {CanonicalText="not-json",Hash=AuditHash.Digest("not-json")};Assert(AuditPrefixVerifier.ValidateEvent(a,1,AuditHash.Genesis,malformed)=="INVALID_EVENT");Assert(!AuditPrefixVerifier.VerifyChain(a,[e],2).Valid);});
+Check("quote binding rejects changed context, version, money and exact expiry", () =>
+{
+    var now = DateTimeOffset.UnixEpoch;
+    var expectation = new QuoteExpectation(a, 10, 1000, 2, "DEMO", 1, new Redemption(10000,500,9500), now);
+    var quote = new QuoteSnapshot(a, 10, 1000, 10000, 500, 9500, now.AddMinutes(5), 2, "DEMO", 1);
+    Assert(QuoteIntegrity.Matches(quote, expectation));
+    foreach (var changed in new[] { quote with { Approval=b }, quote with { Units=9 }, quote with { Price=1001 },
+        quote with { PriceVersion=1 }, quote with { PriceVersion=null }, quote with { TermsCode="OTHER" },
+        quote with { TermsVersion=2 }, quote with { Expiry=now }, quote with { Gross=10001 },
+        quote with { Fee=501 }, quote with { Net=9499 } })
+        Assert(!QuoteIntegrity.Matches(changed, expectation));
+});
+Check("read-side claim visibility is fail-closed for nonowners and unverified finance", () =>
+{
+    Assert(ClaimVisibility.CanReadClaim("BENEFICIARY",a,a,b,null,"INVITED"));
+    Assert(!ClaimVisibility.CanReadOpinion("BENEFICIARY",a,a,b,null,"INVITED"));
+    Assert(!ClaimVisibility.CanReadClaim("BENEFICIARY",b,a,b,null,"VERIFIED"));
+    Assert(!ClaimVisibility.CanReadClaim("FINANCIAL_AUTHORIZER",b,a,b,null,"CLAIMED"));
+    Assert(ClaimVisibility.CanReadClaim("FINANCIAL_AUTHORIZER",b,a,b,null,"VERIFIED"));
+    Assert(!ClaimVisibility.CanReadClaim("GUARDIAN",b,a,b,null,"VERIFIED"));
+    Assert(!ClaimVisibility.CanReadClaim("REPRESENTATIVE",a,b,b,null,"VERIFIED"));
+    Assert(ClaimVisibility.CanReadClaim("REPRESENTATIVE",a,b,b,b,"VERIFIED"));
+    Assert(!ClaimVisibility.CanReadReservedUnits("BENEFICIARY","CLAIMED"));
+    Assert(ClaimVisibility.CanReadReservedUnits("HOLDER","INVITED"));
+});
 Console.WriteLine($"{count-failures}/{count} checks passed");return failures==0?0:1;

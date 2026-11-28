@@ -6,3 +6,6 @@
 *.local
 local-data/
 notes-backup-*/
+
+__pycache__/
+*.pyc

@@ -10,7 +10,7 @@ switch(clara);q1=authorized_quote(c1)
 # Explicitly try to commit invalid batches as the restricted runtime role.
 def bad_commit(sql):
     p=subprocess.run(['docker','compose','-p','perene-dev','exec','-T','db','psql','-U','perene_dev','-d','perene','-v','ON_ERROR_STOP=1','-c',sql],capture_output=True,text=True)
-    assert p.returncode!=0 and ('Unbalanced or empty ledger batch' in p.stderr or 'Settlement has no ledger batch' in p.stderr),(p.stdout,p.stderr)
+    assert p.returncode!=0 and ('Unbalanced or empty ledger batch' in p.stderr or 'Settlement has no ledger batch' in p.stderr or 'Invalid direct destination ledger' in p.stderr),(p.stdout,p.stderr)
 def create_order(order):
     return "INSERT INTO settlement_order(workspace_id,id,claim_id,quote_id,actor_id,idempotency_key,action,executed_at) VALUES('"+w+"','"+order+"','"+c1+"','"+q1['id']+"','"+clara['id']+"','"+key()+"','PORTABILITY',(SELECT demo_now FROM workspace WHERE id='"+w+"'));"
 for mode in ('no_batch','empty','unbalanced'):

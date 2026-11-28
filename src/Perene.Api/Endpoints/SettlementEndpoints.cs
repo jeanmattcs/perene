@@ -211,7 +211,6 @@ internal static partial class SuccessionEndpoints
         return Results.Json(new { id = qid, action = ap.Action, units = v.Claim.Units, grossCents = money.GrossCents, feeCents = money.FeeCents, netCents = money.NetCents, expiresAt = expiry, destinationKind = v.Decision.RequiredDestination, destinationId = v.Representation?.Id }, statusCode: 201);
     }
 
-    record QuoteRow(Guid Approval, long Units, long Price, long Gross, long Fee, long Net, DateTimeOffset Expiry, long? PriceVersion, string? TermsCode, int? TermsVersion);
     static async Task<IResult> Execute(Guid id, ExecuteInput input, HttpContext ctx, NpgsqlDataSource db, CancellationToken ct)
     {
         await using var c = await db.OpenConnectionAsync(ct);
@@ -249,7 +248,7 @@ internal static partial class SuccessionEndpoints
         var ap = await Approval(c, tx, a.Workspace, v, win, ct);
         if (now < win.Closes || ap?.Expires is null || ap.Expires <= now || !v.Decision.AllowedActions.Contains(ap.Action))
             return Err(409, "APPROVAL_REQUIRED", "Aprovação vigente necessária.");
-        var quote = await ReadQuote(c, tx, a.Workspace, id, input.QuoteId, ct);
+        var quote = await QuoteStore.Read(c, tx, a.Workspace, id, input.QuoteId, ct);
         if (quote is null)
             return Err(404, "QUOTE_NOT_FOUND", "Cotação não encontrada.");
         if (!await QuoteMatches(c, tx, a, v, ap, input.QuoteId, quote, now, ct))
@@ -279,8 +278,8 @@ internal static partial class SuccessionEndpoints
         var representativeClaim = await ActiveRepresentativeClaim(c, tx, a, ct);
         if (a.Role == "REPRESENTATIVE" && representativeClaim is null)
             return Err(404, "NOT_FOUND", "Vínculo indisponível.");
-        var staff = a.Role is "HOLDER" or "OPERATOR" or "ADVISOR";
-        var financialStaff = a.Role == "FINANCIAL_AUTHORIZER";
+        var staff = ClaimVisibility.IsCaseStaff(a.Role);
+        var financialStaff = ClaimVisibility.IsFinancialStaff(a.Role);
         var now = await Now(c, tx, a.Workspace, ct);
         var revoked = await IsRevoked(c, tx, a.Workspace, id, ct);
         var votes = await Votes(c, tx, a.Workspace, k, ct);
@@ -291,6 +290,7 @@ internal static partial class SuccessionEndpoints
         {
             while (await rd.ReadAsync(ct))
             {
+                if (!ClaimVisibility.CanReadOpinion(a.Role, a.Actor, rd.GetGuid(1), rd.GetGuid(0), representativeClaim, rd.GetString(2))) continue;
                 rows.Add(new { claimId = rd.GetGuid(0), beneficiaryId = rd.GetGuid(1), state = rd.GetString(2), closesAt = rd.IsDBNull(3) ? (DateTime? )null : rd.GetDateTime(3), choice = rd.IsDBNull(4) ? null : rd.GetString(4), approvalExpires = rd.IsDBNull(5) ? (DateTime? )null : rd.GetDateTime(5), receipt = rd.IsDBNull(6) ? null : new { id = rd.GetGuid(6), action = rd.GetString(7), units = rd.GetInt64(8), grossCents = rd.GetInt64(9), feeCents = rd.GetInt64(10), netCents = rd.GetInt64(11), destinationKind = rd.IsDBNull(12) ? "DIRECT" : rd.GetString(12) } });
             }
         }

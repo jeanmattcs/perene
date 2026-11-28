@@ -124,11 +124,11 @@ internal static partial class SuccessionEndpoints
             var(yes, no) = await Votes(c, tx, a.Workspace, k, ct);
             var progress = await FinancialProgress(c, tx, a.Workspace, k, ct);
             var state = CaseProgress.Project(await IsRevoked(c, tx, a.Workspace, k.Id, ct), claims.Count, claims.Count(x => x.State == "SETTLED"), death, yes, no, claims.Any(x => x.State == "VERIFIED"), progress.Window, progress.Ready);
-            var staff = a.Role is "OPERATOR" or "ADVISOR" or "HOLDER";
+            var staff = ClaimVisibility.IsCaseStaff(a.Role);
             var representativeClaim = await ActiveRepresentativeClaim(c, tx, a, ct);
             if (a.Role == "REPRESENTATIVE" && representativeClaim is null)
                 return Err(404, "NOT_FOUND", "Vínculo indisponível.");
-            var visible = claims.Where(x => staff || a.Role == "FINANCIAL_AUTHORIZER" || a.Role == "BENEFICIARY" && x.Beneficiary == a.Actor || x.Id == representativeClaim).ToArray();
+            var visible = claims.Where(x => ClaimVisibility.CanReadClaim(a.Role, a.Actor, x.Beneficiary, x.Id, representativeClaim, x.State)).ToArray();
             var representationView = new Dictionary<Guid, object>();
             if (a.Role is "HOLDER" or "OPERATOR" or "ADVISOR" or "BENEFICIARY" or "REPRESENTATIVE")
             {
@@ -162,7 +162,7 @@ internal static partial class SuccessionEndpoints
             }
 
             await tx.CommitAsync(ct);
-            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = staff || x.State == "VERIFIED" || x.State == "SETTLED" ? (long? )x.Units : null }), invitations, evidence, simulation = true });
+            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = ClaimVisibility.CanReadReservedUnits(a.Role, x.State) ? (long?)x.Units : null }), invitations, evidence, simulation = true });
         });
         api.MapPost("/cases/{id:guid}/invitations", Invite);
         api.MapPost("/invitations/claim", Claim);

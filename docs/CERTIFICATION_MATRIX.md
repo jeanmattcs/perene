@@ -99,3 +99,8 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## Retenção e página de evidências
 
 2/2 suítes selecionadas em schema 015, retenção de resgate supervisionado com lease de âncora protegida, browser evidence 4/4 e reteste HTTPS/restore. Última regressão integral continua 33/33 em b5a88ed; 34 suítes cadastradas atualmente. Estado consolidado em RELEASE_READINESS.md.
+
+
+## Backend V5
+
+38/38 suites, 32/32 domain/application checks, 20/20 historical replay. New suites exact_settlement_db, account_reconciliation, live_settlement_db, payload_privacy; schema 018 fresh/replay and HTTPS laboratory restore passed. See BACKEND_SECURITY_V5.md and BUILD_STATUS.md for scope and limits.

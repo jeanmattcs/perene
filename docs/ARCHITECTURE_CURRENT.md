@@ -44,3 +44,8 @@ Migration 013, 32 tabelas; role perene_anchor isolada, captura/outbox, CLI worke
 ## Revisão V4
 
 Migration 014, 32 tabelas e 1 view resumida de âncora local. AuditReadStore e AuditEndpoints dedicados, regra criptográfica compartilhada e port IAnchorChain. Frontend dividido e formatado, guard de dependências executável. A arquitetura de produção integral ainda não está certificada; ver ARCHITECTURE_REVIEW_V4.md e ARCHITECTURE_DIAGRAMS_V4.md.
+
+
+## Backend V5
+
+Schema 018, constraints de plano exato, conciliação e contexto relacional vigente; QuoteStore/QuoteIntegrity/ClaimVisibility isolados. Ver BACKEND_SECURITY_V5.md para ADR A15–A17, algoritmos, limites e dívida residual. Nenhuma mudança de frontend nesta rodada.

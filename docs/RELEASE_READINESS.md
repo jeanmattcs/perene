@@ -50,3 +50,8 @@ Prioridade P0: fluxo claro por perfil, piloto humano (zero participantes até aq
 - JURY_RED_TEAM_V1.md: riscos de avaliação.
 - BUILD_STATUS.md: evidências cronológicas. CERTIFICATION_MATRIX.md: matriz histórica com incrementos; este documento consolida o estado de requisitos.
 - HUMAN_TEST.md: protocolo, sem resultados humanos.
+
+
+## Incremento backend V5
+
+Migrations 016–018 e política de leitura por perfil; R06/R07/R08/R12 reforçados no núcleo e payloads R02/R03 minimizados. Novas garantias, testes e limites em BACKEND_SECURITY_V5.md. Frontend congelado até concluir engenharia; R14 e R16 continuam pendentes.

@@ -23,8 +23,8 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Restore failed'}
  $sql="SELECT version FROM position WHERE id='$($fixture.position)';SELECT max(version) FROM schema_migration;SELECT count(*) FROM audit_event WHERE workspace_id=(SELECT workspace_id FROM position WHERE id='$($fixture.position)');"
  $values=docker compose -p $project -f $compose exec -T db psql -U perene_dev -d $target -v ON_ERROR_STOP=1 -tAc $sql
- if($LASTEXITCODE -ne 0 -or ($values -join '|') -ne '1|15|1'){throw ('Restore mismatch '+($values -join '|'))}
- 'PASS restore isolated database: fixture version 1, migration 15, one audit event; bytes='+ (Get-Item $local).Length
+ if($LASTEXITCODE -ne 0 -or ($values -join '|') -ne '1|18|1'){throw ('Restore mismatch '+($values -join '|'))}
+ 'PASS restore isolated database: fixture version 1, migration 18, one audit event; bytes='+ (Get-Item $local).Length
 }finally{
  if($created){docker compose -p $project -f $compose exec -T db dropdb -U perene_dev $target;if($LASTEXITCODE -ne 0){throw 'Restore cleanup failed'}}
  docker compose -p $project -f $compose exec -T db rm -f $remote
