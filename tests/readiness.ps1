@@ -30,7 +30,7 @@ try {
   if(!$live){throw 'Readiness API startup timed out'}
   if((Status '/healthz') -ne 503){throw 'Incomplete schema incorrectly ready'}
   Write-Host 'PASS liveness independent of DB schema; incomplete schema fails readiness'
-  DbSql $dbName 'INSERT INTO public.schema_migration(version) VALUES(22)'
+  DbSql $dbName 'INSERT INTO public.schema_migration(version) VALUES(25)'
   if((Status '/healthz') -ne 200){throw 'Expected schema not ready'}
   Write-Host 'PASS expected schema marker and runtime access ready'
   DbSql $dbName 'REVOKE SELECT ON public.workspace FROM perene_runtime'

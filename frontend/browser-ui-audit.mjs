@@ -20,21 +20,32 @@ try{
   await page.screenshot({path:resolve(dir,name+'-'+width+'.png'),fullPage:true});
  };
  await page.goto(base+'/');await page.getByRole('heading',{name:'Cartório digital Perene'}).waitFor();await scan('home');await scan('home',320);
- await page.goto(base+'/?view=verify');await page.getByRole('button',{name:'Verificar documento original'}).click();await page.getByText('Integridade confirmada no navegador.').waitFor();await scan('verify-valid',320);
- await page.getByRole('button',{name:'Verificar documento adulterado'}).click();await page.getByText(/Adultera.*detectada/).waitFor();await scan('verify-invalid');
+ await page.goto(base+'/?view=verify');await scan('verify-empty',320);
+ for(const [variant,title,width] of [['original','Documento íntegro',320],['altered','Documento diferente do original',1440]]){
+  const pdf=await ctx.request.get(base+'/api/v1/verification/sample/'+variant);
+  assert.equal(pdf.status(),200);
+  await page.locator('input[type=file]').setInputFiles({name:'perene-'+variant+'-9e6dc404-5a7d-4e0d-a632-6f6db5881a71.pdf',mimeType:'application/pdf',buffer:await pdf.body()});
+  await page.getByRole('button',{name:'Verificar documento',exact:true}).click();
+  await page.getByRole('heading',{name:title,exact:true}).waitFor();await scan('verify-'+variant,width);
+ }
  await page.goto(base+'/?view=succession');await page.getByRole('heading',{name:'Nenhum processo aberto'}).waitFor();await scan('no-session',320);
  await page.goto(base+'/?view=registry&fresh=1');await page.getByRole('button',{name:/Fam.lia Almeida/}).click();await page.getByRole('button',{name:'Publicar nova versão'}).waitFor();await scan('registry-draft',320);
  await page.getByRole('button',{name:'Publicar nova versão'}).click();await page.getByText(/Instru..o 1 publicada/).waitFor();await scan('registry-published');
  await page.getByRole('navigation',{name:'Seções do registro'}).getByRole('button',{name:/Documentos/}).click();await page.getByRole('link',{name:/Abrir comprovante/}).first().click();await page.getByRole('heading',{name:/Termo de instru/}).waitFor();await scan('act',320);
- await page.goto(base+'/');await page.getByRole('button',{name:'Preparar família Almeida'}).click();await page.getByRole('link',{name:'Abrir cenário preparado'}).click();await page.getByRole('button',{name:'Autorizar esta cotação'}).first().waitFor();await scan('receiving',320);
+ await page.goto(base+'/?view=succession');
+ const quiet=()=>page.locator('#process-content[aria-busy="false"]').waitFor();
+ await quiet();
  const nav=page.getByRole('navigation',{name:'Seções do processo'});
- for(const [name,section] of [['overview','Visão geral'],['people','Pessoas'],['documents','Documentos'],['review','Análise do caso'],['history','Histórico']]){
-  await nav.getByRole('button',{name:new RegExp('^'+section)}).click();await scan('financial-'+name,320);
+ const role=async(name)=>{const c=await ctx.request.get(base+'/api/v1/demo/context').then(r=>r.json());await page.getByRole('button',{name:'Trocar personagem'}).click();await page.locator('select').selectOption(c.actors.find(a=>a.role===name).id);await page.getByRole('button',{name:'Confirmar personagem'}).click();await quiet();};
+ await page.getByRole('button',{name:'Ativar orientação'}).first().click();await scan('guided-overview',320);
+ await role('ADVISOR');await nav.getByRole('button',{name:/^Pessoas/}).click();await page.getByRole('button',{name:'Comunicar evento fictício'}).click();await quiet();
+ await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByRole('button',{name:'Enviar comprovante fictício'}).click();await quiet();
+ await role('OPERATOR');await scan('operator-overview',320);
+ for(const [name,section] of [['people','Pessoas'],['review','Análise do caso'],['receiving','Recebimento'],['history','Histórico']]){
+  await nav.getByRole('button',{name:new RegExp('^'+section)}).click();await scan('operator-'+name,320);
  }
+ await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByText('O que revisar',{exact:true}).first().click();await page.getByText(/Assinatura e digest conferidos/).waitFor();await scan('operator-document',320);
  await page.getByRole('button',{name:'Trocar personagem'}).click();await scan('role-switch',320);
- const actors=await ctx.request.get(base+'/api/v1/demo/context').then(r=>r.json());
- await page.locator('select').selectOption(actors.actors.find(a=>a.role==='OPERATOR').id);await page.getByRole('button',{name:'Confirmar personagem'}).click();await page.getByText('Perfil alterado.').waitFor();await scan('operator-overview');
- await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByText('O que revisar',{exact:true}).first().click();await scan('operator-document',320);
  await page.goto(base+'/?view=evidence');await page.getByRole('main').waitFor();await scan('evidence',320);
  assert.deepEqual(errors,[]); assert.equal(results.filter(r=>r.overflow||r.violations.length).length,0,"Review axe-results.json");
 } finally {await writeFile(resolve(dir,'axe-results.json'),JSON.stringify(results,null,2));await browser.close()}

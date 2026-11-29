@@ -94,3 +94,6 @@ Referência NHS App (UI_DIRECTION_V4.md). Hub de serviços, verificação em dua
 
 ## Certificação da UI V4
 Ver UI_CERTIFICATION_V4.md. Regressão das jornadas guiadas A/B (81/63), livres A/B (114/64), inbox (105), recuperação 429, evidências em 4 resoluções e teste 503/teclado/foco/histórico aprovados. Axe-core 18 estados/páginas, após correções zero violações detectadas, zero overflow; 4 verificações de contraste inconclusivas. Sem certificação formal WCAG ou piloto humano. Backend inalterado.
+
+## Verificação de PDFs registrados — 29/11/2026
+Migrations 023–025; geração, registro, download, seleção e verificação de PDF real, reconhecimento por digest/código, vigência, fonte e revisão humana. Backend dirigido 4/4 + 2/2, build aprovado, browser-cartorio/UI audit 18 estados/UI recovery aprovados. Renderização PDFium confirmada. Ver PDF_VERIFICATION_V1.md. Guia contextual unificado preservado, certificação integral de ambas famílias ainda pendente. Sem deploy público.

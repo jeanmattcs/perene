@@ -92,6 +92,7 @@ SuccessionEndpoints.Map(api, app.Environment.IsDevelopment());
 PreflightEndpoints.Map(api);
 DocumentEndpoints.Map(api);
 CartorioEndpoints.Map(api);
+PdfVerificationEndpoints.Map(api);
 app.MapFallback(async ctx =>
 {
     if (ctx.Request.Path.StartsWithSegments("/api") || !HttpMethods.IsGet(ctx.Request.Method))

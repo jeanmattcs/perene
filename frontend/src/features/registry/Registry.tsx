@@ -1,3 +1,4 @@
+import { useGuidance, GuideToggle } from '../guide/useGuidance';
 import React, { useEffect, useState } from 'react';
 
 import { api, ApiError } from '../../api/client';
@@ -31,6 +32,7 @@ const usd = (c: string) =>
 const percent = (bps: number) =>
   (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
 export default function Registry() {
+  const [guided, setGuided] = useGuidance();
   const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
   const [locked, setLocked] = useState(false);
   const [session, setSession] = useState<Session | null>(null),
@@ -163,7 +165,7 @@ export default function Registry() {
         <a className="nav-link" href="/?view=succession">
           Acompanhar sucessão
         </a>
-        <span className="demo">Demonstração · dados fictícios</span>
+        <GuideToggle enabled={guided} change={setGuided} />
       </header>
       <main className="process-main">
         {error && (
@@ -203,12 +205,9 @@ export default function Registry() {
                   do titular.
                 </p>
               </div>
-              <button
-                disabled={busy}
-                onClick={() => void start(session?.scenario === 'A' ? 'B' : 'A')}
-              >
-                Trocar cenário
-              </button>
+              <a className="nav-link" href="/">
+                Escolher outra família
+              </a>
             </section>
             <section className="summary">
               <div>
@@ -256,6 +255,31 @@ export default function Registry() {
                 </div>
               </aside>
               <div className="process-content">
+                {guided && (
+                  <section className="contextual-guide" aria-label="Orientação da demonstração">
+                    <p className="service-caption">Orientação · opcional</p>
+                    <h2>
+                      {position.version
+                        ? 'A vontade está registrada'
+                        : 'Registre a vontade do titular'}
+                    </h2>
+                    <p>
+                      {position.version
+                        ? 'Consulte o termo em Documentos ou continue para o processo sucessório. Escolha o assessor para comunicar o evento.'
+                        : 'Confira a distribuição de 100%, selecione três pessoas de confiança e clique em Publicar nova versão. Nenhuma decisão é feita pelo guia.'}
+                    </p>
+                    {position.version ? (
+                      <a href="/?view=succession">Acompanhar sucessão</a>
+                    ) : (
+                      tab !== 'planning' && (
+                        <button type="button" onClick={() => setTab('planning')}>
+                          Abrir minha vontade
+                        </button>
+                      )
+                    )}
+                  </section>
+                )}
+
                 {tab === 'planning' && (
                   <>
                     <form onSubmit={publish} className="panel">

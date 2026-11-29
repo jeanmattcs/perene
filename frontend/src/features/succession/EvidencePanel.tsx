@@ -24,6 +24,7 @@ function EvidenceCard({
 }: Omit<Props, 'evidence'> & { item: Evidence }) {
   const [opened, setOpened] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  const [reviewReady, setReviewReady] = useState(false);
   const claim = claims.find((c) => c.id === item.claimId);
   const complete = item.hasDocument && item.validationCodes?.length === 0;
   const codes = item.validationCodes ?? [];
@@ -50,9 +51,17 @@ function EvidenceCard({
         {!item.current ? ' · Substituída' : ''}
       </small>
       {item.canReadDocument && (
-        <details onToggle={(e) => setOpened(e.currentTarget.open)}>
+        <details
+          onToggle={(e) => {
+            setOpened(e.currentTarget.open);
+            if (!e.currentTarget.open) {
+              setReviewReady(false);
+              setConfirmed(false);
+            }
+          }}
+        >
           <summary>O que revisar</summary>
-          {opened && <DocumentPreview id={item.id} />}
+          {opened && <DocumentPreview id={item.id} onReady={setReviewReady} />}
           {codes.length > 0 && (
             <p className="error">
               {codes.map((c) => issueLabels[c] ?? c).join(' · ')}. A evidência não pode ser
@@ -64,6 +73,7 @@ function EvidenceCard({
               <input
                 type="checkbox"
                 checked={confirmed}
+                disabled={!reviewReady || busy}
                 onChange={(e) => setConfirmed(e.target.checked)}
               />{' '}
               Conferi o documento e sua correspondência com a solicitação.
@@ -74,7 +84,7 @@ function EvidenceCard({
       {operator && item.current && item.status === 'PENDING' && (
         <>
           <button
-            disabled={busy || closed || !complete || !confirmed}
+            disabled={busy || closed || !complete || !reviewReady || !confirmed}
             onClick={() =>
               void action(
                 '/evidence/' + item.id + '/review',

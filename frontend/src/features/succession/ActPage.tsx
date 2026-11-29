@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import PdfVerification from './PdfVerification';
 import { get } from '../../api/client';
 import { verifyBundle, type SignedBundle } from './DocumentPreview';
 import { actLabels, actStates, type ActSummary } from './DossierPanel';
 
 type Act = SignedBundle & { summary: ActSummary; verified: boolean; auditMatches: boolean };
-type PublicSample = SignedBundle & { tamperedPayload: string; scope: string };
 function Header() {
   return (
     <header>
@@ -17,147 +17,10 @@ function Header() {
   );
 }
 export function VerificationPage() {
-  const [sample, setSample] = useState<PublicSample | null>(null);
-  const [changed, setChanged] = useState(false);
-  const [result, setResult] = useState<boolean | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    const abort = new AbortController();
-    void get<PublicSample>('/verification/demo', undefined, undefined, abort.signal)
-      .then(setSample)
-      .catch((e: Error) => {
-        if (!abort.signal.aborted) setError(e.message);
-      });
-    return () => abort.abort();
-  }, []);
-  const [checking, setChecking] = useState(false);
-  const verify = async (tampered: boolean) => {
-    if (!sample) return;
-    setChanged(tampered);
-    setResult(null);
-    setError('');
-    try {
-      setResult(await verifyBundle(sample, tampered ? sample.tamperedPayload : sample.payload));
-    } catch {
-      setError(
-        'Não foi possível verificar neste navegador. Tente novamente em um navegador atualizado.',
-      );
-    }
-  };
-  let document: { name?: string; eventDate?: string; issuer?: string } | null = null;
-  try {
-    if (sample) document = JSON.parse(changed ? sample.tamperedPayload : sample.payload);
-  } catch {
-    /* render a readable error below */
-  }
-  const run = async (tampered: boolean) => {
-    setChecking(true);
-    try {
-      await verify(tampered);
-    } finally {
-      setChecking(false);
-    }
-  };
   return (
     <div className="process-app">
       <Header />
-      <main className="service-main">
-        <a className="nav-link service-back" href="/">
-          ‹ Voltar à demonstração
-        </a>
-        <h1>Verificar um documento</h1>
-        <p className="service-description">
-          Confira se o conteúdo de um documento foi alterado depois de assinado. Use os dois
-          exemplos fictícios para testar a verificação.
-        </p>
-        <div className="verification-layout">
-          <section aria-labelledby="examples-title">
-            <h2 id="examples-title">Escolha um exemplo</h2>
-            <div className="service-list">
-              <article className="verification-option">
-                <h3>Documento original</h3>
-                <p>O conteúdo permanece como foi emitido.</p>
-                <button
-                  className="primary"
-                  disabled={!sample || checking}
-                  onClick={() => void run(false)}
-                >
-                  Verificar documento original
-                </button>
-              </article>
-              <article className="verification-option">
-                <h3>Cópia alterada</h3>
-                <p>O nome foi alterado, mas a assinatura original foi mantida.</p>
-                <button disabled={!sample || checking} onClick={() => void run(true)}>
-                  Verificar documento adulterado
-                </button>
-              </article>
-            </div>
-            {!sample && !error && <p role="status">Carregando os exemplos…</p>}
-            {sample && !document && (
-              <p role="alert">Não foi possível ler o documento de exemplo.</p>
-            )}
-          </section>
-          <section aria-labelledby="preview-title">
-            <h2 id="preview-title">Documento e resultado</h2>
-            {document && (
-              <article className="verification-paper">
-                <div className="verification-paper-head">
-                  <span>perene.</span>
-                  <span>EXEMPLO FICTÍCIO</span>
-                </div>
-                <h3>Certidão fictícia do evento</h3>
-                <dl>
-                  <div>
-                    <dt>Nome</dt>
-                    <dd>{document.name ?? 'Não informado'}</dd>
-                  </div>
-                  <div>
-                    <dt>Data do evento</dt>
-                    <dd>{document.eventDate?.split('-').reverse().join('/') ?? 'Não informada'}</dd>
-                  </div>
-                  <div>
-                    <dt>Emissor</dt>
-                    <dd>Cartório de demonstração Perene</dd>
-                  </div>
-                </dl>
-                <p className="service-caption">Sem validade jurídica.</p>
-              </article>
-            )}
-            {checking ? (
-              <p role="status">Verificando assinatura…</p>
-            ) : result !== null ? (
-              <div role="status" className={'service-result ' + (result ? 'valid' : 'invalid')}>
-                <h3>{result ? 'Documento íntegro' : 'Documento alterado'}</h3>
-                <p>
-                  {result
-                    ? 'Integridade confirmada no navegador.'
-                    : 'Adulteração detectada: assinatura ou digest não corresponde.'}
-                </p>
-                <p>
-                  {result
-                    ? 'O conteúdo corresponde à assinatura do emissor fictício.'
-                    : 'O conteúdo não corresponde ao documento assinado. Uma nova versão precisa ser apresentada.'}
-                </p>
-              </div>
-            ) : (
-              <p className="service-caption">O resultado aparece aqui após a verificação.</p>
-            )}
-            {error && (
-              <div role="alert" className="error">
-                {error}
-              </div>
-            )}
-          </section>
-        </div>
-        <section className="service-explanation">
-          <h2>O que esta verificação comprova?</h2>
-          <p>
-            Ela mostra se o conteúdo corresponde à assinatura. Não confirma a autenticidade de uma
-            certidão governamental nem sua validade jurídica.
-          </p>
-        </section>
-      </main>
+      <PdfVerification />
     </div>
   );
 }
@@ -195,7 +58,7 @@ export function ActPage() {
     if (!act) return;
     let active = true;
     const url = new URL(
-      '/?view=act&id=' + encodeURIComponent(act.summary.id),
+      '/?view=verify&code=' + encodeURIComponent(act.summary.id),
       location.origin,
     ).toString();
     void QRCode.toDataURL(url, { width: 160, margin: 2, errorCorrectionLevel: 'M' })
@@ -335,19 +198,32 @@ export function ActPage() {
             {qr && (
               <div className="qr-block">
                 <img
-                  alt="QR Code do comprovante, acesso restrito à sessão"
+                  alt="QR Code para verificar o PDF, acesso restrito à sessão"
                   src={qr}
                   width={160}
                   height={160}
                 />
                 <small>
-                  Verificação por QR Code: exige a sessão autorizada. Nenhum dado patrimonial no
-                  código.
+                  O QR Code abre a verificação com o código preenchido. Selecione o PDF baixado. A
+                  sessão autorizada é necessária.
                 </small>
               </div>
             )}
             <div className="no-print">
-              <button onClick={() => window.print()}>Imprimir / salvar PDF</button>{' '}
+              <a
+                className="jury-cta"
+                href={'/api/v1/acts/' + encodeURIComponent(act.summary.id) + '/pdf'}
+                download
+              >
+                Baixar PDF registrado
+              </a>
+              <a
+                className="nav-link"
+                href={'/?view=verify&code=' + encodeURIComponent(act.summary.id)}
+              >
+                Verificar arquivo PDF
+              </a>
+              <button onClick={() => window.print()}>Imprimir cópia (não verificável)</button>{' '}
               <a className="nav-link" href="/?view=succession&section=history">
                 Voltar ao processo
               </a>

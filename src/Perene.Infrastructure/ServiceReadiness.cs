@@ -5,7 +5,7 @@ namespace Perene.Infrastructure;
 public static class ServiceReadiness
 {
     // Minimum migration required by this API build; bump with schema changes.
-    public const int RequiredSchemaVersion = 22;
+    public const int RequiredSchemaVersion = 25;
 
     public static async Task<bool> Check(NpgsqlDataSource source, CancellationToken ct)
     {

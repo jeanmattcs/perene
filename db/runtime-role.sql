@@ -9,7 +9,7 @@ GRANT CONNECT ON DATABASE perene TO perene_runtime;
 GRANT USAGE ON SCHEMA public TO perene_runtime;
 GRANT SELECT ON ALL TABLES IN SCHEMA public TO perene_runtime;
 REVOKE SELECT ON audit_checkpoint,audit_anchor_outbox FROM perene_runtime;
-GRANT INSERT ON document_act,actor_contact,contact_attempt,document_issuer,representation,case_guardian_set,case_guardian_member,workspace,actor,demo_session,position,instruction,allocation,guardian_member,audit_event,succession_case,claim,invitation,evidence,attestation,opinion,dispute,contest_window,approval,quote,quote_authorization,account,settlement_order,ledger_batch,ledger_entry TO perene_runtime;
+GRANT INSERT ON document_pdf,document_act,actor_contact,contact_attempt,document_issuer,representation,case_guardian_set,case_guardian_member,workspace,actor,demo_session,position,instruction,allocation,guardian_member,audit_event,succession_case,claim,invitation,evidence,attestation,opinion,dispute,contest_window,approval,quote,quote_authorization,account,settlement_order,ledger_batch,ledger_entry TO perene_runtime;
 GRANT UPDATE(audit_seq,audit_head,demo_now,expires_at) ON workspace TO perene_runtime;
 GRANT UPDATE(version) ON position TO perene_runtime;
 GRANT UPDATE(active) ON instruction TO perene_runtime;

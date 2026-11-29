@@ -64,3 +64,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Certificação da UI V4
 [UI_CERTIFICATION_V4.md](UI_CERTIFICATION_V4.md): resultados, correções e limites da auditoria automatizada.
+
+## Verificação de PDFs
+[PDF_VERIFICATION_V1.md](PDF_VERIFICATION_V1.md) prevalece sobre o comparativo público antigo e descreve o fluxo, endpoints, limites e testes.

@@ -11,10 +11,25 @@ const page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto(base+'/?view=verify');
- await page.getByRole('button',{name:'Verificar documento original'}).click();
- await page.getByText('Integridade confirmada no navegador.').waitFor();
- await page.getByRole('button',{name:'Verificar documento adulterado'}).click();
- await page.getByText(/Adultera.*detectada/).waitFor();
+ const verify=async(bytes,name,expected,code)=>{
+  await page.locator('input[type=file]').setInputFiles({name,mimeType:'application/pdf',buffer:bytes});
+  if(code!==undefined)await page.getByLabel(/Código de verificação/).fill(code);
+  await page.getByRole('button',{name:'Verificar documento',exact:true}).click();
+  await page.getByRole('heading',{name:expected,exact:true}).waitFor();
+ };
+ const download=async(name)=>{
+  const event=page.waitForEvent('download');await page.getByRole('link',{name}).click();const d=await event;await d.saveAs(resolve(dir,d.suggestedFilename()));return {name:d.suggestedFilename(),bytes:await readFile(resolve(dir,d.suggestedFilename()))};
+ };
+ const original=await download(/Baixar PDF original/),altered=await download(/Baixar PDF modificado/);
+ assert.notDeepEqual(original.bytes,altered.bytes);
+ await verify(original.bytes,original.name,'Documento íntegro');
+ await verify(altered.bytes,altered.name,'Documento diferente do original');
+ const changed=Buffer.from(original.bytes);const date=changed.indexOf('28/11/2026');assert.ok(date>=0);changed.write('29/11/2026',date);
+ await verify(changed,'edited.pdf','Documento diferente do original');
+ await verify(original.bytes,'renamed.pdf','Documento íntegro','');
+ await verify(Buffer.concat([original.bytes,Buffer.from(' ')]),'unknown.pdf','Documento não reconhecido','');
+ await verify(Buffer.from('%PDF-1.4\nunknown file'),'not-recognized.pdf','Documento não reconhecido','');
+ await verify(altered.bytes,altered.name,'Documento diferente do original');
  assert.equal((await context.cookies()).length,0);
  await page.screenshot({path:resolve(dir,'01-adulteracao.png'),fullPage:true});
  await page.goto(base+'/?view=registry&fresh=1');
@@ -27,11 +42,15 @@ try{
  await page.getByText(/Clara Almeida:/).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.screenshot({path:resolve(dir,'02-termo.png'),fullPage:true});
- const pdf=resolve(dir,'termo.pdf');await page.pdf({path:pdf,format:'A4',printBackground:true});
- assert.equal((await readFile(pdf)).subarray(0,4).toString(),'%PDF');
+ const privateUrl=page.url();
+ const term=await download('Baixar PDF registrado');
+ assert.equal(term.bytes.subarray(0,4).toString(),'%PDF');
+ await page.getByRole('link',{name:'Verificar arquivo PDF'}).click();
+ await verify(term.bytes,term.name,'Documento íntegro');
+ await page.goto(privateUrl);
  const anon=await browser.newContext();const p=await anon.newPage();await p.goto(page.url());
  await p.getByRole('alert').waitFor();assert.equal(await p.getByRole('heading',{name:/Termo de instru/}).count(),0);
  await anon.close();
  assert.deepEqual(errors,[]);
- console.log('PASS independent WebCrypto original/tampered, signed term with beneficiary names, QR, PDF, mobile and cross-session denial');
+ console.log('PASS actual browser download and file selection: original, arbitrary edit, modified, renamed, unknown, private term, QR and isolation');
 }catch(e){await page.screenshot({path:resolve(dir,'failure.png'),fullPage:true});console.error((await page.locator('body').innerText()).slice(-3500));throw e}finally{await browser.close()}

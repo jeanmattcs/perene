@@ -1,3 +1,5 @@
+import { useGuidance, GuideToggle } from '../guide/useGuidance';
+import { ContextualGuide } from '../guide/ContextualGuide';
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import SettlementPanel, { type Settlement } from './SettlementPanel';
@@ -11,6 +13,7 @@ import EvidencePanel from './EvidencePanel';
 import { DossierPanel } from './DossierPanel';
 import ProcessOverview, { sections, type Section } from './ProcessOverview';
 export default function Succession() {
+  const [guided, setGuided] = useGuidance();
   const requested = new URLSearchParams(location.search).get('section');
   const [section, setSection] = useState<Section>(
     sections.some((s) => s.id === requested) ? (requested as Section) : 'overview',
@@ -126,7 +129,7 @@ export default function Succession() {
           <a href="/?view=demo">Início e demonstrações</a>
           {ctx?.role === 'HOLDER' && <a href="/?view=registry">Registro patrimonial</a>}
         </nav>
-        <span className="process-demo">Ambiente demonstrativo</span>
+        <GuideToggle enabled={guided} change={setGuided} />
       </header>
       <main className="process-main">
         {error && (
@@ -261,9 +264,10 @@ export default function Succession() {
                       ))}
                   </nav>
                   <div className="process-sidebar-help">
-                    <strong>Precisa de orientação?</strong>
-                    <p>Volte ao roteiro explicado para conhecer cada etapa.</p>
-                    <a href="/?view=demo">Abrir guia da demonstração →</a>
+                    <strong>Orientação opcional</strong>
+                    <p>
+                      Use o botão no topo para ligar ou desligar as dicas sem alterar o processo.
+                    </p>
                   </div>
                   <details className="process-reset">
                     <summary>Opções da demonstração</summary>
@@ -288,6 +292,23 @@ export default function Succession() {
                   tabIndex={-1}
                   aria-busy={busy}
                 >
+                  {guided && (
+                    <ContextualGuide
+                      ctx={ctx}
+                      view={view}
+                      section={section}
+                      open={open}
+                      chooseRole={() => {
+                        setSelectedActor(ctx.actorId);
+                        setSwitching(true);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLSelectElement>('.process-role-switch select')
+                            ?.focus(),
+                        );
+                      }}
+                    />
+                  )}
                   {section === 'overview' && (
                     <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
                   )}

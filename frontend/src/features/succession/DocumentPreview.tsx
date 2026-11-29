@@ -85,7 +85,7 @@ export default function DocumentPreview({
     return () => abort.abort();
   }, [id, attempt]);
   useEffect(() => {
-    onReady?.(!!detail && !!detail.payload && valid !== null);
+    onReady?.(!!detail && !!detail.payload && valid === true);
   }, [detail, valid, error, onReady]);
   if (error && !detail)
     return (
@@ -192,6 +192,18 @@ export default function DocumentPreview({
           )[detail.reviewReason] ?? 'Decisão registrada'}
         </p>
       )}
+      <div className="document-file-actions">
+        <a
+          className="nav-link"
+          href={'/api/v1/evidence/' + encodeURIComponent(id) + '/pdf'}
+          download
+        >
+          Baixar PDF apresentado
+        </a>
+        <a className="nav-link" href={'/?view=verify&code=' + encodeURIComponent(id)}>
+          Verificar cópia em PDF
+        </a>
+      </div>
       <details>
         <summary>Detalhes técnicos da verificação</summary>
         <small className="break-value">
