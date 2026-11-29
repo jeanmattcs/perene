@@ -1,3 +1,4 @@
+import RegisteredPdfCheck from './RegisteredPdfCheck';
 import { useEffect, useState } from 'react';
 import { get } from '../../api/client';
 
@@ -34,6 +35,9 @@ type DocumentDetail = Partial<SignedBundle> & {
   reviewReason: string | null;
   reviewer: string | null;
   current: boolean;
+  status: string;
+  reviewedAt: string | null;
+  reviewSequence: number | null;
 };
 export const issueLabels: Record<string, string> = {
   REGISTRATION_MISMATCH: 'Registro não corresponde à evidência',
@@ -177,6 +181,12 @@ export default function DocumentPreview({
           estiver pendente.
         </p>
       )}
+      {!detail.current && (
+        <p>
+          <strong>Documento substituído.</strong> Consulte a versão mais recente antes de tomar
+          decisões.
+        </p>
+      )}
       {detail.reviewReason && (
         <p>
           Decisão registrada por {detail.reviewer ?? 'operador'} •{' '}
@@ -192,7 +202,14 @@ export default function DocumentPreview({
           )[detail.reviewReason] ?? 'Decisão registrada'}
         </p>
       )}
+      {detail.reviewedAt && (
+        <p>
+          Revisão registrada em {new Date(detail.reviewedAt).toLocaleString('pt-BR')}
+          {detail.reviewSequence != null ? ' · evento ' + detail.reviewSequence : ''}.
+        </p>
+      )}
       <div className="document-file-actions">
+        <RegisteredPdfCheck id={id} path={'/evidence/' + encodeURIComponent(id) + '/pdf'} />
         <a
           className="nav-link"
           href={'/api/v1/evidence/' + encodeURIComponent(id) + '/pdf'}

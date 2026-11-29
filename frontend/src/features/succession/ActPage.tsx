@@ -1,3 +1,5 @@
+import RegisteredPdfCheck from './RegisteredPdfCheck';
+import { labels } from './labels';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import PdfVerification from './PdfVerification';
@@ -91,10 +93,43 @@ export function ActPage() {
         outcome?: string;
         ContestDays?: number;
         contestDays?: number;
+        Reasons?: string[];
+        reasons?: string[];
+        MissingEvidence?: string[];
+        missingEvidence?: string[];
+        PolicyRefs?: string[];
+        policyRefs?: string[];
         RequiredDestination?: string;
         requiredDestination?: string;
       }
     | undefined;
+  const basis = facts?.basis as
+    | {
+        instructionId: string;
+        structure: string;
+        jurisdiction: string;
+        policyAsOf: string;
+        confirmations: number;
+        evidence: {
+          id: string;
+          kind: string;
+          status: string;
+          usedAsApproved: boolean;
+          reviewSequence: number | null;
+        }[];
+      }
+    | undefined;
+  const authorization = facts?.authorization as
+    | {
+        opinionId: string;
+        institutionalReviewer: string;
+        financialAuthorizer: string;
+        financialAuthorizedAt: string;
+        institutionalApprovedAt: string;
+        contestClosedAt: string;
+      }
+    | undefined;
+  const listText = (values: string[]) => values.map((v) => labels[v] ?? v).join('; ');
   const money = (v: unknown) =>
     typeof v === 'number'
       ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(v / 100)
@@ -159,11 +194,35 @@ export function ActPage() {
               {act.summary.kind === 'OPINION_ISSUED' && decision && (
                 <>
                   <dt>Resultado</dt>
-                  <dd>{decision.Outcome ?? decision.outcome}</dd>
+                  <dd>
+                    {labels[decision.Outcome ?? decision.outcome ?? ''] ??
+                      'Resultado não informado'}
+                  </dd>
                   <dt>Prazo de contestação</dt>
                   <dd>{decision.ContestDays ?? decision.contestDays} dias</dd>
                   <dt>Destino</dt>
-                  <dd>{decision.RequiredDestination ?? decision.requiredDestination}</dd>
+                  <dd>
+                    {labels[decision.RequiredDestination ?? decision.requiredDestination ?? ''] ??
+                      'Não informado'}
+                  </dd>
+                  <dt>Por que esta decisão foi tomada?</dt>
+                  <dd>
+                    {listText(decision.Reasons ?? decision.reasons ?? []) ||
+                      'Consulte as regras registradas.'}
+                  </dd>
+                  {(decision.MissingEvidence ?? decision.missingEvidence ?? []).length > 0 && (
+                    <>
+                      <dt>O que faltou</dt>
+                      <dd>
+                        {listText(decision.MissingEvidence ?? decision.missingEvidence ?? [])}
+                      </dd>
+                    </>
+                  )}
+                  <dt>Regras fictícias aplicadas</dt>
+                  <dd>
+                    {(decision.PolicyRefs ?? decision.policyRefs ?? []).join(' · ') ||
+                      'Nenhuma regra aplicável'}
+                  </dd>
                 </>
               )}
               {act.summary.kind === 'SETTLEMENT_EXECUTED' && (
@@ -179,6 +238,58 @@ export function ActPage() {
                 </>
               )}
             </dl>
+            {act.summary.kind === 'OPINION_ISSUED' && (
+              <section className="dossier-group">
+                <h2>Fundamentos na data da decisão</h2>
+                {basis ? (
+                  <>
+                    <p>
+                      Jurisdições fictícias: {basis.structure} e {basis.jurisdiction}. Regras
+                      avaliadas em {basis.policyAsOf.split('-').reverse().join('/')}.{' '}
+                      {basis.confirmations} confirmações do evento.
+                    </p>
+                    {basis.evidence.map((e) => (
+                      <div className="history dossier-row" key={e.id}>
+                        <div>
+                          <strong>{labels[e.kind] ?? e.kind}</strong>
+                          <small>
+                            {e.usedAsApproved
+                              ? 'Aceito na análise'
+                              : 'Não aceito como prova aprovada'}{' '}
+                            · {labels[e.status] ?? e.status}
+                            {e.reviewSequence != null ? ' · revisão ' + e.reviewSequence : ''}
+                          </small>
+                        </div>
+                      </div>
+                    ))}
+                    <p className="service-caption">
+                      A lista é um retrato assinado da emissão, não o estado atual dos documentos.
+                    </p>
+                    <a href="/?view=succession&section=documents">
+                      Consultar documentos do processo
+                    </a>
+                  </>
+                ) : (
+                  <p>
+                    Este parecer foi emitido antes do registro detalhado de fundamentos. Não foi
+                    reconstruído retroativamente.
+                  </p>
+                )}
+              </section>
+            )}
+            {act.summary.kind === 'SETTLEMENT_EXECUTED' && authorization && (
+              <section className="dossier-group">
+                <h2>Autorizações do recebimento</h2>
+                <p>Revisão institucional: {authorization.institutionalReviewer}.</p>
+                <p>Autorização financeira independente: {authorization.financialAuthorizer}.</p>
+                <p>
+                  Datas simuladas: prazo encerrado em{' '}
+                  {new Date(authorization.contestClosedAt).toLocaleString('pt-BR')}; autorização em{' '}
+                  {new Date(authorization.financialAuthorizedAt).toLocaleString('pt-BR')}.
+                </p>
+                <a href="/?view=succession&section=review">Consultar decisões do processo</a>
+              </section>
+            )}
             <p className={act.verified && act.auditMatches && local === true ? 'success' : 'note'}>
               {local === null
                 ? 'Verificação local em andamento.'
@@ -210,6 +321,10 @@ export function ActPage() {
               </div>
             )}
             <div className="no-print">
+              <RegisteredPdfCheck
+                id={act.summary.id}
+                path={'/acts/' + encodeURIComponent(act.summary.id) + '/pdf'}
+              />
               <a
                 className="jury-cta"
                 href={'/api/v1/acts/' + encodeURIComponent(act.summary.id) + '/pdf'}

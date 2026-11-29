@@ -67,3 +67,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Verificação de PDFs
 [PDF_VERIFICATION_V1.md](PDF_VERIFICATION_V1.md) prevalece sobre o comparativo público antigo e descreve o fluxo, endpoints, limites e testes.
+
+## Dossiê sucessório
+[SUCCESSION_DOSSIER_V1.md](SUCCESSION_DOSSIER_V1.md) define finalidade, integração ao produto, prova histórica e limites; complementa PDF_VERIFICATION_V1.md.

@@ -75,15 +75,20 @@ internal static partial class SuccessionEndpoints
                 "DEATH"
             };
             var evidenceRefs = new List<Guid>();
+            var evidenceAtDecision = new List<object>();
             var representation = await Representation(c, tx, a.Workspace, f.Claim, ct);
-            await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(kind) id,kind,CASE WHEN status='APPROVED' AND (submitted_by=reviewed_by OR issuer_public_key IS NULL OR cardinality(validation_codes)<>0) THEN 'PENDING' ELSE status END,submitted_by FROM evidence WHERE workspace_id=@w AND case_id=@k AND (claim_id=@cl OR claim_id IS NULL) ORDER BY kind,submitted_at DESC,id DESC", ("w", a.Workspace), ("k", id), ("cl", f.Claim)))
+            await using (var cmd = Cmd(c, tx, "SELECT DISTINCT ON(e.kind) e.id,e.kind,CASE WHEN e.status='APPROVED' AND (e.submitted_by=e.reviewed_by OR e.issuer_public_key IS NULL OR cardinality(e.validation_codes)<>0) THEN 'PENDING' ELSE e.status END,e.submitted_by,e.document_digest,e.review_reason,r.seq,r.hash FROM evidence e LEFT JOIN LATERAL (SELECT seq,hash FROM audit_event WHERE workspace_id=e.workspace_id AND resource_id=e.id AND action='EVIDENCE_REVIEWED' ORDER BY seq DESC LIMIT 1) r ON true WHERE e.workspace_id=@w AND e.case_id=@k AND (e.claim_id=@cl OR e.claim_id IS NULL) ORDER BY e.kind,e.submitted_at DESC,e.id DESC", ("w", a.Workspace), ("k", id), ("cl", f.Claim)))
             await using (var rd = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await rd.ReadAsync(ct))
                 {
                     evidenceRefs.Add(rd.GetGuid(0));
-                    if (rd.GetString(2) == "APPROVED" && (!(rd.GetString(1)is "REPRESENTATION" or "SUPERVISED_ACCOUNT") || representation?.Representative == rd.GetGuid(3)))
-                        approved.Add(rd.GetString(1));
+                    var kind = rd.GetString(1);
+                    var accepted = rd.GetString(2) == "APPROVED" && (!(kind is "REPRESENTATION" or "SUPERVISED_ACCOUNT") || representation?.Representative == rd.GetGuid(3));
+                    if (accepted) approved.Add(kind);
+                    evidenceAtDecision.Add(new { id = rd.GetGuid(0), kind, status = rd.GetString(2), usedAsApproved = accepted,
+                        digest = rd.IsDBNull(4) ? null : rd.GetString(4), reviewReason = rd.IsDBNull(5) ? null : rd.GetString(5),
+                        reviewSequence = rd.IsDBNull(6) ? (long?)null : rd.GetInt64(6), reviewHash = rd.IsDBNull(7) ? null : rd.GetString(7) });
                 }
             }
 
@@ -107,7 +112,7 @@ internal static partial class SuccessionEndpoints
             var result = JsonSerializer.Serialize(new { decision, facts = snapshot, policyAsOf, policyVersions = configs.Select(p => new { p.Code, p.Version, p.EffectiveFrom }).ToArray() }, PolicyJson);
             var oid = Guid.NewGuid();
             await Exec(c, tx, "INSERT INTO opinion(workspace_id,id,case_id,claim_id,shared_revision,identity_revision,outcome,input_digest,policy_digest,result_json,created_at,created_by) VALUES(@w,@id,@k,@cl,@sr,@ir,@o,@d,@pd,@j,clock_timestamp(),@a)", ct, ("w", a.Workspace), ("id", oid), ("k", id), ("cl", f.Claim), ("sr", k.Revision), ("ir", f.Revision), ("o", decision.Outcome), ("d", digest), ("pd", policyDigest), ("j", result), ("a", a.Actor));
-            await DocumentActStore.Record(c, tx, a.Workspace, a.Actor, "OPINION_ISSUED", oid, f.Claim, new { caseId = id, claimId = f.Claim, decision, inputDigest = digest, policyDigest }, ct);
+            await DocumentActStore.Record(c, tx, a.Workspace, a.Actor, "OPINION_ISSUED", oid, f.Claim, new { caseId = id, claimId = f.Claim, decision, inputDigest = digest, policyDigest, basis = new { instructionId = k.Instruction, structure = "AST", jurisdiction = f.Jurisdiction, policyAsOf, confirmations = votes.Yes, evidence = evidenceAtDecision } }, ct);
             results.Add(new { id = oid, claimId = f.Claim, decision });
         }
 

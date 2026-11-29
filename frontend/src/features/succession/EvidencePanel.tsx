@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Action, Claim, Evidence } from './types';
 import { labels } from './labels';
 import DocumentPreview, { issueLabels } from './DocumentPreview';
@@ -22,7 +22,12 @@ function EvidenceCard({
   name,
   action,
 }: Omit<Props, 'evidence'> & { item: Evidence }) {
-  const [opened, setOpened] = useState(false);
+  const targeted = new URLSearchParams(location.search).get('document') === item.id;
+  const [opened, setOpened] = useState(targeted);
+  useEffect(() => {
+    if (targeted)
+      document.getElementById('evidence-' + item.id)?.scrollIntoView({ block: 'start' });
+  }, [targeted, item.id]);
   const [confirmed, setConfirmed] = useState(false);
   const [reviewReady, setReviewReady] = useState(false);
   const claim = claims.find((c) => c.id === item.claimId);
@@ -36,7 +41,7 @@ function EvidenceCard({
         ? 'INSUFFICIENT_PROOF'
         : 'OTHER';
   return (
-    <div className="history">
+    <div className="history" id={'evidence-' + item.id}>
       <strong>
         {labels[item.kind] ?? item.kind}
         {claim ? ' · ' + name(claim.beneficiaryId) : ''}
@@ -52,6 +57,7 @@ function EvidenceCard({
       </small>
       {item.canReadDocument && (
         <details
+          open={opened}
           onToggle={(e) => {
             setOpened(e.currentTarget.open);
             if (!e.currentTarget.open) {
@@ -61,7 +67,13 @@ function EvidenceCard({
           }}
         >
           <summary>O que revisar</summary>
-          {opened && <DocumentPreview id={item.id} onReady={setReviewReady} />}
+          {opened && (
+            <DocumentPreview
+              key={item.id + item.status + item.current}
+              id={item.id}
+              onReady={setReviewReady}
+            />
+          )}
           {codes.length > 0 && (
             <p className="error">
               {codes.map((c) => issueLabels[c] ?? c).join(' · ')}. A evidência não pode ser
@@ -128,7 +140,14 @@ export default function EvidencePanel(props: Props) {
               <EvidenceCard key={item.id} item={item} {...props} />
             ))}
           {props.evidence.some((e) => !e.current) && (
-            <details>
+            <details
+              open={
+                props.evidence.some(
+                  (e) =>
+                    !e.current && e.id === new URLSearchParams(location.search).get('document'),
+                ) || undefined
+              }
+            >
               <summary>Documentos anteriores e substituídos</summary>
               {props.evidence
                 .filter((e) => !e.current)

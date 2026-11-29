@@ -2071,3 +2071,56 @@ header,
     grid-template-columns: 1fr;
   }
 }
+.dossier-group {
+  border-top: 1px solid var(--service-line);
+  margin-top: 22px;
+  padding-top: 20px;
+}
+.dossier-group h3 {
+  margin: 0 0 8px;
+}
+.dossier-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dossier-row > div {
+  flex: 1;
+  min-width: 180px;
+}
+.dossier-row .nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.inline-pdf-check {
+  margin: 12px 0;
+}
+.inline-pdf-check button {
+  margin: 0 8px 8px 0;
+}
+.inline-pdf-check [role='status'] {
+  padding: 12px;
+  border: 1px solid var(--service-line);
+  background: #f5f7f6;
+  border-radius: 4px;
+}
+.inline-pdf-check p {
+  margin: 6px 0 0;
+}
+@media (max-width: 580px) {
+  .dossier-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dossier-row > div {
+    min-width: 0;
+  }
+  .inline-pdf-check button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

@@ -1,5 +1,5 @@
+import RegisteredPdfCheck, { checkPdfBytes } from './RegisteredPdfCheck';
 import { useState, type FormEvent } from 'react';
-import { get } from '../../api/client';
 
 const sampleCode = '9e6dc404-5a7d-4e0d-a632-6f6db5881a71';
 const codePattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -122,10 +122,7 @@ export default function PdfVerification() {
         setError('O arquivo não começa com um cabeçalho PDF. Selecione o arquivo original.');
         return;
       }
-      const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
-        .map((n) => n.toString(16).padStart(2, '0'))
-        .join('');
-      setResult(await get<Result>('/verification/pdf', { code: code.trim() || null, digest }));
+      setResult((await checkPdfBytes(bytes, code.trim() || null)) as Result);
     } catch (e) {
       setError(
         e instanceof Error ? e.message : 'Não foi possível verificar o arquivo. Tente novamente.',
@@ -200,7 +197,13 @@ export default function PdfVerification() {
           )}
         </section>
         <section aria-labelledby="examples-title">
-          <h2 id="examples-title">Experimente com arquivos reais</h2>
+          <h2 id="examples-title">Teste sem baixar arquivos</h2>
+          <p>
+            Confira um PDF registrado ou altere um byte de uma cópia temporária. A consulta usa o
+            mesmo mecanismo do verificador de arquivos.
+          </p>
+          <RegisteredPdfCheck id={sampleCode} path="/verification/sample/original" sample />
+          <h3>Arquivos para testar por conta própria</h3>
           <p>
             Baixe um dos PDFs, abra-o e selecione o arquivo acima. Você também pode editá-lo com
             qualquer editor de PDF ou testar outro arquivo.

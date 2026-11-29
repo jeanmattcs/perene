@@ -97,3 +97,6 @@ Ver UI_CERTIFICATION_V4.md. Regressão das jornadas guiadas A/B (81/63), livres 
 
 ## Verificação de PDFs registrados — 29/11/2026
 Migrations 023–025; geração, registro, download, seleção e verificação de PDF real, reconhecimento por digest/código, vigência, fonte e revisão humana. Backend dirigido 4/4 + 2/2, build aprovado, browser-cartorio/UI audit 18 estados/UI recovery aprovados. Renderização PDFium confirmada. Ver PDF_VERIFICATION_V1.md. Guia contextual unificado preservado, certificação integral de ambas famílias ainda pendente. Sem deploy público.
+
+## Dossiê sucessório verificável V1 — 29/11/2026
+Central de documentos, dossiê por etapa, fundamentos históricos assinados no parecer, cadeia de autorizações no recibo, conferência PDF sem download. Sem migração. Certificação dirigida 5/5, browser-cartorio/UI audit 21 estados/UI recovery aprovados. Ver SUCCESSION_DOSSIER_V1.md. Jornada integral das duas famílias e validação humana continuam pendentes.

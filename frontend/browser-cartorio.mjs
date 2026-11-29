@@ -11,6 +11,12 @@ const page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto(base+'/?view=verify');
+ let downloads=0;page.on('download',()=>downloads++);
+ await page.getByRole('button',{name:'Conferir PDF registrado'}).click();
+ await page.getByRole('status').getByText('Documento íntegro',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Testar alteração de um byte'}).click();
+ await page.getByRole('status').getByText('Documento diferente do original',{exact:true}).waitFor();
+ assert.equal(downloads,0);
  const verify=async(bytes,name,expected,code)=>{
   await page.locator('input[type=file]').setInputFiles({name,mimeType:'application/pdf',buffer:bytes});
   if(code!==undefined)await page.getByLabel(/Código de verificação/).fill(code);
@@ -43,6 +49,9 @@ try{
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await page.screenshot({path:resolve(dir,'02-termo.png'),fullPage:true});
  const privateUrl=page.url();
+ await page.getByRole('button',{name:'Conferir PDF registrado'}).click();
+ await page.getByRole('status').getByText('Documento íntegro',{exact:true}).waitFor();
+ assert.equal(downloads,2);
  const term=await download('Baixar PDF registrado');
  assert.equal(term.bytes.subarray(0,4).toString(),'%PDF');
  await page.getByRole('link',{name:'Verificar arquivo PDF'}).click();

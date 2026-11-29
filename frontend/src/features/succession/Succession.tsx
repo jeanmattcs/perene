@@ -10,7 +10,7 @@ import type { Context, View, Opinion } from './types';
 import { labels } from './labels';
 import BeneficiaryInbox from './BeneficiaryInbox';
 import EvidencePanel from './EvidencePanel';
-import { DossierPanel } from './DossierPanel';
+import { DossierPanel, ActList } from './DossierPanel';
 import ProcessOverview, { sections, type Section } from './ProcessOverview';
 export default function Succession() {
   const [guided, setGuided] = useGuidance();
@@ -576,6 +576,22 @@ export default function Succession() {
                         name={name}
                         action={action}
                       />
+                      {view.dossier && (
+                        <section className="process-section">
+                          <h2>Termos e comprovantes emitidos</h2>
+                          <p>
+                            Documentos produzidos pelas decisões do processo. Confira a origem ou
+                            salve uma cópia quando precisar.
+                          </p>
+                          <ActList
+                            acts={view.dossier.acts}
+                            claimName={(id) =>
+                              name(view.claims?.find((c) => c.id === id)?.beneficiaryId ?? '')
+                            }
+                            instructionId={view.dossier.instructionId}
+                          />
+                        </section>
+                      )}
                     </div>
                   )}
                   {view.caseId && section === 'review' && (
@@ -636,9 +652,27 @@ export default function Succession() {
                             Destino:{' '}
                             {labels[o.decision.requiredDestination] ??
                               o.decision.requiredDestination}
-                            . Regras: {o.decision.policyRefs.join(', ') || 'Sem política aplicável'}
-                            .
                           </small>
+                          <details>
+                            <summary>Regras fictícias aplicadas</summary>
+                            <ul>
+                              {o.decision.policyRefs.map((ref) => (
+                                <li key={ref}>{ref}</li>
+                              ))}
+                            </ul>
+                          </details>
+                          {view.dossier?.acts
+                            .filter((a) => a.kind === 'OPINION_ISSUED' && a.resourceId === o.id)
+                            .map((a) => (
+                              <p key={a.id}>
+                                <a
+                                  className="nav-link"
+                                  href={'/?view=act&id=' + encodeURIComponent(a.id)}
+                                >
+                                  Consultar parecer e seus fundamentos
+                                </a>
+                              </p>
+                            ))}
                         </div>
                       ))}
                       <p className="note">
@@ -683,6 +717,7 @@ export default function Succession() {
                       {view.dossier && (
                         <DossierPanel
                           dossier={view.dossier}
+                          view={view}
                           claimName={(id) =>
                             name(view.claims?.find((c) => c.id === id)?.beneficiaryId ?? '')
                           }

@@ -45,6 +45,14 @@ try{
   await nav.getByRole('button',{name:new RegExp('^'+section)}).click();await scan('operator-'+name,320);
  }
  await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByText('O que revisar',{exact:true}).first().click();await page.getByText(/Assinatura e digest conferidos/).waitFor();await scan('operator-document',320);
+ await page.getByRole('button',{name:'Conferir PDF registrado'}).click();await page.getByRole('status').getByText('Documento íntegro, aguardando revisão',{exact:true}).waitFor();await scan('operator-document-check',320);
+ await nav.getByRole('button',{name:/^Histórico/}).click();await page.getByRole('heading',{name:'Dossiê sucessório'}).waitFor();await page.getByRole('heading',{name:'3. Conferência dos documentos'}).waitFor();await scan('dossier',320);
+ await page.getByRole('link',{name:'Conferir documento',exact:true}).first().click();
+ await page.getByText(/Assinatura e digest conferidos/).waitFor();
+ assert.ok(new URL(page.url()).searchParams.get('document'));
+ await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Aprovar',exact:true}).click();await quiet();
+ await page.getByText(/Revisão registrada em/).waitFor();
+ await page.getByRole('button',{name:'Conferir PDF registrado'}).click();await page.getByRole('status').getByText('Documento íntegro, revisão registrada',{exact:true}).waitFor();await scan('approved-document',320);
  await page.getByRole('button',{name:'Trocar personagem'}).click();await scan('role-switch',320);
  await page.goto(base+'/?view=evidence');await page.getByRole('main').waitFor();await scan('evidence',320);
  assert.deepEqual(errors,[]); assert.equal(results.filter(r=>r.overflow||r.violations.length).length,0,"Review axe-results.json");

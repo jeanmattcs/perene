@@ -15,7 +15,7 @@ export const sections: { id: Section; label: string; description: string }[] = [
   { id: 'documents', label: 'Documentos', description: 'Enviar e conferir comprovantes' },
   { id: 'review', label: 'Análise do caso', description: 'Decisões e regras de proteção' },
   { id: 'receiving', label: 'Recebimento', description: 'Escolha, autorização e resultado' },
-  { id: 'history', label: 'Histórico', description: 'Termos, decisões e recibos' },
+  { id: 'history', label: 'Histórico', description: 'Dossiê e comprovantes' },
 ];
 export function nextAction(ctx: Context, view: View): NextAction {
   const own = view.claims?.[0];
@@ -29,7 +29,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
       detail:
         'Não há mais ações necessárias para este recebimento. Você pode consultar os comprovantes e o histórico.',
       section: 'history',
-      label: 'Ver comprovantes',
+      label: 'Ver dossiê e comprovantes',
       tone: 'success',
     };
   if (terminal)

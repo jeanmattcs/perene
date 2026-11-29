@@ -52,11 +52,36 @@ public static class RegisteredPdf
             lines.Add("Resultado: " + Translate(Value(d,"Outcome","outcome")));
             lines.Add("Destino: " + Translate(Value(d,"RequiredDestination","requiredDestination")));
             lines.Add("Prazo de contestação: " + Value(d,"ContestDays","contestDays") + " dias");
+            foreach(var reason in Items(d,"Reasons","reasons")) lines.Add("Fundamento: "+Translate(reason));
+            foreach(var missing in Items(d,"MissingEvidence","missingEvidence")) lines.Add("Documento pendente: "+Translate(missing));
+            foreach(var rule in Items(d,"PolicyRefs","policyRefs")) lines.Add("Regra fictícia: "+rule);
+            if(facts.TryGetProperty("basis",out var basis))
+            {
+                lines.Add("Jurisdições: "+Value(basis,"structure")+" / "+Value(basis,"jurisdiction"));
+                lines.Add("Regras avaliadas em: "+Value(basis,"policyAsOf"));
+                lines.Add("Confirmações do evento: "+Value(basis,"confirmations"));
+                if(basis.TryGetProperty("evidence",out var documents))
+                    foreach(var e in documents.EnumerateArray()) {
+                        lines.Add(Translate(Value(e,"kind"))+": "+(e.GetProperty("usedAsApproved").GetBoolean()?"Aceito na análise":"Não aceito na análise"));
+                        lines.Add("Registro: "+Value(e,"id"));
+                        if(Value(e,"reviewSequence") is {Length:>0} seq) lines.Add("Revisão registrada no evento "+seq);
+                    }
+            }
+            else lines.Add("Parecer anterior ao registro detalhado de fundamentos. Consulte a decisão original na Perene.");
+
         }
         if (act.Summary.Kind == "SETTLEMENT_EXECUTED")
         {
             lines.Add("Modalidade: " + Translate(Value(facts,"action")));
             lines.Add("Cotas: " + Value(facts,"units"));
+            if(facts.TryGetProperty("authorization",out var authorization))
+            {
+                lines.Add("Revisão institucional: "+Value(authorization,"institutionalReviewer"));
+                lines.Add("Autorização financeira independente: "+Value(authorization,"financialAuthorizer"));
+                lines.Add("Parecer utilizado: "+Value(authorization,"opinionId"));
+                lines.Add("Autorizado em (relógio simulado): "+Value(authorization,"financialAuthorizedAt"));
+            }
+
             foreach(var (label,key) in new[]{("Valor bruto","Gross"),("Penalidade","Fee"),("Valor líquido","Net")})
                 if (decimal.TryParse(Value(facts,key),NumberStyles.Number,CultureInfo.InvariantCulture,out var cents))
                     lines.Add(label + ": USD " + (cents/100).ToString("0.00",CultureInfo.InvariantCulture));
@@ -89,9 +114,21 @@ public static class RegisteredPdf
         foreach(var n in names) if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty(n,out var v) && v.ValueKind != JsonValueKind.Null) return v.ToString();
         return "";
     }
+    private static IEnumerable<string> Items(JsonElement e,params string[] names)
+    {
+        foreach(var name in names)
+            if(e.TryGetProperty(name,out var value)&&value.ValueKind==JsonValueKind.Array)
+                return value.EnumerateArray().Select(x=>x.GetString()??"").ToArray();
+        return [];
+    }
     private static string Translate(string code) => code switch {
         "ELIGIBLE"=>"Condições atendidas", "DENIED"=>"Recebimento impedido", "REVIEW_REQUIRED"=>"Revisão necessária",
         "DIRECT"=>"Recebimento direto", "SUPERVISED"=>"Conta supervisionada", "NONE"=>"Sem destino elegível",
+        "DEATH"=>"Comprovante do evento", "IDENTITY"=>"Identidade", "DOCUMENT"=>"Documento complementar",
+        "RESIDENCE"=>"Residência", "REPRESENTATION"=>"Representação", "SUPERVISED_ACCOUNT"=>"Conta supervisionada",
+        "CONDITIONS_MET"=>"Condições fictícias atendidas", "EVIDENCE_REQUIRED"=>"Documentos pendentes", "CLAIM_REQUIRED"=>"Identificação pendente",
+        "UNKNOWN_JURISDICTION"=>"Jurisdição sem regra aplicável", "INVALID_BIRTH_DATE"=>"Data de nascimento inconsistente",
+        "MINOR_DIRECT_RECEIPT_DENIED"=>"Menor precisa de recebimento protegido", "DIRECT_RECEIPT_DENIED"=>"Regra impede recebimento direto",
         "PORTABILITY"=>"Manutenção das cotas", "REDEMPTION"=>"Resgate", _=>code
     };
 
