@@ -195,18 +195,21 @@ export default function SettlementPanel({
           >
             Avançar até próximo prazo
           </button>
-          <button
-            disabled={disabled}
-            onClick={() =>
-              void action(
-                '/demo/clock',
-                { step: 'FIVE_MINUTES' },
-                'Relógio avançado cinco minutos.',
-              )
-            }
-          >
-            Avançar 5 minutos
-          </button>
+          <details>
+            <summary>Testar passagem de tempo</summary>
+            <button
+              disabled={disabled}
+              onClick={() =>
+                void action(
+                  '/demo/clock',
+                  { step: 'FIVE_MINUTES' },
+                  'Relógio avançado cinco minutos.',
+                )
+              }
+            >
+              Avançar 5 minutos
+            </button>
+          </details>
           {data.contests > 0 && (
             <button
               disabled={disabled}
@@ -300,33 +303,48 @@ export default function SettlementPanel({
                     ? 'Revisão documental e institucional registrada'
                     : 'Sem revisão institucional vigente'}
                 </small>
-                {!o && <p>Sem parecer elegível vigente para recebimento.</p>}
+                {!o && (
+                  <p>O recebimento ainda não está liberado. Consulte a decisão do cartório.</p>
+                )}
+                {o && !blocked && !row.closesAt && (
+                  <p>Aguardando o início do prazo de segurança.</p>
+                )}
+                {o && !blocked && row.closesAt && !closed && (
+                  <p>O prazo de segurança está em andamento.</p>
+                )}
+                {o && !blocked && closed && row.choice && !approved && (
+                  <p>Aguardando revisão da instituição.</p>
+                )}
                 {operator && o && !blocked && (
                   <div className="action-group">
-                    <button
-                      disabled={disabled}
-                      onClick={() =>
-                        void action(
-                          casePath + '/windows',
-                          { claimId: row.claimId, opinionId: o.id },
-                          'Janela iniciada.',
-                        )
-                      }
-                    >
-                      Iniciar janela de {o.decision.contestDays} dias
-                    </button>
-                    <button
-                      disabled={disabled || !closed || !row.choice}
-                      onClick={() =>
-                        void action(
-                          '/claims/' + row.claimId + '/approve',
-                          {},
-                          'Revisão institucional registrada.',
-                        )
-                      }
-                    >
-                      Concluir revisão institucional
-                    </button>
+                    {!row.closesAt && (
+                      <button
+                        disabled={disabled}
+                        onClick={() =>
+                          void action(
+                            casePath + '/windows',
+                            { claimId: row.claimId, opinionId: o.id },
+                            'Janela iniciada.',
+                          )
+                        }
+                      >
+                        Iniciar janela de {o.decision.contestDays} dias
+                      </button>
+                    )}
+                    {closed && row.choice && !approved && (
+                      <button
+                        disabled={disabled}
+                        onClick={() =>
+                          void action(
+                            '/claims/' + row.claimId + '/approve',
+                            {},
+                            'Revisão institucional registrada.',
+                          )
+                        }
+                      >
+                        Concluir revisão institucional
+                      </button>
+                    )}
                   </div>
                 )}
                 {o &&
@@ -338,28 +356,52 @@ export default function SettlementPanel({
                   !blocked &&
                   row.closesAt && (
                     <div className="action-group">
-                      {o.decision.allowedActions.map((a) => (
-                        <button
-                          disabled={disabled}
-                          key={a}
-                          onClick={() => {
-                            setQuotes({});
-                            void action(
-                              '/claims/' + row.claimId + '/choice',
-                              { action: a },
-                              'Escolha registrada.',
-                            );
-                          }}
-                        >
-                          {title(a)}
+                      {!row.choice ? (
+                        o.decision.allowedActions.map((a) => (
+                          <button
+                            disabled={disabled}
+                            key={a}
+                            onClick={() => {
+                              setQuotes({});
+                              void action(
+                                '/claims/' + row.claimId + '/choice',
+                                { action: a },
+                                'Escolha registrada.',
+                              );
+                            }}
+                          >
+                            {title(a)}
+                          </button>
+                        ))
+                      ) : (
+                        <details>
+                          <summary>Alterar forma de recebimento</summary>
+                          <p>Uma nova escolha exige revisão.</p>
+                          {o.decision.allowedActions
+                            .filter((a) => a !== row.choice)
+                            .map((a) => (
+                              <button
+                                key={a}
+                                disabled={disabled}
+                                onClick={() => {
+                                  setQuotes({});
+                                  void action(
+                                    '/claims/' + row.claimId + '/choice',
+                                    { action: a },
+                                    'Escolha registrada.',
+                                  );
+                                }}
+                              >
+                                {title(a)}
+                              </button>
+                            ))}
+                        </details>
+                      )}
+                      {row.choice && closed && approved && !quote && (
+                        <button disabled={disabled} onClick={() => getQuote(row.claimId)}>
+                          Solicitar cotação
                         </button>
-                      ))}
-                      <button
-                        disabled={disabled || !closed || !approved}
-                        onClick={() => getQuote(row.claimId)}
-                      >
-                        Solicitar cotação
-                      </button>
+                      )}
                     </div>
                   )}
                 {(role === 'BENEFICIARY' ||

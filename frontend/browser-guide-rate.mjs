@@ -1,4 +1,4 @@
-﻿import { chromium } from 'playwright';
+import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const base=process.env.PERENE_BROWSER_BASE??'http://127.0.0.1:5080';
 const browser=await chromium.launch({headless:true,executablePath:process.env.PERENE_CHROMIUM});
@@ -10,7 +10,7 @@ try{
   else await route.continue();
  });
  await page.goto(base+'/');
- const start=page.getByRole('button',{name:'Iniciar com orientação',exact:true}).first();
+ const start=page.getByRole('button',{name:'Começar',exact:true}).first();
  await start.click();await page.getByText(/Nova tentativa dispon.vel em/).waitFor();assert.equal(await start.isDisabled(),true);
  assert.equal(attempts,1);
  await start.click({timeout:10000});await page.getByRole('button',{name:'Publicar nova versão'}).waitFor();

@@ -100,3 +100,6 @@ Migrations 023–025; geração, registro, download, seleção e verificação d
 
 ## Dossiê sucessório verificável V1 — 29/11/2026
 Central de documentos, dossiê por etapa, fundamentos históricos assinados no parecer, cadeia de autorizações no recibo, conferência PDF sem download. Sem migração. Certificação dirigida 5/5, browser-cartorio/UI audit 21 estados/UI recovery aprovados. Ver SUCCESSION_DOSSIER_V1.md. Jornada integral das duas famílias e validação humana continuam pendentes.
+
+## Simplificação da jornada V1
+Pesquisa de cinco referências de hackathons e fluxo por perfil; sem mudanças de backend. Build aprovado, A guiado e B livre concluídos nos cenários testados, inbox, audit 21 estados, 429 e 503 aprovados. Ver USER_JOURNEY_V1.md para limites e versões.

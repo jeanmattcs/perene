@@ -171,11 +171,21 @@ export default function Succession() {
                 <p className="process-kicker">
                   FAMÍLIA {ctx.scenario === 'A' ? 'ALMEIDA' : 'DUARTE'}
                 </p>
-                <h1>Acompanhar sucessão</h1>
-                <p>
-                  Consulte a situação, entenda as decisões e acompanhe o que ainda precisa ser
-                  feito.
-                </p>
+                <h1>
+                  {ctx.role === 'BENEFICIARY'
+                    ? 'Meu recebimento'
+                    : ctx.role === 'GUARDIAN'
+                      ? 'Confirmação do falecimento'
+                      : ctx.role === 'OPERATOR'
+                        ? 'Atendimento da família'
+                        : ctx.role === 'ADVISOR'
+                          ? 'Acompanhamento da família'
+                          : ctx.role === 'REPRESENTATIVE'
+                            ? 'Recebimento protegido'
+                            : ctx.role === 'FINANCIAL_AUTHORIZER'
+                              ? 'Autorizações de recebimento'
+                              : 'Acompanhar sucessão'}
+                </h1>
               </div>
               <div className="process-profile">
                 <span className="process-kicker">PERSONAGEM DA DEMONSTRAÇÃO</span>
@@ -263,12 +273,7 @@ export default function Succession() {
                         </button>
                       ))}
                   </nav>
-                  <div className="process-sidebar-help">
-                    <strong>Orientação opcional</strong>
-                    <p>
-                      Use o botão no topo para ligar ou desligar as dicas sem alterar o processo.
-                    </p>
-                  </div>
+
                   <details className="process-reset">
                     <summary>Opções da demonstração</summary>
                     <p>Reiniciar encerra a sessão atual. Use apenas se quiser começar de novo.</p>
@@ -292,6 +297,9 @@ export default function Succession() {
                   tabIndex={-1}
                   aria-busy={busy}
                 >
+                  {section === 'overview' && (
+                    <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
+                  )}
                   {guided && (
                     <ContextualGuide
                       ctx={ctx}
@@ -309,16 +317,28 @@ export default function Succession() {
                       }}
                     />
                   )}
-                  {section === 'overview' && (
-                    <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
-                  )}
                   {section === 'people' && (
                     <section className="process-section">
                       <div className="process-section-heading">
-                        <h2>Pessoas e comunicação</h2>
+                        <h2>
+                          {ctx.role === 'BENEFICIARY'
+                            ? 'Minha solicitação'
+                            : ctx.role === 'GUARDIAN'
+                              ? 'Confirmar o falecimento'
+                              : ctx.role === 'REPRESENTATIVE'
+                                ? 'Comprovar representação'
+                                : ctx.role === 'ADVISOR'
+                                  ? 'Acompanhar a família'
+                                  : 'Pessoas e comunicação'}
+                        </h2>
                         <p>
-                          Convites individuais, representação e confirmações das pessoas de
-                          confiança.
+                          {ctx.role === 'BENEFICIARY'
+                            ? 'Confira seu convite e envie os comprovantes indicados.'
+                            : ctx.role === 'GUARDIAN'
+                              ? 'Confirme o evento somente se tiver conhecimento dele.'
+                              : ctx.role === 'REPRESENTATIVE'
+                                ? 'Apresente os comprovantes de vínculo e da conta do beneficiário.'
+                                : 'Acompanhe convites, vínculos e confirmações da família.'}
                         </p>
                       </div>
                       {!view.caseId ? (
@@ -420,6 +440,7 @@ export default function Succession() {
                               closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
                               action={action}
                               evidence={evidence}
+                              documents={view.evidence ?? []}
                             />
                           )}{' '}
                           {(staff || ctx.role === 'BENEFICIARY' || ctx.role === 'REPRESENTATIVE') &&
@@ -536,24 +557,27 @@ export default function Succession() {
                               <button disabled={busy} onClick={() => evidence('DEATH', null)}>
                                 Enviar comprovante fictício
                               </button>{' '}
-                              <button
-                                disabled={busy}
-                                onClick={() => evidence('DEATH', null, 'INCOMPLETE_FIXTURE')}
-                              >
-                                Enviar prova incompleta
-                              </button>
-                              <button
-                                disabled={busy}
-                                onClick={() => evidence('DEATH', null, 'TAMPERED_FIXTURE')}
-                              >
-                                Enviar prova adulterada
-                              </button>
-                              <button
-                                disabled={busy}
-                                onClick={() => evidence('DEATH', null, 'WRONG_SUBJECT_FIXTURE')}
-                              >
-                                Enviar prova de outra pessoa
-                              </button>
+                              <details>
+                                <summary>Testar documentos inválidos</summary>
+                                <button
+                                  disabled={busy}
+                                  onClick={() => evidence('DEATH', null, 'INCOMPLETE_FIXTURE')}
+                                >
+                                  Enviar prova incompleta
+                                </button>
+                                <button
+                                  disabled={busy}
+                                  onClick={() => evidence('DEATH', null, 'TAMPERED_FIXTURE')}
+                                >
+                                  Enviar prova adulterada
+                                </button>
+                                <button
+                                  disabled={busy}
+                                  onClick={() => evidence('DEATH', null, 'WRONG_SUBJECT_FIXTURE')}
+                                >
+                                  Enviar prova de outra pessoa
+                                </button>
+                              </details>
                             </>
                           )}
                         </section>

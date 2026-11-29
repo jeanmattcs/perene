@@ -19,6 +19,9 @@ export const sections: { id: Section; label: string; description: string }[] = [
 ];
 export function nextAction(ctx: Context, view: View): NextAction {
   const own = view.claims?.[0];
+  const ownEvidence = (view.evidence ?? []).filter((e) => e.current && e.claimId === own?.id);
+  const ownOpinion = view.opinions?.find((o) => o.current && o.claimId === own?.id);
+  const ownRow = view.settlement?.claims.find((r) => r.claimId === own?.id);
   const terminal = view.state === 'SETTLED' || view.state === 'REVOKED';
   if (
     view.state === 'SETTLED' ||
@@ -55,13 +58,18 @@ export function nextAction(ctx: Context, view: View): NextAction {
   if (!view.caseId)
     return {
       title: view.positionVersion
-        ? 'Aguardando comunicação do falecimento'
+        ? ['OPERATOR', 'ADVISOR'].includes(ctx.role)
+          ? 'Comunicar o falecimento'
+          : 'Aguardando comunicação do falecimento'
         : 'O primeiro passo é registrar a vontade',
       detail: view.positionVersion
         ? 'O assessor ou operador pode abrir o processo com a comunicação fictícia do falecimento.'
         : 'O titular precisa definir os beneficiários e publicar suas instruções antes de abrir uma sucessão.',
       section: 'people',
-      label: 'Ver próximos passos',
+      label:
+        ['OPERATOR', 'ADVISOR'].includes(ctx.role) && view.positionVersion
+          ? 'Comunicar evento'
+          : 'Ver próximos passos',
       tone: 'neutral',
     };
   if (ctx.role === 'OPERATOR') {
@@ -71,6 +79,14 @@ export function nextAction(ctx: Context, view: View): NextAction {
         detail: 'Confira os dados e a integridade antes de aprovar ou rejeitar cada documento.',
         section: 'documents',
         label: 'Revisar documentos',
+        tone: 'neutral',
+      };
+    if (!view.deathApproved)
+      return {
+        title: 'Aguardando o comprovante do falecimento',
+        detail: 'O assessor precisa apresentar um comprovante válido antes das confirmações.',
+        section: 'documents',
+        label: 'Consultar documentos',
         tone: 'neutral',
       };
     if (view.claims?.some((c) => c.state === 'INVITED'))
@@ -91,6 +107,15 @@ export function nextAction(ctx: Context, view: View): NextAction {
         label: 'Consultar confirmações',
         tone: 'neutral',
       };
+    if (view.claims?.some((c) => c.state === 'CLAIMED'))
+      return {
+        title: 'Aguardando identificação dos beneficiários',
+        detail:
+          'Cada beneficiário envia os próprios documentos. Você poderá revisá-los quando chegarem.',
+        section: 'people',
+        label: 'Acompanhar beneficiários',
+        tone: 'neutral',
+      };
     if (!view.opinions?.some((o) => o.current))
       return {
         title: 'Analise as condições de recebimento',
@@ -101,10 +126,10 @@ export function nextAction(ctx: Context, view: View): NextAction {
         tone: 'neutral',
       };
     return {
-      title: 'Confira o que cada pessoa pode receber',
-      detail: 'Consulte os pareceres e acompanhe as etapas de recebimento e os impedimentos.',
-      section: 'review',
-      label: 'Ver decisões',
+      title: 'Acompanhe os recebimentos',
+      detail: 'Confira as solicitações liberadas e as etapas que ainda dependem de revisão.',
+      section: 'receiving',
+      label: 'Acompanhar recebimentos',
       tone: 'neutral',
     };
   }
@@ -151,22 +176,85 @@ export function nextAction(ctx: Context, view: View): NextAction {
         label: 'Consultar caixa de entrada',
         tone: 'neutral',
       };
-    if (own.state === 'CLAIMED')
+    if (own.state === 'CLAIMED') {
+      const required = [
+        'IDENTITY',
+        'DOCUMENT',
+        ...(ownEvidence.some((e) => e.kind === 'RESIDENCE') ||
+        ownOpinion?.decision.missingEvidence.includes('RESIDENCE')
+          ? ['RESIDENCE']
+          : []),
+      ];
+      const missing = required.some(
+        (k) => !ownEvidence.some((e) => e.kind === k && ['APPROVED', 'PENDING'].includes(e.status)),
+      );
+      return missing
+        ? {
+            title: 'Confirme sua identidade',
+            detail: 'Envie os comprovantes indicados. Não é preciso informar dados reais.',
+            section: 'people',
+            label: 'Enviar documentos',
+            tone: 'neutral',
+          }
+        : {
+            title: 'Seus documentos estão em análise',
+            detail:
+              'O cartório precisa conferir os comprovantes. Não envie novamente enquanto estiverem em análise.',
+            section: 'documents',
+            label: 'Acompanhar documentos',
+            tone: 'neutral',
+          };
+    }
+    if (!ownOpinion)
       return {
-        title: 'Precisamos conferir sua identidade',
+        title: 'Aguardando decisão do cartório',
         detail:
-          'Apresente os documentos fictícios. O operador vai revisar antes de liberar as próximas etapas.',
-        section: 'people',
-        label: 'Enviar documentos',
+          'Sua identificação foi conferida. A instituição ainda precisa analisar as condições de recebimento.',
+        section: 'review',
+        label: 'Consultar decisão',
+        tone: 'neutral',
+      };
+    if (ownOpinion.decision.outcome === 'DENIED')
+      return {
+        title: 'O recebimento está impedido',
+        detail: 'A decisão explica as regras que impedem o recebimento neste cenário.',
+        section: 'review',
+        label: 'Entender o motivo',
+        tone: 'warning',
+      };
+    if (ownOpinion.decision.outcome !== 'ELIGIBLE')
+      return {
+        title: 'Ainda há condições a cumprir',
+        detail: 'Consulte o parecer para entender as pendências.',
+        section: 'review',
+        label: 'Ver pendências',
+        tone: 'neutral',
+      };
+    if (ownOpinion.decision.requiredDestination === 'SUPERVISED')
+      return {
+        title: 'Recebimento protegido',
+        detail:
+          'O representante autorizado acompanha o recebimento em conta supervisionada. O patrimônio continua sendo seu.',
+        section: 'review',
+        label: 'Consultar decisão',
+        tone: 'neutral',
+      };
+    if (!ownRow?.closesAt)
+      return {
+        title: 'Aguardando início do prazo de segurança',
+        detail: 'O cartório precisa iniciar o prazo antes de você escolher como receber.',
+        section: 'receiving',
+        label: 'Acompanhar recebimento',
         tone: 'neutral',
       };
     return {
-      title: 'Sua identidade foi verificada',
-      detail:
-        'Confira se há uma decisão sobre o recebimento. Se houver um impedimento, a análise explica o motivo.',
+      title: ownRow.choice ? 'Acompanhe seu recebimento' : 'Escolha como receber',
+      detail: ownRow.choice
+        ? 'Acompanhe o prazo e as autorizações. Você só confirma o recebimento quando a proposta estiver liberada.'
+        : 'Você pode manter o investimento ou resgatar o valor, conforme as opções disponíveis.',
       section: 'receiving',
-      label: 'Consultar recebimento',
-      tone: 'success',
+      label: ownRow.choice ? 'Consultar recebimento' : 'Escolher forma de recebimento',
+      tone: 'neutral',
     };
   }
   if (ctx.role === 'REPRESENTATIVE')
@@ -270,7 +358,7 @@ export default function ProcessOverview({
           </div>
         </section>
       )}
-      {people.length > 0 && (
+      {people.length > 0 && ['HOLDER', 'OPERATOR', 'ADVISOR'].includes(ctx.role) && (
         <section className="process-section">
           <div className="process-section-heading">
             <h2>
@@ -302,7 +390,8 @@ export default function ProcessOverview({
         </section>
       )}
       {view.caseId && (
-        <section className="process-section">
+        <details className="process-section process-progress">
+          <summary>Ver todas as etapas do processo</summary>
           <div className="process-section-heading">
             <h2>Etapas do processo</h2>
             <p>O sistema só libera o recebimento quando as condições exigidas são atendidas.</p>
@@ -373,7 +462,7 @@ export default function ProcessOverview({
               </div>
             </li>
           </ol>
-        </section>
+        </details>
       )}
     </>
   );

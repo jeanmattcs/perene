@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Action, Claim, Invitation } from './types';
+import type { Action, Claim, Invitation, Evidence } from './types';
 import { labels } from './labels';
 
 type Props = {
@@ -8,6 +8,7 @@ type Props = {
   busy: boolean;
   closed: boolean;
   action: Action;
+  documents: Evidence[];
   evidence: (kind: string, claimId: string, fixture?: string) => void;
 };
 
@@ -18,44 +19,76 @@ export default function BeneficiaryInbox({
   closed,
   action,
   evidence,
+  documents,
 }: Props) {
+  const latest = (kind: string) =>
+    documents.find((d) => d.current && d.claimId === own?.id && d.kind === kind);
+  const item = (kind: string, title: string, button: string) => {
+    const current = latest(kind);
+    const waiting = current?.status === 'PENDING' || current?.status === 'APPROVED';
+    return (
+      <div className="personal-task">
+        <div>
+          <strong>{title}</strong>
+          <small>
+            {current ? (labels[current.status] ?? current.status) : 'Ainda não enviado'}
+          </small>
+        </div>
+        {waiting ? (
+          <details>
+            <summary>Substituir documento</summary>
+            <p>Uma nova versão invalida análises anteriores.</p>
+            <button disabled={busy || closed} onClick={() => evidence(kind, own!.id)}>
+              {button}
+            </button>
+          </details>
+        ) : (
+          <button
+            className="primary"
+            disabled={busy || closed}
+            onClick={() => evidence(kind, own!.id)}
+          >
+            {button}
+          </button>
+        )}
+      </div>
+    );
+  };
   return (
     <>
-      <h3>Caixa de entrada</h3>
-      {invitations.length ? (
-        invitations.map((invitation) => (
-          <div className="history" key={invitation.id}>
-            <strong>Comunicação sucessória da instituição fictícia</strong>
-            <p>
-              Existe uma solicitação que pode estar relacionada a você. Antes de revelar o
-              patrimônio, a instituição precisa verificar sua identidade.
-            </p>
-            <small>
-              Convite individual · válido até{' '}
-              {new Date(invitation.expiresAt).toLocaleString('pt-BR')}
-            </small>
-            <p>
-              Você não precisa pagar uma taxa, informar dados reais ou conectar uma carteira para
-              iniciar esta demonstração.
-            </p>
-            <button
-              disabled={busy || closed}
-              className="primary"
-              onClick={() =>
-                void action(
-                  '/invitations/claim',
-                  { invitationId: invitation.id },
-                  'Reivindicação iniciada.',
-                )
-              }
-            >
-              Aceitar convite
-            </button>
-          </div>
-        ))
-      ) : (
-        <p>Nenhum convite pendente.</p>
-      )}
+      {(!own || own.state === 'INVITED' || invitations.length > 0) && <h3>Caixa de entrada</h3>}
+      {invitations.length
+        ? invitations.map((invitation) => (
+            <div className="history" key={invitation.id}>
+              <strong>Comunicação sucessória da instituição fictícia</strong>
+              <p>
+                Existe uma solicitação que pode estar relacionada a você. Antes de revelar o
+                patrimônio, a instituição precisa verificar sua identidade.
+              </p>
+              <small>
+                Convite individual · válido até{' '}
+                {new Date(invitation.expiresAt).toLocaleString('pt-BR')}
+              </small>
+              <p>
+                Você não precisa pagar uma taxa, informar dados reais ou conectar uma carteira para
+                iniciar esta demonstração.
+              </p>
+              <button
+                disabled={busy || closed}
+                className="primary"
+                onClick={() =>
+                  void action(
+                    '/invitations/claim',
+                    { invitationId: invitation.id },
+                    'Reivindicação iniciada.',
+                  )
+                }
+              >
+                Aceitar convite
+              </button>
+            </div>
+          ))
+        : (!own || own.state === 'INVITED') && <p>Nenhum convite pendente.</p>}
       {own && own.state !== 'INVITED' && (
         <div className="history">
           <strong>{labels[own.state] ?? own.state}</strong>
@@ -64,39 +97,36 @@ export default function BeneficiaryInbox({
           ) : (
             <>
               <p>
-                Os comprovantes são fictícios. A instituição revisa os documentos antes de liberar
-                as próximas etapas.
+                Os comprovantes são fictícios. A instituição confere os documentos antes de liberar
+                o recebimento.
               </p>
-              <button disabled={busy || closed} onClick={() => evidence('IDENTITY', own.id)}>
-                Enviar identidade fictícia
-              </button>{' '}
+              <h3>Seus comprovantes</h3>
+              {item('IDENTITY', 'Identidade', 'Enviar identidade fictícia')}
+              {item('DOCUMENT', 'Documento complementar', 'Enviar documento fictício')}
+              {item(
+                'RESIDENCE',
+                'Residência (quando exigida pelas regras)',
+                'Enviar prova de residência fictícia',
+              )}
               <details>
                 <summary>Testar uma identidade inválida</summary>
-                <button
-                  disabled={busy || closed}
-                  onClick={() => evidence('IDENTITY', own.id, 'INCOMPLETE_FIXTURE')}
-                >
-                  Identidade incompleta
-                </button>
-                <button
-                  disabled={busy || closed}
-                  onClick={() => evidence('IDENTITY', own.id, 'TAMPERED_FIXTURE')}
-                >
-                  Identidade adulterada
-                </button>
-                <button
-                  disabled={busy || closed}
-                  onClick={() => evidence('IDENTITY', own.id, 'WRONG_SUBJECT_FIXTURE')}
-                >
-                  Identidade de outra pessoa
-                </button>
+                <p>Opções exclusivas para avaliar a segurança do simulador.</p>
+                {['INCOMPLETE_FIXTURE', 'TAMPERED_FIXTURE', 'WRONG_SUBJECT_FIXTURE'].map((f, i) => (
+                  <button
+                    key={f}
+                    disabled={busy || closed}
+                    onClick={() => evidence('IDENTITY', own.id, f)}
+                  >
+                    {
+                      [
+                        'Identidade incompleta',
+                        'Identidade adulterada',
+                        'Identidade de outra pessoa',
+                      ][i]
+                    }
+                  </button>
+                ))}
               </details>
-              <button disabled={busy || closed} onClick={() => evidence('DOCUMENT', own.id)}>
-                Enviar documento fictício
-              </button>{' '}
-              <button disabled={busy || closed} onClick={() => evidence('RESIDENCE', own.id)}>
-                Enviar prova de residência fictícia
-              </button>
             </>
           )}
           {own.reservedUnits !== null && (

@@ -23,7 +23,8 @@ const approve=async(card)=>{await pace();await card.getByText('O que revisar',{e
 try {
  await page.goto(base+'/');
  const family=page.locator('article.service-row').filter({has:page.getByRole('heading',{name:scenario==='A'?'Família Almeida':'Família Duarte',exact:true})});
- await btn(guided?'Iniciar com orientação':'Explorar sem orientação',family).click();
+ if(!guided)await page.getByRole('checkbox',{name:'Mostrar dicas durante a demonstração'}).uncheck();
+ await btn('Começar',family).click();
  await btn('Publicar nova versão').waitFor();
  assert.equal(posts.length,1);assert.ok(posts[0].endsWith('/demo/sessions'));
  const start=await api('/demo/context');assert.equal(start.role,'HOLDER');
@@ -38,7 +39,7 @@ try {
  await page.getByRole('link',{name:'Continuar para o processo sucessório'}).click();await quiet();
  assert.equal(await hint().count(),guided?1:0);
  await selectRole('ADVISOR');await tab('Pessoas');await click('Comunicar evento fictício');
- await tab('Documentos');await click('Enviar prova adulterada');
+ await tab('Documentos');await page.getByText('Testar documentos inválidos',{exact:true}).click();await click('Enviar prova adulterada');
  await selectRole('OPERATOR');await tab('Documentos');
  let pending=page.locator('aside.panel .history').filter({has:btn('Rejeitar')});
  await pending.getByText('O que revisar',{exact:true}).click();

@@ -70,3 +70,6 @@ SUPERVISED_REPRESENTATION_V1.md documenta o novo fluxo implementado, invariantes
 
 ## Dossiê sucessório
 [SUCCESSION_DOSSIER_V1.md](SUCCESSION_DOSSIER_V1.md) define finalidade, integração ao produto, prova histórica e limites; complementa PDF_VERIFICATION_V1.md.
+
+## Jornada simplificada
+[USER_JOURNEY_V1.md](USER_JOURNEY_V1.md): referências, decisões de UX, resultados e limites.

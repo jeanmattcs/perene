@@ -28,7 +28,7 @@ try{
  await page.getByRole('link',{name:'Acompanhar sucessão'}).click();
  await page.getByRole('button',{name:'Trocar personagem'}).waitFor();
  await role('Assessor');await tab('Pessoas');await page.getByRole('button',{name:'Comunicar evento fictício'}).click();await visible('Evento comunicado.');
- await tab('Documentos');await page.getByRole('button',{name:'Enviar prova incompleta'}).click();await visible('Evidência enviada para revisão.');
+ await tab('Documentos');await page.getByText('Testar documentos inválidos',{exact:true}).click();await page.getByRole('button',{name:'Enviar prova incompleta'}).click();await visible('Evidência enviada para revisão.');
  await role('Operador documental');await tab('Documentos');await visible('Comprovante fictício incompleto');
  const card=page.locator('aside .history').filter({hasText:'Comprovante fictício incompleto'});
  assert.equal(await card.getByRole('button',{name:'Aprovar',exact:true}).isDisabled(),true);

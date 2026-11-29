@@ -19,6 +19,7 @@ const families = [
 
 export default function Guide() {
   const [busy, setBusy] = useState(false);
+  const [guided, setGuided] = useState(true);
   const [error, setError] = useState('');
   const [retryAt, setRetryAt] = useState(0);
   const [remaining, setRemaining] = useState(0);
@@ -64,10 +65,10 @@ export default function Guide() {
       </header>
       <main className="jury-main">
         <section className="service-intro">
-          <h1>Cartório digital Perene</h1>
+          <h1>Planeje hoje. Proteja quem você ama.</h1>
           <p className="jury-lead">
-            Registre uma vontade, acompanhe uma sucessão e confira os documentos e as decisões do
-            processo.
+            A Perene ajuda famílias a registrar sua vontade e acompanhar a transmissão do patrimônio
+            com segurança.
           </p>
           <p className="service-disclaimer">
             Ambiente de demonstração. Nenhum documento, dado pessoal ou patrimônio real é
@@ -86,9 +87,18 @@ export default function Guide() {
         <section className="service-group">
           <h2>Escolha uma família fictícia</h2>
           <p>
-            Os dois modos abrem o mesmo produto, do início. Com orientação, você recebe dicas de
-            onde ir; sem orientação, pode navegar livremente. Você toma todas as decisões.
+            Comece pelo registro da vontade. Depois, experimente como cada pessoa acompanha o
+            processo.
           </p>
+          <label className="check demo-guidance-choice">
+            <input
+              type="checkbox"
+              checked={guided}
+              onChange={(e) => setGuided(e.target.checked)}
+              disabled={busy}
+            />{' '}
+            Mostrar dicas durante a demonstração
+          </label>
           <div className="service-list">
             {families.map((f) => (
               <article className="service-row" key={f.id}>
@@ -100,24 +110,17 @@ export default function Guide() {
                   <button
                     className="primary"
                     disabled={busy || remaining > 0}
-                    onClick={() => void start(f.id, true)}
+                    onClick={() => void start(f.id, guided)}
                   >
-                    Iniciar com orientação
-                  </button>
-                  <button
-                    className="service-link-button"
-                    disabled={busy || remaining > 0}
-                    onClick={() => void start(f.id, false)}
-                  >
-                    Explorar sem orientação
+                    Começar
                   </button>
                 </div>
               </article>
             ))}
           </div>
           <p className="service-caption">
-            Você pode ligar ou desligar as dicas a qualquer momento, sem perder o processo. Iniciar
-            outra família cria uma nova sessão de demonstração.
+            Você pode ligar ou desligar as dicas a qualquer momento. Começar outra família cria uma
+            nova sessão fictícia.
           </p>
         </section>
         <section className="service-group">

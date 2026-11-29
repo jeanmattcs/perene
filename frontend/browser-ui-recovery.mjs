@@ -17,7 +17,7 @@ try{
  const section=async(name)=>page.getByRole('navigation',{name:'Seções do processo'}).getByRole('button',{name:new RegExp('^'+name)}).click();
  const role=async(name)=>{const c=await ctx.request.get(base+'/api/v1/demo/context').then(r=>r.json());await button('Trocar personagem').click();await page.locator('select').selectOption(c.actors.find(a=>a.role===name).id);await button('Confirmar personagem').click();await quiet();};
  await page.goto(base+'/');
- await button('Iniciar com orientação').first().focus();await page.keyboard.press('Enter');
+ await button('Começar').first().focus();await page.keyboard.press('Enter');
  await button('Publicar nova versão').click();await page.getByText(/Instru..o 1 publicada/).waitFor();
  await page.getByRole('link',{name:'Continuar para o processo sucessório'}).click();await quiet();
  await role('ADVISOR');await section('Pessoas');await button('Comunicar evento fictício').click();await quiet();

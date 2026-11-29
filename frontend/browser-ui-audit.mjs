@@ -19,7 +19,7 @@ try{
   console.log(JSON.stringify({name,width,overflow,violations:v.map(x=>({id:x.id,nodes:x.nodes.map(n=>n.target)}))}));
   await page.screenshot({path:resolve(dir,name+'-'+width+'.png'),fullPage:true});
  };
- await page.goto(base+'/');await page.getByRole('heading',{name:'Cartório digital Perene'}).waitFor();await scan('home');await scan('home',320);
+ await page.goto(base+'/');await page.getByRole('heading',{name:'Planeje hoje. Proteja quem você ama.'}).waitFor();await scan('home');await scan('home',320);
  await page.goto(base+'/?view=verify');await scan('verify-empty',320);
  for(const [variant,title,width] of [['original','Documento íntegro',320],['altered','Documento diferente do original',1440]]){
   const pdf=await ctx.request.get(base+'/api/v1/verification/sample/'+variant);

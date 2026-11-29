@@ -2124,3 +2124,43 @@ header,
     white-space: normal;
   }
 }
+.demo-guidance-choice {
+  margin: 12px 0 20px;
+}
+.personal-task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #d9e1dc;
+  flex-wrap: wrap;
+}
+.personal-task > div {
+  flex: 1;
+  min-width: 140px;
+}
+.personal-task small {
+  display: block;
+  margin-top: 5px;
+}
+.personal-task details {
+  max-width: 100%;
+  font-size: 0.95rem;
+}
+.process-progress > summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 8px 0;
+}
+@media (max-width: 600px) {
+  .personal-task > button {
+    width: 100%;
+  }
+  .personal-task > div {
+    min-width: 0;
+  }
+  .personal-task details {
+    width: 100%;
+  }
+}
