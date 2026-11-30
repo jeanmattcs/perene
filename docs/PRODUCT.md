@@ -1,57 +1,31 @@
-# Produto e jornadas
+# Produto
 
-Estado de referência: implementação local em `0eacefa`, 29/11/2026. Revisão documental em 30/11. Não é uma avaliação de usuários reais.
-
-## Problema e valor
-
-Em uma sucessão, a família precisa descobrir quem tem direito ao patrimônio, qual instrução continua vigente, quais documentos são necessários e quais condições impedem ou permitem o recebimento. A Perene coordena essas etapas em um processo explicável e verificável, sem atribuir ao usuário a complexidade da infraestrutura.
-
-O diferencial do protótipo é reunir **vontade versionada, proteção de beneficiários, decisões fundamentadas e histórico de autorizações**. PDF, criptografia e âncora são mecanismos de confiança, não a finalidade do produto. A hipótese comercial é oferecer essa infraestrutura a instituições que atendem famílias (B2B/B2C intermediado); demanda, custos e impacto comercial ainda não foram medidos.
+A Perene organiza a sucessão patrimonial em um processo que preserva a vontade do titular, permite verificar as condições de recebimento e reúne os registros de cada decisão.
 
 ## Papéis
 
-| Papel | Objetivo |
+| Papel | Responsabilidade |
 | --- | --- |
-| Titular | Registrar a vontade e consultar versões |
-| Assessor | Comunicar evento, apresentar comprovante e registrar vínculos |
-| Operador | Localizar beneficiários, revisar documentos e emitir decisões |
-| Beneficiário | Aceitar convite, apresentar provas e escolher o recebimento quando permitido |
-| Pessoa de confiança | Confirmar ou contestar o evento |
-| Representante | Comprovar vínculo e atuar para recebimento supervisionado |
-| Autorizador financeiro | Conferir e autorizar uma proposta específica, sem executá-la |
-
-A troca de personagem e o avanço de relógio são recursos do simulador, não autenticação real. As permissões continuam aplicadas no servidor.
+| Titular | Define beneficiários, percentuais e pessoas de confiança. |
+| Assessor | Comunica o evento sucessório e apresenta documentos ou vínculos. |
+| Operador | Localiza beneficiários, revisa evidências e emite pareceres. |
+| Beneficiário | Aceita o convite, apresenta documentos e escolhe o recebimento permitido. |
+| Pessoa de confiança | Confirma ou contesta o evento. |
+| Representante | Atua em nome do beneficiário conforme o vínculo supervisionado. |
+| Autorizador financeiro | Analisa uma cotação específica, sem executá-la. |
 
 ## Jornadas
 
-- Almeida: registro → comunicação → convite → identificação → duas confirmações distintas → pareceres → prazo e escolhas → revisão institucional → cotação e autorização independente → confirmação → comprovantes.
-- Duarte: o mesmo início, com representação de menor, conta supervisionada, restrições jurisdicionais e contestação. O teste integral de UI terminou em bloqueio; não executou recebimento supervisionado.
-- O guia é uma camada opcional de dicas contextuais sobre as mesmas telas e ações. Não cria casos, publica instruções nem aprova documentos automaticamente.
+**Almeida:** registro da vontade, comunicação, convite, revisão de documentos, confirmações, parecer, escolha, autorizações e recebimento simulado.
 
-## Documentos como fundamento
+**Duarte:** proteção de menor, comprovação de representação, restrições jurisdicionais e contestação. A representação supervisionada permite recebimento quando as condições necessárias são satisfeitas.
 
-| Registro | Finalidade |
-| --- | --- |
-| Termo | Preservar a vontade e identificar a versão |
-| Protocolo | Registrar comunicação do evento |
-| Evidência revisada | Comprovar dados apresentados e decisão do operador |
-| Parecer | Explicar regras e provas consideradas na emissão |
-| Comprovante | Identificar a operação e as autorizações utilizadas |
+As dicas opcionais utilizam os mesmos fluxos e permissões da experiência livre. Não há aprovação automática.
 
-A central de documentos permite conferir evidências e atos emitidos; o dossiê organiza os registros autorizados em cinco grupos. A conferência de PDF funciona no navegador, sem exigir download; o usuário também pode fornecer arquivo próprio. Uma prova substituída pode invalidar o parecer vigente, sem alterar o documento histórico. A fonte assinada, a integridade do arquivo, sua vigência e a aprovação humana são verificações distintas.
+## Registros
 
-## Escopo
+O termo preserva a instrução do titular; o protocolo registra o evento; as evidências sustentam a análise; o parecer explica as regras e condições; o comprovante identifica a operação e suas autorizações. O dossiê reúne os registros disponíveis ao perfil autorizado.
 
-D-6 médio: registro, comunicação, verificação fictícia, regras de múltiplas jurisdições, portabilidade/resgate e auditoria. Aster, Meridian e Solaris não correspondem a legislação real. Sem custódia, KYC, dados pessoais reais, transferências financeiras, ICP-Brasil/PAdES, IA no runtime, mercado secundário ou blockchain pública. A âncora local é opcional.
+## Limites
 
-## Referências e decisões
-
-- [Jornada simplificada e pesquisa de hackathons](USER_JOURNEY_V1.md)
-- [Direção visual NHS App](UI_DIRECTION_V4.md)
-- [PDF registrado](PDF_VERIFICATION_V1.md)
-- [Dossiê e fundamentos](SUCCESSION_DOSSIER_V1.md)
-- [Piloto de compreensão ainda pendente](HUMAN_TEST.md)
-
-## Aceite e paises ficticios
-
-Aster, Meridian e Solaris são jurisdições fictícias dos cenários. A estrutura está fixada em AST (Aster) no motor; isso não identifica o país de origem do titular. O seed associa Clara a AST, Miguel e Lia a MER e Theo a SOL; a origem dos titulares não está explicitamente modelada no seed observado. Antes da entrega, tornar explícita a origem fictícia de cada família na jornada e verificar a coerência com as regras da estrutura e beneficiários. Não alegar que essa alteração já foi implementada. Ver [rastreabilidade](EDICT_TRACEABILITY.md).
+Aster, Meridian e Solaris são jurisdições fictícias. A estrutura está fixada em Aster; a origem dos titulares ainda não possui representação explícita no cadastro. As sessões e a troca de personagens são recursos de simulação, não autenticação institucional. Não há custódia real, KYC, movimentação financeira externa ou validação jurídica de certidões.

@@ -1,52 +1,52 @@
 # Modelo de dados vigente - schema 025
 
-Revisao 30/11/2026. PostgreSQL 17, migrations 001-025. Este e o mapa logico do schema, nao substitui o DDL, nem confirma a execucao de uma instalacao limpa. Todas as alteracoes devem partir das migrations existentes. Nenhuma migration deve ser reescrita apos publicacao.
+Revisão 30/11/2026. PostgreSQL 17, migrations 001-025. Este é o mapa lógico do schema, não substitui o DDL, nem confirma a execução de uma instalação limpa. Todas as alterações devem partir das migrations existentes. Nenhuma migration deve ser reescrita após publicação.
 
 ## Grupos e entidades
 
-| Entidade | Papel e vinculos principais |
+| Entidade | Papel e vínculos principais |
 | --- | --- |
-| workspace | Raiz de isolamento, scenario, expiracao, relogio de demo, sequencia/head de auditoria |
-| actor | Personagens por workspace; papeis, jurisdicao e nascimento de beneficiarios |
-| demo_session | Hash de token, CSRF, ator e expiracao; revogavel |
-| position | Posicao do titular, cotas, preco e versao |
-| instruction | Versao da vontade por posicao; vigente ou historica |
-| allocation | Beneficiario e percentual por instrucao |
-| guardian_member | Tres membros do conjunto inicial |
-| succession_case | Caso unico por posicao, instrucao capturada, revisoes e evento |
-| claim | Reivindicacao individual, cotas reservadas, estado e identity_revision |
-| invitation | Convite por claim, expiracao, consumo ou revogacao |
-| evidence | Provas do caso/claim, fonte assinada, status e revisao humana |
-| attestation | Voto por guardiao, revisao e conjunto vigente |
-| case_guardian_set | Versoes do conjunto de guardioes de um caso |
-| case_guardian_member | Membros de cada versao do conjunto |
-| policy_version | Catalogo de regras por codigo, versao e vigencia, global |
-| opinion | Parecer por claim, revisoes, digest de contexto e resultado |
-| representation | Vinculo versionado claim/representante, retirada por nova versao |
-| dispute | Contestacao e resolucao, vinculadas ao caso |
-| contest_window | Prazo por claim/parecer, contexto e invalidacao |
-| approval | Escolha e revisao institucional, destino, janela e contexto |
-| quote | Cotacao exata por approval/claim, valores, prazo, termos/preco e destino |
-| quote_authorization | Autorizacao humana independente da cotacao exata |
-| product_terms | Termos versionados globais, moeda, carencia, penalidade |
-| price_version | Preco versionado por posicao |
+| workspace | Raiz de isolamento, scenario, expiração, relógio de demo, sequência/head de auditoria |
+| actor | Personagens por workspace; papéis, jurisdição e nascimento de beneficiários |
+| demo_session | Hash de token, CSRF, ator e expiração; revogável |
+| position | Posição do titular, cotas, preço e versão |
+| instruction | Versão da vontade por posição; vigente ou histórica |
+| allocation | Beneficiário e percentual por instrução |
+| guardian_member | Três membros do conjunto inicial |
+| succession_case | Caso único por posição, instrução capturada, revisões e evento |
+| claim | Reivindicação individual, cotas reservadas, estado e identity_revision |
+| invitation | Convite por claim, expiração, consumo ou revogação |
+| evidence | Provas do caso/claim, fonte assinada, status e revisão humana |
+| attestation | Voto por guardião, revisão e conjunto vigente |
+| case_guardian_set | Versões do conjunto de guardiões de um caso |
+| case_guardian_member | Membros de cada versão do conjunto |
+| policy_version | Catálogo de regras por código, versão e vigência, global |
+| opinion | Parecer por claim, revisões, digest de contexto e resultado |
+| representation | Vínculo versionado claim/representante, retirada por nova versão |
+| dispute | Contestação e resolução, vinculadas ao caso |
+| contest_window | Prazo por claim/parecer, contexto e invalidação |
+| approval | Escolha e revisão institucional, destino, janela e contexto |
+| quote | Cotação exata por approval/claim, valores, prazo, termos/preço e destino |
+| quote_authorization | Autorização humana independente da cotação exata |
+| product_terms | Termos versionados globais, moeda, carência, penalidade |
+| price_version | Preço versionado por posição |
 | account | Conta e ativo por workspace, abertura e saldo |
-| settlement_order | Ordem unica por claim e chave idempotente por ator |
-| ledger_batch | Lote unico por ordem |
-| ledger_entry | Lancamentos por lote/conta/ativo |
-| audit_event | Cadeia de eventos por workspace e sequencia, fatos e hashes |
+| settlement_order | Ordem única por claim e chave idempotente por ator |
+| ledger_batch | Lote único por ordem |
+| ledger_entry | Lançamentos por lote/conta/ativo |
+| audit_event | Cadeia de eventos por workspace e sequência, fatos e hashes |
 | audit_checkpoint | Compromisso de auditoria opcional por workspace |
-| audit_anchor_outbox | Fila de publicacao/recibo da ancora local, lease e falhas |
+| audit_anchor_outbox | Fila de publicação/recibo da âncora local, lease e falhas |
 | document_issuer | Emissor ECDSA persistente isolado por workspace |
-| actor_contact | Contatos ficticios, principal e caixa de demonstracao |
-| contact_attempt | Tentativas de notificacao e recuperacao de contato |
+| actor_contact | Contatos fictícios, principal e caixa de demonstração |
+| contact_attempt | Tentativas de notificação e recuperação de contato |
 | document_act | Ato assinado, evento de auditoria, recurso e snapshot |
-| document_pdf | Bytes registrados e digest, ligados ao ato ou evidencia; amostra publica isolada |
-| schema_migration | Controle de versoes aplicadas |
+| document_pdf | Bytes registrados e digest, ligados ao ato ou evidência; amostra pública isolada |
+| schema_migration | Controle de versões aplicadas |
 
-A view audit_anchor_summary oferece projecao estreita da ancora, sem conceder acesso ao worker ao conjunto de dados patrimoniais. A tabela policy_version e product_terms sao catalogos globais; schema_migration e metadado. A amostra publica de document_pdf tem codigo reservado, sem workspace. Demais registros de negocio sao isolados por workspace. O DDL gerado abaixo lista as definicoes encontradas.
+A view audit_anchor_summary oferece projeção estreita da âncora, sem conceder acesso ao worker ao conjunto de dados patrimoniais. A tabela policy_version e product_terms são catálogos globais; schema_migration é metadado. A amostra pública de document_pdf tem código reservado, sem workspace. Demais registros de negócio são isolados por workspace. O DDL gerado abaixo lista as definições encontradas.
 
-## Relacoes principais (logicas, nao todas as FKs)
+## Relações principais (lógicas, não todas as FKs)
 
 ```mermaid
 erDiagram
@@ -86,26 +86,26 @@ erDiagram
 
 | Invariante | Controle e fonte |
 | --- | --- |
-| Isolamento | FKs compostas workspace/id, sessao e filtros de leitura/comando. Nao e RLS; runtime compartilha banco. |
-| Registro | Versoes unicas, uma instrucao vigente, distribuicao 10000 basis points e tres guardioes distintos; Domain Registry e migration 001. |
-| Sucessao | Caso unico por posicao; claim referencia alocacao da instrucao capturada; revisoes de contexto invalidam votos/provas/pareceres aplicaveis. 002-003,010,012. |
-| Quorum | 2 de 3 membros vigentes e zero contestacoes; nao autoriza pagamento. 010 e handlers de sucessao. |
-| Decisao | Parecer versionado guarda hashes de entrada/politica e fundamentos assinados no ato; evidencia nova pode invalidar opiniao sem reescrever ato historico. |
-| Financeiro | Cotas e centavos inteiros; bruto=liquido+taxa; ordem unica por claim; conservacao por ativo, saldo nao negativo e lancamentos exatos conferidos no commit. 004,006-007,011-012,016-018. |
-| Destino | DIRECT adulto elegivel; SUPERVISED segregado por representacao vigente e provas; sem destino arbitrario. 012,016-018. |
-| Atomicidade | Lock por workspace e revalidacao de contexto; ordem/lote/lancamentos/recibo/evento no mesmo commit; rollback integral em erro. |
-| Auditoria | Sequencia/hash encadeado, fatos canonicos, head; runtime sem reescrita arbitraria; nao prova contra DBA comprometido. |
-| Documentos | Emissor persistente por workspace; prova sintetica assinada, revisao independente e contexto; ato nao reconstruido de estado atual. 019-022. |
-| PDF | code unico; bytes 100-131072, digest hex 64; origem exclusiva ato/evidencia ou amostra publica; indice digest/workspace; cascade da fonte. 023-025. |
-| Retencao | Expiracao de workspace/sessao e purge por manutencao; preservar lease de ancora; sem dados reais. 008,015 e incrementos de FK. |
+| Isolamento | FKs compostas workspace/id, sessão e filtros de leitura/comando. Não e RLS; runtime compartilha banco. |
+| Registro | Versões únicas, uma instrução vigente, distribuição 10000 basis points e três guardiões distintos; Domain Registry e migration 001. |
+| Sucessão | Caso único por posição; claim referencia a alocação da instrução capturada; revisões de contexto invalidam votos/provas/pareceres aplicáveis. 002-003,010,012. |
+| Quórum | 2 de 3 membros vigentes e zero contestações; não autoriza pagamento. 010 e handlers de sucessão. |
+| Decisão | Parecer versionado guarda hashes de entrada/política e fundamentos assinados no ato; evidência nova pode invalidar opinião sem reescrever ato histórico. |
+| Financeiro | Cotas e centavos inteiros; bruto=líquido+taxa; ordem única por claim; conservação por ativo, saldo não negativo e lançamentos exatos conferidos no commit. 004,006-007,011-012,016-018. |
+| Destino | DIRECT adulto elegível; SUPERVISED segregado por representação vigente e provas; sem destino arbitrário. 012,016-018. |
+| Atomicidade | Lock por workspace e revalidação de contexto; ordem/lote/lançamentos/recibo/evento no mesmo commit; rollback integral em erro. |
+| Auditoria | Sequência/hash encadeado, fatos canônicos, head; runtime sem reescrita arbitrária; não prova contra DBA comprometido. |
+| Documentos | Emissor persistente por workspace; prova sintética assinada, revisão independente e contexto; ato não reconstruído de estado atual. 019-022. |
+| PDF | code único; bytes 100-131072, digest hex 64; origem exclusiva ato/evidência ou amostra pública; índice digest/workspace; cascade da fonte. 023-025. |
+| Retenção | Expiração de workspace/sessão e purge por manutenção; preservar lease de âncora; sem dados reais. 008,015 e incrementos de FK. |
 
-## Evolucao e operacao
+## Evolução e operação
 
-- 001-004: nucleo; 005 privilegios; 006-008 integridade/funding/manutencao; 009 Solaris; 010-012 guardioes, autorizacao e representacao; 013-015 ancora/retencao; 016-018 exatidao/conciliacao/guard relacional; 019-022 documentos/emissor/gate/atos; 023-025 PDFs.
-- Papeis de banco: runtime, manutencao e ancora distintos; scripts db/runtime-role.sql, maintenance-role.sql, anchor-role.sql. A API nao publica blockchain; worker so usa a porta da ancora.
-- Dossie e uma projecao autorizada, nao tabela ou workflow independente. Nao duplicar dados historicos para a interface.
-- A instalacao limpa e replay 001-022 foram validados historicamente; schema 025 exige reexecucao no candidato. Nao inferir numero de tabelas em banco ativo apenas pelo DDL.
-- Referencias: [arquitetura](ARCHITECTURE_CURRENT.md), [seguranca V5](BACKEND_SECURITY_V5.md), [representacao](SUPERVISED_REPRESENTATION_V1.md), [PDF](PDF_VERIFICATION_V1.md), [dossie](SUCCESSION_DOSSIER_V1.md).
+- 001-004: núcleo; 005 privilégios; 006-008 integridade/funding/manutenção; 009 Solaris; 010-012 guardiões, autorização e representação; 013-015 âncora/retenção; 016-018 exatidão/conciliação/guard relacional; 019-022 documentos/emissor/gate/atos; 023-025 PDFs.
+- Papéis de banco: runtime, manutenção e âncora distintos; scripts db/runtime-role.sql, maintenance-role.sql, anchor-role.sql. A API não pública blockchain; worker só usa a porta da âncora.
+- Dossiê e uma projeção autorizada, não tabela ou workflow independente. Não duplicar dados historicos para a interface.
+- A instalação limpa e replay 001-022 foram validados historicamente; schema 025 exige reexecucao no candidato. Não inferir numero de tabelas em banco ativo apenas pelo DDL.
+- Referências: [arquitetura](ARCHITECTURE_CURRENT.md), [segurança V5](ENGINEERING_CONTRACT.md), [representação](ENGINEERING_CONTRACT.md), [PDF](DOCUMENT_INTEGRITY.md), [dossiê](DOCUMENT_INTEGRITY.md).
 
 ## Catalogo gerado automaticamente
 

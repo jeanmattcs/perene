@@ -1,6 +1,6 @@
 # Arquitetura vigente
 
-Baseline de código: `0eacefa`. Schema exigido pela readiness: **025**. Escopo: simulador D-6 médio. Esta síntese substitui o estado inicial desatualizado; o [registro histórico](ARCHITECTURE_CURRENT_HISTORICAL.md) continua preservado.
+Arquitetura do protótipo Perene. O serviço utiliza PostgreSQL com schema **025**.
 
 ## Componentes
 
@@ -51,7 +51,7 @@ flowchart TD
 - Confirmações de duas pessoas de confiança não são autorização financeira. A execução exige cotação vigente e controles independentes.
 - Ledger e auditoria são registrados na transação da operação; falhas revertem a movimentação. Valores em unidades inteiras de centavos e cotas, não float monetário.
 - Runtime restrito; papéis de manutenção e âncora separados. Segredos e dados locais ignorados pelo Git.
-- Sessão fictícia, proteção CSRF, limitação de requisições, telemetria sanitizada e readiness de schema. Quota de criação: 12 tokens, reposição 1/min; demais limites conforme [histórico de segurança](BACKEND_SECURITY_V6.md) e [BUILD_STATUS](BUILD_STATUS.md).
+- Sessão fictícia, proteção CSRF, limitação de requisições, telemetria sanitizada e readiness de schema. Quota de criação: 12 tokens, reposição de um token por minuto.
 
 ## Documentos e PDF
 
@@ -83,17 +83,14 @@ O ato estruturado é assinado com ECDSA P-256 e ligado ao evento de auditoria. P
 | 019–022 | Evidência assinada, emissor, gate documental, atos e contatos |
 | 023–025 | PDF registrado, vínculo com evidência e busca por digest |
 
-## Contratos vigentes e rastreabilidade
+## Referências
 
-- [Contrato de engenharia](ENGINEERING_CONTRACT.md): projeções de estado, composição das políticas, decisões consolidadas e ameaças.
+- [Regras de engenharia](ENGINEERING_CONTRACT.md): decisões, estados, invariantes e ameaças.
+- [API](API_CONTRACT.md): contratos HTTP e autorização.
+- [Modelo de dados](DATA_MODEL.md): entidades, relacionamentos e migrations.
+- [Integridade documental](DOCUMENT_INTEGRITY.md): assinatura, PDF registrado e dossiê.
+- [Implantação](DEPLOYMENT.md): topologia de execução e operação.
 
-- [Contrato da API](API_CONTRACT.md): rotas, papeis, DTOs principais, respostas e erros.
-- [Modelo de dados schema 025](DATA_MODEL.md): entidades, relacoes, invariantes, migrations e papeis do banco.
-- [Rastreabilidade D-6](EDICT_TRACEABILITY.md) e [plano de entrega](FINAL_DELIVERY_PLAN.md): requisito, evidencia e aceite.
-- Diagramas V4 anteriores sao historicos; os diagramas desta sintese e do modelo de dados representam o contrato atual. A revisao documental nao altera a arquitetura nem certifica runtime.
+## Limites
 
-## Decisões, limites e aprofundamento
-
-[ADRs e trade-offs V4](ARCHITECTURE_REVIEW_V4.md) · [Algoritmos V3](ALGORITHMS_ARCHITECTURE_V3.md) · [Diagramas históricos V4](ARCHITECTURE_DIAGRAMS_V4.md) · [Segurança V5](BACKEND_SECURITY_V5.md) · [Segurança V6](BACKEND_SECURITY_V6.md) · [Contratos documentais](PDF_VERIFICATION_V1.md) · [Dossiê](SUCCESSION_DOSSIER_V1.md).
-
-Não há prova contra DBA comprometido, autenticação institucional real, validação de documentos governamentais, auditoria externa ou ambiente financeiro de produção. Laboratório TLS e backup/restore foram testados em baseline anterior; não confundir com deploy atual. Não adicionar microserviços ou reescrever o backend apenas para apresentação.
+O protótipo não oferece garantia contra comprometimento do administrador do banco, autenticação institucional real ou validação de documentos governamentais. A infraestrutura HTTPS foi exercitada em laboratório local, sem implantação pública.

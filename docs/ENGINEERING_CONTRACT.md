@@ -29,7 +29,7 @@ Evidência: PENDING → APPROVED ou REJECTED por revisor autorizado e distinto d
 
 Fonte: [JurisdictionPolicy.cs](../src/Perene.Domain/JurisdictionPolicy.cs), [PolicyEndpoints.cs](../src/Perene.Api/Endpoints/PolicyEndpoints.cs), migrations [003](../db/003_policy.sql) e [009](../db/009_solaris.sql).
 
-- A estrutura está fixada em AST (Aster), as jurisdições de beneficiários são AST, MER (Meridian) e SOL (Solaris). O país do titular não está modelado explicitamente no seed. Não confundir país de estrutura com residência da família. A explicitação das duas origens é requisito de aceite pendente; não alterar regras para satisfazer apenas uma narrativa.
+- A estrutura está fixada em AST (Aster), as jurisdições de beneficiários são AST, MER (Meridian) e SOL (Solaris). O país do titular não está modelado explicitamente no seed. Não confundir país de estrutura com residência da família. A origem dos titulares ainda não possui representação explícita no modelo.
 - Selecionar a versão de política efetiva por jurisdição na data de avaliação (policyAsOf, ou evento quando não fornecida); união de provas requeridas, interseção de ações permitidas, maior prazo e restrição mais forte. Jurisdição desconhecida retorna REVIEW_REQUIRED. Idade é calculada na data do evento; menor com supervisão exige provas de vínculo e conta supervisionada. Destino REPRESENTATIVE sem supervisão não tem execução no MVP.
 - Uma negativa da regra ou falta de prova não pode ser convertida em elegibilidade pelo navegador. O parecer registra versão, digest e fundamento. A substituição de política/evidência ou representação exige revalidação.
 
@@ -52,20 +52,20 @@ A escolha pode ser registrada durante a janela; a revisão institucional exige s
 
 | Decisão | Motivação / alternativa descartada | Consequência e fonte |
 | --- | --- | --- |
-| Monólito modular, PostgreSQL e lock por workspace | Evitar consistência distribuída e orquestração prematura | Serializa comandos do mesmo workspace; [algoritmos](ALGORITHMS_ARCHITECTURE_V3.md) |
+| Monólito modular, PostgreSQL e lock por workspace | Evitar consistência distribuída e orquestração prematura | Serializa comandos do mesmo workspace; regras de domínio |
 | Regras puras e I/O nos adaptadores | Testabilidade e previsibilidade; evitar regra duplicada na UI | Domain/Application independentes de HTTP/Npgsql; ainda há SQL em handlers |
 | Política declarativa versionada | Evitar código por país e decisão opaca | Novos países por configuração controlada; sem painel de regras |
-| Inteiros, ledger e constraints relacionais | Evitar float monetário e dupla execução | Exatidão, reconciliação, rollback; [segurança V5](BACKEND_SECURITY_V5.md) |
-| Quatro olhos e consentimento | Evitar que confirmação de óbito ou revisão vire pagamento | Autorização financeira exata e distinta; [autorização](HUMAN_AUTHORIZATION_V1.md) |
-| Representação versionada | Evitar reaproveitar poderes antigos ou crédito pessoal ao representante | Conta segregada; novas provas; [representação](SUPERVISED_REPRESENTATION_V1.md) |
-| Emissor por workspace e atos assinados no commit | Evitar reconstrução de fatos a partir do estado atual | Dependência do DB/emissor; sem PKI oficial; [cartório](CARTORIO_PRODUCT_V1.md) |
-| PDF registrado por bytes, dossiê como projeção | Separar integridade de validade e evitar workflow duplicado | SHA-256 no navegador, acesso contextual, histórico imutável; [PDF](PDF_VERIFICATION_V1.md) e [dossiê](SUCCESSION_DOSSIER_V1.md) |
+| Inteiros, ledger e constraints relacionais | Evitar float monetário e dupla execução | Exatidão, reconciliação, rollback; controles relacionais |
+| Quatro olhos e consentimento | Evitar que confirmação de óbito ou revisão vire pagamento | Autorização financeira exata e distinta; separação de funções |
+| Representação versionada | Evitar reaproveitar poderes antigos ou crédito pessoal ao representante | Conta segregada; novas provas; vínculo versionado |
+| Emissor por workspace e atos assinados no commit | Evitar reconstrução de fatos a partir do estado atual | Dependência do DB/emissor; sem PKI oficial; [cartório](DOCUMENT_INTEGRITY.md) |
+| PDF registrado por bytes, dossiê como projeção | Separar integridade de validade e evitar workflow duplicado | SHA-256 no navegador, acesso contextual, histórico imutável; [integridade documental](DOCUMENT_INTEGRITY.md) |
 | Âncora local opcional | Evitar dependência de rede, gás e carteira na demo | Não transfere ativos nem oferece prova pública; [âncora](ANCHOR_INTEGRATION_V1.md) |
-| Telemetria sanitizada, readiness e liveness distintos | Evitar vazamento e encaminhar tráfego a instância não pronta | [segurança V6](BACKEND_SECURITY_V6.md); readiness não verifica todo o schema |
+| Telemetria sanitizada, readiness e liveness distintos | Evitar vazamento e encaminhar tráfego a instância não pronta | readiness verifica o marcador e o acesso ao banco |
 | Sessão e personagens fictícios | Permitir avaliação sem cadastro ou KYC | Não é IAM institucional; nenhuma informação real deve ser inserida |
-| Jornada única e dicas opcionais | Evitar segundo workflow e aprovações automáticas | Mesmas regras para modo guiado/livre; [jornada](USER_JOURNEY_V1.md) |
+| Jornada única e dicas opcionais | Evitar segundo workflow e aprovações automáticas | Mesmas regras para modo guiado/livre; [jornada](PRODUCT.md) |
 
-As referências históricas preservam IDs de ADR, alternativas, testes e baselines. Não criar microserviços ou expandir o escopo somente para elevar a percepção de engenharia.
+O registro de decisões anteriores permanece no histórico Git.
 
 ## Matriz de ameaças e controles
 
@@ -83,8 +83,8 @@ As referências históricas preservam IDs de ADR, alternativas, testes e baselin
 | Dependência externa indisponível | Núcleo independente de EVM; liveness/readiness; backup | anchor_offline.py, readiness.ps1, delivery_smoke.py; alta disponibilidade não demonstrada |
 | Dependência/licença incompatível | Lockfiles e gate de inventário | license_inventory.py; licenças internas de imagens e escopo formal pendentes |
 
-Os nomes de scripts são referências a evidências anteriores ou testes a repetir, não resultados novos. Testes de segurança só no ambiente próprio autorizado. Consulte [matriz de certificação](CERTIFICATION_MATRIX.md) e [plano](FINAL_DELIVERY_PLAN.md) para aceite.
+Os scripts identificam os mecanismos de verificação disponíveis. Os resultados observados estão em [validação técnica](RELEASE_READINESS.md).
 
 ## Manutenção do contrato
 
-Alterar o código que implementa uma regra exige atualizar este resumo somente se o contrato mudar, atualizar o documento específico, adicionar teste positivo/negativo e, quando aplicável, concorrência/rollback. Registrar resultado, versão e escopo em BUILD_STATUS. Não modificar evidência histórica para esconder divergência.
+Alterar o código que implementa uma regra exige atualizar este resumo somente se o contrato mudar, atualizar o documento específico, adicionar teste positivo/negativo e, quando aplicável, concorrência/rollback. Registrar o resultado, a versão e o escopo da validação em RELEASE_READINESS.md.
