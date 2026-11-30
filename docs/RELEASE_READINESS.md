@@ -35,7 +35,7 @@ Não atribua os resultados a commits posteriores sem reexecutar. Logs e capturas
 - [ ] Reexecutar regressão integral no candidato final, incluindo migrations 025 e build Release.
 - [ ] Verificar UI de recebimento supervisionado e dossiê concluído.
 - [ ] Piloto humano real e registro de observações.
-- [ ] Resolver axe-core 4.10.3/MPL-2.0: obter confirma??o escrita de que ferramenta dev/test est? fora do escopo do item 13.5 ou substituir/remover; revisar demais licen?as, admissibilidade, cess?o, declara??o de IA e segredos.
+- [ ] Resolver o escopo das ferramentas copyleft: axe-core MPL-2.0 (dev/test) e compilador Solidity GPLv3 (externo, teste da ?ncora); obter confirma??o escrita de que est?o fora do item 13.5 ou remover/substituir; revisar Foundry/Anvil e demais licen?as.
 - [ ] Autorizar e publicar repositório e demo HTTPS; conferir links em aba anônima.
 - [ ] Publicar apresentação externa (vídeo ou slides), confirmar requisitos e prazo oficiais.
 - [ ] Submeter na plataforma e verificar confirmação de envio.

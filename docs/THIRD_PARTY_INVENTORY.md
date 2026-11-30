@@ -123,3 +123,7 @@ axe-core 4.10.3 declara MPL-2.0 (copyleft) e consta como depend?ncia exclusivame
 Npgsql 10.0.0: licença PostgreSQL, conforme inventário anterior; confirmar metadados e avisos dos transitivos .NET. Docker images, PostgreSQL, Caddy, SDK .NET, Node, Python, navegador, compilador Solidity e Anvil exigem revisão de escopo e termos. O uso de ferramentas de desenvolvimento está descrito na [declaração de uso de IA](SUBMISSION_KIT.md#declaração-de-uso-de-ia). PDFium/Pillow foram ferramentas locais de inspeção, não dependências do produto.
 
 Nenhuma licença final do projeto foi escolhida, nem cessão ou admissibilidade confirmada. Não publicar antes da revisão autorizada. Não foi executada uma nova varredura de vulnerabilidades nesta revisão documental.
+
+## Ferramentas opcionais de build e teste
+
+O compilador Solidity ? instalado externamente para o teste opcional da ?ncora local; n?o ? incorporado ao runtime nem ao reposit?rio. A documenta??o do contrato registra que o compilador subjacente declara GPLv3. Foundry/Anvil tamb?m s?o ferramentas externas e a revis?o de suas licen?as/transitivos permanece pendente. Como o item 13.5 veda componentes sob licen?a copyleft sem explicitar exce??o para ferramentas externas de build/teste, confirmar esse escopo por escrito com a GLINA ou retirar o fluxo opcional da entrega p?blica. N?o tratar ferramentas externas como depend?ncias do produto, mas declar?-las no invent?rio de desenvolvimento.
