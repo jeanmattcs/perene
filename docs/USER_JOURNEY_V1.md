@@ -1,5 +1,7 @@
 # Simplificação da jornada — V1 (29/11/2026)
 
+> Registro da simplificação de 29/11, não resultado de piloto humano. O roteiro atual está em [produto](PRODUCT.md) e [plano de entrega](FINAL_DELIVERY_PLAN.md).
+
 ## Pesquisa de referências
 Pesquisa nas páginas públicas dos projetos, não teste integral de todos os protótipos:
 - After Me (Chainlink Spring 2021): https://devpost.com/software/after-me-jxwl3s — a descrição começa pela criação da vontade, herdeiros, patrimônio e prazo. A página detalhada não abriu na consulta; análise limitada ao resultado indexado.

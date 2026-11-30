@@ -107,3 +107,19 @@ Piloto humano local possível após a última regressão/browser concluírem. N�
 ## Backend V5
 
 38/38 suites, 32/32 domain/application checks, 20/20 historical replay. New suites exact_settlement_db, account_reconciliation, live_settlement_db, payload_privacy; schema 018 fresh/replay and HTTPS laboratory restore passed. See BACKEND_SECURITY_V5.md and BUILD_STATUS.md for scope and limits.
+
+## Estado do candidato schema 025 (30/11/2026)
+
+A matriz T01-T46 e os incrementos acima permanecem evidencias historicas; nao transformar PASS anterior em PASS do candidato. O runner atual tests/certify.ps1 e a fonte da lista de suites. O runner atual declara 43 suítes (contagem estática; não executadas nesta revisão). A última regressão integral registrada é 41/41 em schema 022; os testes PDF/dossie posteriores sao dirigidos e sobrepostos. A nova verificacao de acessibilidade usa fixtures proprias Playwright, nao equivale a axe.
+
+| Gate atual | Estado | Evidencia necessaria |
+| --- | --- | --- |
+| Fresh/replay ate 025 | Pendente | Banco descartavel, readiness, logs |
+| Regressao integral | Pendente | Todas as suites do runner, baseline, contagem e exit code |
+| Checks Domain/Application | Reexecutar/registrar | Resultado e commit candidato |
+| UI Almeida e Duarte | Evidencia anterior parcial | A com dossie final; B com bloqueio e outra sessao supervisionada integral |
+| Auditoria de UI atual | Fixtures passaram; app pendente | Execucao browser-ui-audit e verificacao manual |
+| Licencas declaradas | Gate aprovado | Inventario reproduzivel; escopo externo ressalvado |
+| Validacao humana e demo publica | Pendente | Observacoes reais e teste anonimo |
+
+Ver [rastreabilidade](EDICT_TRACEABILITY.md), [plano de entrega](FINAL_DELIVERY_PLAN.md) e [estado vigente](RELEASE_READINESS.md). Nenhuma certificacao de runtime foi executada nesta revisao documental.

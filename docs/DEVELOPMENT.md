@@ -14,6 +14,7 @@ contracts/               Contrato EVM e instruções locais
 tests/                   Checks de domínio e suítes de integração
 deploy/                  Laboratório Linux/TLS, backup e retenção
 docs/                    Documentação e evidências
+scripts/                 Verificações de documentação e manutenção do catálogo
 ```
 
 ## Iniciar
@@ -55,12 +56,15 @@ node browser-unified.mjs A guided
 node browser-unified.mjs B free
 node browser-inbox.mjs
 node browser-cartorio.mjs
+node accessibility-checks.test.mjs
 node browser-ui-audit.mjs
 node browser-guide-rate.mjs
 node browser-ui-recovery.mjs
 ```
 
 Execute em sequência para evitar quotas compartilhadas. Os testes de navegador não representam pessoas reais. Resultados históricos em [BUILD_STATUS](BUILD_STATUS.md); escopo e pendências em [RELEASE_READINESS](RELEASE_READINESS.md).
+
+O teste atual de acessibilidade usa verificacoes estruturais proprias via Playwright, sem axe-core; nao equivale a WCAG integral. O inventario e os avisos sao verificados por `python tests/license_inventory.py` apos restore locked e npm ci.
 
 ## Operação e entrega
 
@@ -71,3 +75,22 @@ Execute em sequência para evitar quotas compartilhadas. Os testes de navegador 
 - Não exponha 5080/55432, não publique .env, *.local, dumps, builds, dados de teste ou local-data. O laboratório usa CA local, não certificado público.
 
 Antes de publicar, revise licença, declaração de IA, dados, segredos, configuração HTTPS e links. Nenhum ambiente público está autorizado/configurado no repositório local.
+
+## Manter contratos em sincronia
+
+Ao alterar rotas ou migrations, revise [API](API_CONTRACT.md) e [modelo de dados](DATA_MODEL.md) antes de executar:
+
+    python scripts/documentation_inventory.py --write
+    python scripts/documentation_inventory.py
+
+O gate compara as rotas literais e objetos CREATE TABLE com as tabelas manuais, gera referencias ao codigo e checa links relativos e fences. Nao substitui testes de contrato, SQL ou revisao de semantica; o script exige atualizacao deliberada do limite 025 ao criar nova migration. Atualize a [rastreabilidade](EDICT_TRACEABILITY.md) e [plano vigente](FINAL_DELIVERY_PLAN.md) se mudar escopo ou criterios de aceite.
+
+## Sequência de fechamento do candidato
+
+1. Confira o Git e os arquivos locais sem imprimir segredos. A documentação e o código devem corresponder ao mesmo checkout. Não publique arquivos ignorados nem artefatos de teste.
+2. Na raiz, execute `python scripts/documentation_inventory.py`, `git diff --check` e a verificação de licenças depois de instalar as dependências bloqueadas. Não usar --write para encobrir divergências sem revisão.
+3. Com Docker ativo e dados exclusivamente fictícios, use o setup local descrito acima. O teste `tests/readiness.ps1` usa banco descartável e porta 5081; não substitui a validação da instalação limpa/replay das migrations 001–025.
+4. Execute a regressão de domínio e o runner de integração (43 suítes declaradas na revisão de 30/11). Registre a contagem realmente executada e o resultado por suíte. A porta 5080 deve pertencer ao executável conhecido; o runner pode reiniciá-lo.
+5. Execute os testes de navegador descritos acima e os cenários do [plano final](FINAL_DELIVERY_PLAN.md). O teste de representação anterior usa setup parcial por API; não o confundir com jornada integral do usuário. Revise manualmente contraste, ordem de foco e conteúdo da demo.
+6. Gere o pacote Release com `publish-local.ps1`. Para reproduzir HTTPS local, siga [laboratório](DELIVERY_LAB_V1.md); o ambiente público precisa de domínio, TLS válido, configurações próprias e aprovação do titular. Não testar carga, falhas ou manutenção destrutiva contra a demo pública sem autorização.
+7. Atualize [resultados](BUILD_STATUS.md) e [gates](RELEASE_READINESS.md). Anote versão Git, schema, comando, resultado, logs locais, limites e regressões não executadas. A publicação e a submissão são etapas separadas.

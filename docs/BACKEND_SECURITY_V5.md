@@ -1,4 +1,6 @@
 # Backend security V5 — Perene
+
+> Incremento histórico de segurança (schema 018). Para regras atuais, consulte [contrato de engenharia](ENGINEERING_CONTRACT.md) e [arquitetura vigente](ARCHITECTURE_CURRENT.md).
 28/11/2026 | Base e41c31d | Schema 018 | Simulador D06. Nenhuma alteração de frontend nesta rodada.
 
 ## 1. Fronteiras e responsabilidades

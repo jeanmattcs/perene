@@ -30,12 +30,21 @@ O [mapa R01–R16 anterior](RELEASE_READINESS_HISTORICAL.md) e a [matriz T01–T
 
 Não atribua os resultados a commits posteriores sem reexecutar. Logs e capturas são locais e ignorados pelo Git; os scripts de reprodução estão no repositório. Sem participantes humanos até o último registro.
 
+## Continuidade
+
+[Rastreabilidade D-6](EDICT_TRACEABILITY.md) e [plano definitivo](FINAL_DELIVERY_PLAN.md) consolidam requisitos, evidencias e criterios de aceite. [Contrato API](API_CONTRACT.md) e [modelo 025](DATA_MODEL.md) foram conferidos estaticamente. Nao houve nova regressao integrada nesta revisao. Pacote Release da rodada de licenciamento observado com notices de hash identico ao original; o Docker estava indisponivel na ultima verificacao.
+
 ## Gates antes da submissão
 
+- [x] Consolidar contratos e rastreabilidade do candidato, incluindo [regras e ameaças](ENGINEERING_CONTRACT.md). Verificação estática; a regressão abaixo permanece obrigatória no plano interno.
+
 - [ ] Reexecutar regressão integral no candidato final, incluindo migrations 025 e build Release.
+- [ ] Explicitar pais de origem ficticio de cada familia/titular e verificar a apresentacao.
 - [ ] Verificar UI de recebimento supervisionado e dossiê concluído.
 - [ ] Piloto humano real e registro de observações.
-- [ ] Resolver o escopo das ferramentas copyleft: axe-core MPL-2.0 (dev/test) e compilador Solidity GPLv3 (externo, teste da ?ncora); obter confirma??o escrita de que est?o fora do item 13.5 ou remover/substituir; revisar Foundry/Anvil e demais licen?as.
+- [x] Remover axe-core da arvore ativa e revisar inventario de dependencias bloqueadas; gate tecnico aprovado.
+- [ ] Registrar risco residual dos itens 9.5/13.5: escopo de ferramentas historicas/externas e imagens nao confirmado pela organizacao. Decisao do participante: continuar sem enviar email. Nao tratar como aprovacao formal; ver [inventario](THIRD_PARTY_INVENTORY.md).
+- [ ] Auditar historico Git, segredos, conduta, build e candidato final.
 - [ ] Autorizar e publicar repositório e demo HTTPS; conferir links em aba anônima.
 - [ ] Publicar apresentação externa (vídeo ou slides), confirmar requisitos e prazo oficiais.
 - [ ] Submeter na plataforma e verificar confirmação de envio.

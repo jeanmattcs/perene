@@ -1,5 +1,7 @@
 ﻿# Dossiê sucessório verificável — V1 (29/11/2026)
 
+> Registro do incremento de 29/11; o aceite do candidato atual está em [estado de entrega](RELEASE_READINESS.md).
+
 ## Finalidade de produto
 O D-6 exige histórico do cadastro, comunicação do evento, verificação do beneficiário, parecer fundamentado de múltiplas jurisdições, portabilidade/resgate e auditoria. O documento é evidência de uma decisão e não a decisão em si. O dossiê reúne os registros autorizados por finalidade, no próprio produto. O PDF pode transportar a evidência para fora do sistema, mas o download não é necessário para avaliar a demo (edital 9.2-A).
 

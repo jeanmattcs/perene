@@ -83,6 +83,15 @@ O ato estruturado é assinado com ECDSA P-256 e ligado ao evento de auditoria. P
 | 019–022 | Evidência assinada, emissor, gate documental, atos e contatos |
 | 023–025 | PDF registrado, vínculo com evidência e busca por digest |
 
+## Contratos vigentes e rastreabilidade
+
+- [Contrato de engenharia](ENGINEERING_CONTRACT.md): projeções de estado, composição das políticas, decisões consolidadas e ameaças.
+
+- [Contrato da API](API_CONTRACT.md): rotas, papeis, DTOs principais, respostas e erros.
+- [Modelo de dados schema 025](DATA_MODEL.md): entidades, relacoes, invariantes, migrations e papeis do banco.
+- [Rastreabilidade D-6](EDICT_TRACEABILITY.md) e [plano de entrega](FINAL_DELIVERY_PLAN.md): requisito, evidencia e aceite.
+- Diagramas V4 anteriores sao historicos; os diagramas desta sintese e do modelo de dados representam o contrato atual. A revisao documental nao altera a arquitetura nem certifica runtime.
+
 ## Decisões, limites e aprofundamento
 
 [ADRs e trade-offs V4](ARCHITECTURE_REVIEW_V4.md) · [Algoritmos V3](ALGORITHMS_ARCHITECTURE_V3.md) · [Diagramas históricos V4](ARCHITECTURE_DIAGRAMS_V4.md) · [Segurança V5](BACKEND_SECURITY_V5.md) · [Segurança V6](BACKEND_SECURITY_V6.md) · [Contratos documentais](PDF_VERIFICATION_V1.md) · [Dossiê](SUCCESSION_DOSSIER_V1.md).

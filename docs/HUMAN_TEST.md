@@ -1,6 +1,6 @@
 # Protocolo de validação humana — pendente
 
-Objetivo: verificar se pessoas compreendem o valor, os próximos passos e os impedimentos sem ajuda. Não confundir Playwright/axe-core com validação humana. O roteiro anterior permanece [preservado](HUMAN_TEST_HISTORICAL.md).
+Objetivo: verificar se pessoas compreendem o valor, os próximos passos e os impedimentos sem ajuda. Não confundir Playwright e as verificações automatizadas de acessibilidade (axe-core em rodadas históricas; verificações próprias na versão atual) com validação humana. O roteiro anterior permanece [preservado](HUMAN_TEST_HISTORICAL.md).
 
 ## Método
 

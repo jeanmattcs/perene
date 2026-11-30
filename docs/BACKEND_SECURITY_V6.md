@@ -1,5 +1,7 @@
 ﻿# Backend security V6 — operational boundaries
 
+> Incremento histórico de segurança (schema 018). Os contratos vigentes e riscos residuais estão em [contrato de engenharia](ENGINEERING_CONTRACT.md).
+
 Baseline 832b507; schema 018 remains unchanged. No frontend or business contract changes. This increment covers the simulator's application logging, readiness and context reads.
 
 ## ADR A18 — sanitized telemetry instead of framework request logs

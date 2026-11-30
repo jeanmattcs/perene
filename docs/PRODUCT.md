@@ -51,3 +51,7 @@ D-6 médio: registro, comunicação, verificação fictícia, regras de múltipl
 - [PDF registrado](PDF_VERIFICATION_V1.md)
 - [Dossiê e fundamentos](SUCCESSION_DOSSIER_V1.md)
 - [Piloto de compreensão ainda pendente](HUMAN_TEST.md)
+
+## Aceite e paises ficticios
+
+Aster, Meridian e Solaris são jurisdições fictícias dos cenários. A estrutura está fixada em AST (Aster) no motor; isso não identifica o país de origem do titular. O seed associa Clara a AST, Miguel e Lia a MER e Theo a SOL; a origem dos titulares não está explicitamente modelada no seed observado. Antes da entrega, tornar explícita a origem fictícia de cada família na jornada e verificar a coerência com as regras da estrutura e beneficiários. Não alegar que essa alteração já foi implementada. Ver [rastreabilidade](EDICT_TRACEABILITY.md).

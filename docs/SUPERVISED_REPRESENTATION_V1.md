@@ -1,4 +1,6 @@
 # Perene — representação supervisionada (R12 / H08)
+
+> Contrato implementado no baseline de 28/11; a jornada integral atual ainda requer regressão. Consulte [estado de entrega](RELEASE_READINESS.md).
 28/11/2026. Evolução sobre 60d923f. Cenário inteiramente fictício; não constitui comprovação de tutela, capacidade civil, KYC ou custódia real. O registro de vínculo não é autorização financeira.
 ## Contrato implementado
 Lia, menor na data do evento, MER + estrutura AST. A reivindicação fictícia pode ser iniciada pela própria beneficiária; a identidade e documentos são revisados. Depois do início da reivindicação, o assessor registra o vínculo de representação com fixture explícita. O servidor cria ator REPRESENTATIVE distinto, id de representação e versão monotônica por claim. O representante apresenta REPRESENTATION e SUPERVISED_ACCOUNT; somente operador documental independente revisa, e provas antigas de outra representação não contam. A API não permite que a beneficiária apresente essas provas especiais nem que o representante atue em claim alheia. Não existe destinação arbitrária recebida do frontend. Não há validação externa de documentos.

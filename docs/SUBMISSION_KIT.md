@@ -35,5 +35,9 @@ Texto de referência para o campo oficial do item 9.2(vii). Antes de submeter, o
 - [ ] Submissao na aba Meu projeto, confirmar selo Projeto enviado e prazo oficial.
 - [ ] Piloto humano: registrar resultados reais, sem inventar participantes; nao e substituido pelo browser automatizado.
 
+## Referencias de engenharia e revisao
+
+[Rastreabilidade D-6](EDICT_TRACEABILITY.md) distingue requisitos eliminatorios, nivel medio, extensoes e limites. [Plano definitivo](FINAL_DELIVERY_PLAN.md) define aceite. O participante optou por nao enviar consulta formal de licenciamento; manter declaracao de terceiros e risco residual documentados, sem presumir aprovacao da organizacao. Nao exigir instalacao, download, cadastro ou blockchain do avaliador. Piloto humano e medida de validacao, nao item eliminatorio expresso do 9.2-A.
+
 ## Criticos antes de publicar
 Nao ha remote Git configurado neste repositorio local. Nao publicar outro projeto, usar conta/infraestrutura de terceiros, nem colocar arquivos .env, *.local, local-data, dumps ou chaves no repositorio. Repositorio e host devem ser escolhidos/autorizados pelo participante. Laboratorio 127.0.0.1:5443 nao e endereco publico. Confirmar edital revisado 27/11 e eventuais comunicados oficiais.

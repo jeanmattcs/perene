@@ -108,3 +108,15 @@ Pesquisa de cinco referências de hackathons e fluxo por perfil; sem mudanças d
 
 ## Revisão documental — 30/11/2026
 Baseline funcional 0eacefa preservado. README, índice, produto, arquitetura, execução, entrega e protocolo humano consolidados; snapshots históricos preservados e identificados. Inventário frontend atualizado a partir do lockfile: 107 entradas, incluindo axe-core MPL-2.0 dev-only. Checagem de 39 arquivos Markdown sem links relativos quebrados ou fences desequilibradas. Nenhuma alteração de código, schema ou nova execução de testes de aplicação nesta rodada. Licenciamento e publicação continuam pendentes.
+
+## 30/11/2026 - licenciamento e inventario
+
+Removido axe-core 4.10.3 dos manifestos e teste ativo. Playwright com verificacoes estruturais proprias: fixtures positiva/negativa passaram, sem prometer equivalencia WCAG. Inventario reproduzivel: npm 106 entradas (32 runtime, 74 dev, 56 instaladas), seis lockfiles .NET com tres pacotes unicos; metadados e hashes locais validados, avisos preservados. Ferramentas EVM externas nao integradas ao build/demo padrao; confirmacao de escopo do edital e inventario interno das imagens permanecem pendentes. Resultados historicos anteriores nao foram alterados.
+
+## 30/11/2026 - consolidacao de contratos e plano final
+
+Revisao estatica do checkout local: 44 rotas literais (incluindo livez/healthz), 37 CREATE TABLE incluindo schema_migration, 1 CREATE VIEW, 25 migrations. Criados contratos API e dados, rastreabilidade D-6, plano de entrega e script de sincronizacao documental. Atualizados indices, arquitetura vigente, produto, certificacao, readiness, kit e desenvolvimento. Nenhuma alteracao de codigo de negocio, schema ou nova execucao integrada nesta rodada. Historicos preservados; cobertura estatica nao e verificacao semantica dos contratos nem introspeccao do banco.
+
+## 30/11/2026 — revisão final de coerência documental
+
+Consolidados estados de caso/claim, motor jurisdicional, decisões vigentes e ameaças em ENGINEERING_CONTRACT.md. Identificada estrutura AST fixa no motor e ausência de país explícito do titular no seed; preservado como pendência de produto. Runner declara 43 suítes; não confundir com regressão histórica 41/41. Documentos de incrementos anteriores rotulados para distinguir propostas, evidências e contrato atual. Nenhuma alteração de regras de negócio, migrations ou nova certificação integrada nesta rodada.

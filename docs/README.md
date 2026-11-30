@@ -10,6 +10,11 @@ Revisão: 30/11/2026. Baseline funcional: 0eacefa. Os documentos de síntese des
 | --- | --- |
 | [PRODUCT.md](PRODUCT.md) | Proposta de valor, papéis, jornadas e escopo vigente |
 | [ARCHITECTURE_CURRENT.md](ARCHITECTURE_CURRENT.md) | Arquitetura vigente, diagramas e fronteiras |
+| [ENGINEERING_CONTRACT.md](ENGINEERING_CONTRACT.md) | Estados, regras, decisões vigentes e matriz de ameaças |
+| [API_CONTRACT.md](API_CONTRACT.md) | Rotas, entradas, respostas, autorizacao e erros |
+| [DATA_MODEL.md](DATA_MODEL.md) | Schema 025, entidades, relacoes e invariantes |
+| [EDICT_TRACEABILITY.md](EDICT_TRACEABILITY.md) | Rastreabilidade D-6 e gates do edital |
+| [FINAL_DELIVERY_PLAN.md](FINAL_DELIVERY_PLAN.md) | Plano vigente, prioridades e criterios de aceite |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | Setup, scripts e reprodução |
 | [RELEASE_READINESS.md](RELEASE_READINESS.md) | Estado atual, evidências e gates de entrega |
 | [SUBMISSION_KIT.md](SUBMISSION_KIT.md) | Roteiro de apresentação e checklist |
@@ -41,6 +46,7 @@ Revisão: 30/11/2026. Baseline funcional: 0eacefa. Os documentos de síntese des
 | [JURY_RED_TEAM_V1.md](JURY_RED_TEAM_V1.md) | Achados adversariais e roteiro histórico |
 | [ENGINEERING_AUDIT_V2.md](ENGINEERING_AUDIT_V2.md) | Riscos e auditoria de baseline anterior |
 | [THIRD_PARTY_INVENTORY.md](THIRD_PARTY_INVENTORY.md) | Inventário de dependências declaradas |
+| [LOCKED_DEPENDENCIES.md](LOCKED_DEPENDENCIES.md) | Inventario gerado de todos os lockfiles |
 
 ## Histórico de arquitetura e produto — não usar como instrução atual
 

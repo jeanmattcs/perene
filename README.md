@@ -78,4 +78,8 @@ Para reproduzir testes e usar o laboratório HTTPS, consulte [execução e valid
 
 O uso de IA no desenvolvimento, incluindo geração e revisão de código, está descrito na [declaração de desenvolvimento](docs/SUBMISSION_KIT.md#declaração-de-uso-de-ia). O inventário de terceiros está em [THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md).
 
-Não publique segredos, dados locais ou credenciais. A Perene não incorpora Episyne ou Nayatsu. Não há integração financeira real, IAM institucional, implantação pública ou âncora em testnet pública nesta versão. Não há licença de distribuição final definida no repositório; a escolha depende de autorização do titular e das condições do edital.
+Não publique segredos, dados locais ou credenciais. Não há integração financeira real, IAM institucional, implantação pública ou âncora em testnet pública nesta versão. Não há licença de distribuição final definida no repositório; a escolha depende de autorização do titular e das condições do edital.
+
+### Continuidade da engenharia
+
+[Contrato de engenharia](docs/ENGINEERING_CONTRACT.md) | [Contrato API](docs/API_CONTRACT.md) | [Modelo de dados 025](docs/DATA_MODEL.md) | [Rastreabilidade D-6](docs/EDICT_TRACEABILITY.md) | [Plano de entrega](docs/FINAL_DELIVERY_PLAN.md). Consulte estes documentos e o indice vigente antes de alterar regras, rotas ou migrations.

@@ -1,4 +1,6 @@
 # Perene — validação humana e autorização financeira
+
+> Registro evolutivo: as primeiras seções são a proposta de 28/11, não o comportamento atual. A migração 011 implementou a autorização independente, e 012 acrescentou representação supervisionada. Consulte a seção de implementação, o [contrato vigente](ENGINEERING_CONTRACT.md) e a [API](API_CONTRACT.md).
 28/11/2026 | Revisão do código ff1d5af | Proposta de reforço, não implementação.
 Fonte: catálogo oficial D06, pp. 16–18, exige verificação, parecer fundamentado, confirmações e distinção entre o que cabe à tecnologia e à lei/processo humano. Documentos e regras fictícios; nenhuma liberação de dinheiro real.
 
