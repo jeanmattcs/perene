@@ -1,4 +1,7 @@
 # Perene — revisão adversarial da banca e da equipe
+
+> Evidência datada: os resultados abaixo pertencem aos baselines indicados. Consulte [estado de entrega](RELEASE_READINESS.md) para a síntese atual.
+
 28/11/2026 | Revisão após baseline db89cc1. Não é nota oficial, auditoria independente, certificação jurídica ou validação humana.
 Fontes reabertas: Edital nº 01/2026 revisado, pp. 4–6 (9.2-A, 9.3–9.6, 10 e 13), pp. 10 e 12–13 (Anexos I–III); catálogo desafios-v3 pp. 16–18 D06 e pp. 25–27 D09. O edital prevalece. Critérios: Impacto, Criatividade, Validação, Relevância e Apresentação, cada 0–20; médias de Validação e Relevância >=12; +10 condicional ao check-in da composição definitiva, não conta para mínimo. Demo e repo públicos, pitch <=3 min ou slides, todos links sem login/cadastro/download/configuração até resultado, conduta em todos materiais e selo Projeto enviado são gate. Prazo 04/12/2026 23h59 Brasília, meta interna 18h. Nenhuma nota ou classificação garantida.
 ## Achados e plano de mitigação

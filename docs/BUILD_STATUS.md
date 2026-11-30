@@ -1,5 +1,7 @@
 # Execução observada — 28/11/2026
 
+> Evidência datada: os resultados abaixo pertencem aos baselines indicados. Consulte [estado de entrega](RELEASE_READINESS.md) para a síntese atual.
+
 SDK 10.0.404 e runtime ASP.NET Core 10.0.15; Docker 29.7.2; PostgreSQL 17.11; build C# 0 avisos/0 erros; 12/12 domain checks; 7/7 HTTP checks; Vite 7.2.2, JS 200.59kB (gzip 63.44kB), CSS 3.80kB (gzip 1.38kB). 8 tabelas no banco. Concorrência 201/409 em publicação simultânea, versão 3 e uma versão ativa; auditoria 3 eventos verificada. Teste de entrega de SPA não comprova interação de navegador. O C: oscilou abaixo de 1 GB livre; SDK parcial criado nesta sessão foi removido e instalado no D:. Código, cache e dados no D:. Não fazer limpeza de outros projetos. Nenhum teste de liquidação ou ancoragem executado. P0 incompleto, não publicado, sem confirmação de admissibilidade e auditoria completa de licenças.
 
 
@@ -103,3 +105,6 @@ Central de documentos, dossiê por etapa, fundamentos históricos assinados no p
 
 ## Simplificação da jornada V1
 Pesquisa de cinco referências de hackathons e fluxo por perfil; sem mudanças de backend. Build aprovado, A guiado e B livre concluídos nos cenários testados, inbox, audit 21 estados, 429 e 503 aprovados. Ver USER_JOURNEY_V1.md para limites e versões.
+
+## Revisão documental — 30/11/2026
+Baseline funcional 0eacefa preservado. README, índice, produto, arquitetura, execução, entrega e protocolo humano consolidados; snapshots históricos preservados e identificados. Inventário frontend atualizado a partir do lockfile: 107 entradas, incluindo axe-core MPL-2.0 dev-only. Checagem de 39 arquivos Markdown sem links relativos quebrados ou fences desequilibradas. Nenhuma alteração de código, schema ou nova execução de testes de aplicação nesta rodada. Licenciamento e publicação continuam pendentes.

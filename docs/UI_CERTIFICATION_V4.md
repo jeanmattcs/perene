@@ -1,4 +1,6 @@
-﻿# Certificação da interface V4 — 28/11/2026
+# Certificação da interface V4 — 28/11/2026
+
+> Evidência datada: os resultados abaixo pertencem aos baselines indicados. Consulte [estado de entrega](RELEASE_READINESS.md) para a síntese atual.
 
 Escopo: versão NHS App adaptada à Perene, sem alteração do backend. Testes reais em Edge Chromium, Playwright e axe-core 4.10.3 (dependência de desenvolvimento). Não equivale à certificação formal de conformidade WCAG nem ao teste humano.
 

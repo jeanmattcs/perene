@@ -1,4 +1,7 @@
 # Perene — contrato da demo, pitch e avaliação
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 28/11/2026 | Proposta, não deploy realizado.
 Fontes primárias: Edital_Hacklab_Glina_2026.pdf (revisão 27/11), itens 9.1–9.6, 10.1–10.3, 13, Anexos I–III pp. 3–6, 10, 12–13; desafios-v3.pdf D06 pp. 16–18. O edital prevalece. Desenvolvimento 28/11 09h–04/12 23h59 BRT; avaliação online 5–7/12; resultado 7/12. Meta interna 04/12 18h, não prazo oficial.
 ## Como será avaliado

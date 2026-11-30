@@ -1,4 +1,6 @@
-﻿# Experiência livre — Perene V3
+# Experiência livre — Perene V3
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
 
 A jornada da banca permanece disponível na página inicial, mas não substitui uma interface livre utilizável. A visão geral é orientada ao estado retornado pela API e ao personagem autorizado. Caso encerrado mostra recebimento concluído, valores/cotas reais do simulador, comprovantes e etapas; contestação explica o bloqueio. Identidade pendente, documentos, convite e autorização apontam para a seção correspondente. Não inferir dados que a API não disponibilizou.
 

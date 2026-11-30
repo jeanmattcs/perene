@@ -1,4 +1,7 @@
 # Perene — plano executável P0 residual / P1
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 28/11/2026 | Base 0c39bd5 | Especificação, não implementação.
 Manter R01–R16 e invariantes I1–I10; não ampliar para outro desafio. Prioridade: entrega válida e usável D06. Não depender de testnet, mercado, serviços pagos ou IA no runtime. A documentação histórica de 27/11 permanece preservada, admissibilidade pendente; esta revisão foi produzida durante a janela oficial. Todas as estimativas são prioridades/metas, não compromissos de execução futura.
 

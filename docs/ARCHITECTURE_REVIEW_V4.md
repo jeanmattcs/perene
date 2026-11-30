@@ -1,4 +1,7 @@
 # Perene — revisão de arquitetura e decisões V4
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 Data: 28/11/2026 | Baseline f2f2e55 | Arquitetura implementada após migration 014.
 Este documento consolida as decisões que a banca técnica pode questionar. Fontes internas: código, migrations, ALGORITHMS_ARCHITECTURE_V3, HUMAN_AUTHORIZATION_V1, SUPERVISED_REPRESENTATION_V1, ANCHOR_INTEGRATION_V1, JURY_RED_TEAM_V1. Diagramas: ARCHITECTURE_DIAGRAMS_V4.md. Resultados: BUILD_STATUS.md. Não confundir com arquitetura de produção financeira.
 

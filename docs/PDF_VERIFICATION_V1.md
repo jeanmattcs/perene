@@ -1,4 +1,6 @@
-﻿# Verificação de PDF registrado — 29/11/2026
+# Verificação de PDF registrado — 29/11/2026
+
+> Registro da implementação na data indicada; os incrementos posteriores constam em [documentação vigente](README.md).
 
 ## Fluxo real
 A página /?view=verify aceita um arquivo PDF escolhido pelo avaliador, com limite local de 10 MiB. O código é opcional: busca por hash exato reconhece originais renomeados; quando o código consta no nome, é preenchido automaticamente. Um código conhecido permite distinguir cópia diferente de arquivo desconhecido. O navegador calcula SHA-256 dos bytes e envia apenas código e digest. Não há upload de conteúdo ao servidor, OCR, interpretação de PDF externo ou alteração de dados patrimoniais. O arquivo escolhido não é renderizado nem executado pela aplicação. A verificação pública possui dois PDFs reais baixáveis; o original é persistido e o alterado não recebe um novo registro. Um jurado pode usar um editor independente.

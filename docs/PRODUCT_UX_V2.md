@@ -1,4 +1,7 @@
 # Perene — contrato de produto, UI/UX e arquitetura de informação
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 28/11/2026 | Base técnica 0c39bd5 | Proposta de implementação, não UI já entregue.
 Complementa DESIGN.md e UX_REFINEMENT.md históricos; em caso de divergência prevalecem edital, REQUIREMENTS R01–R16, invariantes de DOMAIN e este refinamento para apresentação. Não altera autorização do domínio.
 

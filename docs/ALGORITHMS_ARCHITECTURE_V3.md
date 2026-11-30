@@ -1,4 +1,7 @@
 # Perene — decisões algorítmicas e arquitetura de implementação V3
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 28/11/2026 | Base documental 242b6b6; evolução incremental sobre 0c39bd5.
 Status: contrato técnico com implementação local de Preflight, catálogo SOL, substituição de guardiões e primitivas de verificação de compromisso; consultar BUILD_STATUS.md para resultados realmente executados. Não declarar P1 concluído. Sem IA no runtime, sem dinheiro real, sem mainnet. R01–R16 e I1–I10 permanecem.
 

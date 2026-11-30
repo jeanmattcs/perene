@@ -1,4 +1,7 @@
 # Perene — auditoria de engenharia e segurança, gate de evolução
+
+> Evidência datada: os resultados abaixo pertencem aos baselines indicados. Consulte [estado de entrega](RELEASE_READINESS.md) para a síntese atual.
+
 28/11/2026 | Baseline 0c39bd5 (Git local, árvore limpa antes desta documentação). API localhost:5080 health 200 conferido nesta rodada. Auditoria documental e revisão de arquitetura baseada em código e evidências anteriores; não nova execução completa, pentest independente ou garantia de produção.
 
 ## Estado observado e arquitetura vigente

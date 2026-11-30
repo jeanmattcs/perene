@@ -1,4 +1,7 @@
 # Perene — laboratório de entrega V1
+
+> Registro da implementação na data indicada; os incrementos posteriores constam em [documentação vigente](README.md).
+
 28/11/2026 | Baseline b5a88ed. Ambiente local isolado, não URL de submissão nem produção financeira.
 
 ## Topologia e limites

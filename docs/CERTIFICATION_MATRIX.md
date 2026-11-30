@@ -1,4 +1,7 @@
 # Matriz de evidência — gate técnico para piloto local
+
+> Evidência datada: os resultados abaixo pertencem aos baselines indicados. Consulte [estado de entrega](RELEASE_READINESS.md) para a síntese atual.
+
 Data 28/11/2026. Base normativa: notas DOMAIN/VALIDATION/ENGINEERING anteriores preservadas; implementação .NET durante janela. Não é certificação independente, garantia de segurança universal ou confirmação da organização. O gate de submissão pública e o piloto humano são separados.
 
 ## Resultados medidos

@@ -1,4 +1,6 @@
-﻿# Experiência da banca — Perene V2
+# Experiência da banca — Perene V2
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
 
 ## Decisão de produto
 O público primário da entrega do hackathon é a banca, não um titular real. A página inicial (/) e /?view=demo apresentam o problema, os dois casos fictícios, a proposta de valor e o que testar. A jornada guiada é a ação principal; o modo livre e as evidências técnicas são caminhos secundários. Nenhum cadastro, documento real ou instalação é necessário no ambiente hospedado.

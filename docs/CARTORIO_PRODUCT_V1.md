@@ -1,5 +1,7 @@
 # Cartorio digital - produto V1 (28/11/2026)
 
+> Registro da implementação na data indicada; os incrementos posteriores constam em [documentação vigente](README.md).
+
 ## Contrato de entrega
 Perene e um simulador D-6, nao um cartorio legal. As familias Almeida e Duarte e as jurisdicoes Aster, Meridian e Solaris sao ficticias. O Anexo I do edital revisado em 27/11, desafio D-6 (nivel medio), pede cadastro/alteracao historica dos beneficiarios, comunicacao, verificacao, regras de multiplas jurisdicoes com parecer justificado, portabilidade ou resgate, auditoria e duas familias de paises diferentes. O mercado secundario e testnet do D-9 nao sao requisitos do D-6 medio. O catalogo v3 tem extensoes; nao alegar nivel dificil completo. A entrega publica e a declaracao de IA/licencas seguem gates separados.
 

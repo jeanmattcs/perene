@@ -1,4 +1,6 @@
-﻿# Direção de interface — Perene V4
+# Direção de interface — Perene V4
+
+> Registro da implementação na data indicada; os incrementos posteriores constam em [documentação vigente](README.md).
 
 Referência principal de produto real: NHS App, não um dashboard genérico de fintech.
 - https://design-system.nhsapp.service.nhs.uk/patterns/hub-page/

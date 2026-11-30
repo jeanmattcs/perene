@@ -1,4 +1,7 @@
 # Perene — diagramas da arquitetura implementada
+
+> Documento histórico de um baseline anterior. Para o estado vigente, consulte [o índice](README.md) e [a arquitetura atual](ARCHITECTURE_CURRENT.md).
+
 Data: 28/11/2026. Escopo: simulador D06 local, schema 014, .NET 10, React, PostgreSQL, EVM local. Diagramas Mermaid editáveis no Git. Linhas contínuas representam dependências implementadas; tracejadas indicam futuro ou dependência externa. Não representam produção financeira ou Sepolia publicada.
 
 ## 1. C4 — contexto
