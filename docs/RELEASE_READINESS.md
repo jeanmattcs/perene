@@ -45,8 +45,9 @@ Não atribua os resultados a commits posteriores sem reexecutar. Logs e capturas
 - [x] Remover axe-core da arvore ativa e revisar inventario de dependencias bloqueadas; gate tecnico aprovado.
 - [ ] Registrar risco residual dos itens 9.5/13.5: escopo de ferramentas historicas/externas e imagens nao confirmado pela organizacao. Decisao do participante: continuar sem enviar email. Nao tratar como aprovacao formal; ver [inventario](THIRD_PARTY_INVENTORY.md).
 - [ ] Auditar historico Git, segredos, conduta, build e candidato final.
-- [ ] Autorizar e publicar repositório e demo HTTPS; conferir links em aba anônima.
+- [x] Publicar repositório autorizado em [GitHub](https://github.com/jeanmattcs/perene), branch main.
+- [ ] Publicar demo HTTPS e conferir todos os links anonimamente na versão de submissão.
 - [ ] Publicar apresentação externa (vídeo ou slides), confirmar requisitos e prazo oficiais.
 - [ ] Submeter na plataforma e verificar confirmação de envio.
 
-Consulte [kit de submissão](SUBMISSION_KIT.md). Não há remote Git configurado, deploy público, pitch publicado ou submissão confirmada. O laboratório local não atende ao gate público. Não alegar certificação de segurança, acessibilidade, conformidade legal ou nível difícil completo.
+Consulte [kit de submissão](SUBMISSION_KIT.md). O repositório público está publicado; não há deploy público, pitch publicado ou submissão confirmada. O laboratório local não atende ao gate público. Não alegar certificação de segurança, acessibilidade, conformidade legal ou nível difícil completo.

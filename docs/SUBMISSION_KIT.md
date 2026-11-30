@@ -26,7 +26,7 @@ Texto de referência para o campo oficial do item 9.2(vii). Antes de submeter, o
 
 ## Checklist eliminatorio (edital 9.2/9.2-A)
 - [ ] Nome e resumo preenchidos.
-- [ ] Repositorio publico do codigo autorizado, sem segredos/dados locais; inventario/licencas revisados.
+- [x] Repositorio publico autorizado: https://github.com/jeanmattcs/perene (main). Inventario revisado; varredura heuristica de segredos sem credenciais identificadas. Revalidar o commit de submissao.
 - [ ] Link publico da demo HTTPS, funcional sem registro, login, download ou instalacao.
 - [ ] Link publico do video pitch de ate 3 min ou slides; produzir e publicar a apresentacao separadamente da aplicacao.
 - [ ] Todos os links testados em aba anonima, disponiveis ate divulgacao do resultado.
@@ -40,4 +40,4 @@ Texto de referência para o campo oficial do item 9.2(vii). Antes de submeter, o
 [Rastreabilidade D-6](EDICT_TRACEABILITY.md) distingue requisitos eliminatorios, nivel medio, extensoes e limites. [Plano definitivo](FINAL_DELIVERY_PLAN.md) define aceite. O participante optou por nao enviar consulta formal de licenciamento; manter declaracao de terceiros e risco residual documentados, sem presumir aprovacao da organizacao. Nao exigir instalacao, download, cadastro ou blockchain do avaliador. Piloto humano e medida de validacao, nao item eliminatorio expresso do 9.2-A.
 
 ## Criticos antes de publicar
-Nao ha remote Git configurado neste repositorio local. Nao publicar outro projeto, usar conta/infraestrutura de terceiros, nem colocar arquivos .env, *.local, local-data, dumps ou chaves no repositorio. Repositorio e host devem ser escolhidos/autorizados pelo participante. Laboratorio 127.0.0.1:5443 nao e endereco publico. Confirmar edital revisado 27/11 e eventuais comunicados oficiais.
+Remote origin configurado para https://github.com/jeanmattcs/perene.git. O primeiro push foi concluido em 30/11/2026. Nao publicar outro projeto, usar conta/infraestrutura de terceiros, nem colocar arquivos .env, *.local, local-data, dumps ou chaves no repositorio. Repositorio e host devem ser escolhidos/autorizados pelo participante. Laboratorio 127.0.0.1:5443 nao e endereco publico. Confirmar edital revisado 27/11 e eventuais comunicados oficiais.

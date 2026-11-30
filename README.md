@@ -8,7 +8,7 @@ A Perene é um protótipo de cartório digital para continuidade patrimonial, de
 
 ## Experimente o produto
 
-Ambiente de desenvolvimento: [http://localhost:5080/](http://localhost:5080/). Funciona somente no computador que executa o projeto. **A publicação pública da demonstração e do repositório ainda está pendente.**
+Ambiente de desenvolvimento: [http://localhost:5080/](http://localhost:5080/). Funciona somente no computador que executa o projeto. **Código-fonte público:** [GitHub](https://github.com/jeanmattcs/perene). A demonstração pública ainda está pendente.
 
 Escolha uma família e clique em **Começar**. As dicas são opcionais: ambos os modos utilizam o mesmo produto, sem aprovação automática. Troque de personagem para experimentar as responsabilidades de cada participante.
 

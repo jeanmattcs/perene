@@ -120,3 +120,7 @@ Revisao estatica do checkout local: 44 rotas literais (incluindo livez/healthz),
 ## 30/11/2026 — revisão final de coerência documental
 
 Consolidados estados de caso/claim, motor jurisdicional, decisões vigentes e ameaças em ENGINEERING_CONTRACT.md. Identificada estrutura AST fixa no motor e ausência de país explícito do titular no seed; preservado como pendência de produto. Runner declara 43 suítes; não confundir com regressão histórica 41/41. Documentos de incrementos anteriores rotulados para distinguir propostas, evidências e contrato atual. Nenhuma alteração de regras de negócio, migrations ou nova certificação integrada nesta rodada.
+
+## 30/11/2026 — publicação inicial do código
+
+Repositório público autorizado https://github.com/jeanmattcs/perene, branch main. Primeiro push confirmado em c404990 (inclui 95d5acd). Gates estáticos de documentação e licenças aprovados. Varredura heurística prévia de 622 blobs históricos e 255 arquivos atuais sem credenciais reais identificadas; seis alertas revisados como referências a variáveis PostgreSQL. Não equivale a auditoria exaustiva. Demo pública, regressão final e submissão permanecem pendentes.

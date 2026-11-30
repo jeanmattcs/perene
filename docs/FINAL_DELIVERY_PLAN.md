@@ -16,7 +16,7 @@ Revisao 30/11/2026. Prazo oficial 04/12/2026 23h59 (Brasilia), meta interna 03/1
 
 | ID | Trabalho | Aceite e evidencia |
 | --- | --- | --- |
-| P0-06 | Repositorio publico | Destino autorizado, remote correto, commit candidato, README e docs legiveis em anonimo |
+| P0-06 | Repositorio publico | Repositorio inicial publicado em https://github.com/jeanmattcs/perene; validar commit candidato e acesso anonimo na entrega final |
 | P0-07 | Deploy HTTPS | Host autorizado e independente; segredos fora do repo, banco privado, readiness, TLS valido, proxy e logs limitados, TTL/purge, backup/restore; sem EVM externo necessario |
 | P0-08 | Demo publica | Testar de rede/contexto externo anonimo, sem login, conta, download ou setup; familias A/B e exemplo PDF; concorrencia 1/5/10 sessoes, isolamento, taxa e recuperacao; confirmar disponibilidade ate resultado |
 | P0-09 | Apresentacao e plataforma | Slides publicos ou video <=3 min; testar todos links anonimamente; declarar IA e terceiros, dados ficticios, limites; revisar conduta e titularidade; preencher todos campos, confirmar selo Projeto enviado antes do prazo |

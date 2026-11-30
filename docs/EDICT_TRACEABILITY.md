@@ -35,7 +35,7 @@ Revisao 30/11/2026. Referencias: Edital no 01/2026 revisado em 27/11, Anexo I p.
 | ID | Exigencia | Aceite verificavel | Estado |
 | --- | --- | --- | --- |
 | E01 | 9.2 nome/resumo/detalhes | Campos preenchidos com texto do kit e limites | Texto preparado; plataforma nao confirmada |
-| E02 | 9.2-A(a) repositorio publico | URL abre fonte em navegador anonimo, commit final identificado | Pendente, sem remote observado |
+| E02 | 9.2-A(a) repositorio publico | URL abre fonte em navegador anonimo, commit final identificado | Publicado em [GitHub](https://github.com/jeanmattcs/perene); commit de submissão final ainda pendente |
 | E03 | 9.2-A(a,d) demo sem cadastro/login/setup/download | URL HTTPS, dois cenarios, comprovantes no navegador, sem dados pessoais | Funcional localmente; publicacao e teste externo pendentes |
 | E04 | 9.2-A(b) pitch ou slides | Link publico, video ate 3 minutos ou slides | Roteiro pronto; artefato publico pendente |
 | E05 | 9.2-A(c) links | Testar anonimamente e manter ate resultado | Pendente |
