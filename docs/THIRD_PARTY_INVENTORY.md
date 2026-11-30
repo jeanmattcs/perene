@@ -116,7 +116,7 @@ Snapshot de frontend/package-lock.json, revisão documental 30/11/2026. Metadado
 
 ## Atenção para o edital
 
-axe-core 4.10.3 declara MPL-2.0 e consta como dependência exclusivamente de desenvolvimento. Não confundir sua presença no lockfile com incorporação no bundle de produção. Verificar expressamente a compatibilidade e o escopo das exigências do edital antes da submissão; não assumir aprovação nem remover atribuições ou avisos de licença.
+axe-core 4.10.3 declara MPL-2.0 (copyleft) e consta como depend?ncia exclusivamente de desenvolvimento, usada pela auditoria automatizada de UI. N?o ? incorporada ao bundle de produ??o. O item 13.5 do edital veda componentes sob licen?a copyleft e n?o explicita uma exce??o para ferramentas de teste. Portanto, trate como bloqueio de publica??o at? obter confirma??o escrita da GLINA de que ferramentas exclusivamente dev/test est?o fora do escopo, ou substituir/remover axe-core. N?o assumir aprova??o nem remover atribui??es ou avisos de licen?a.
 
 ## Backend e ferramentas
 
