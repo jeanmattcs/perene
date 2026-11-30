@@ -76,6 +76,6 @@ Para reproduzir testes e usar o laboratório HTTPS, consulte [execução e valid
 
 ## Transparência
 
-Ferramentas de IA generativa auxiliaram pesquisa, especificação, implementação, documentação e testes. Nenhum modelo ou serviço de IA é usado pelo produto em execução. A declaração oficial, admissibilidade e licenciamento precisam ser confirmados pelo participante. O inventário de terceiros está em [THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md).
+O uso de IA no desenvolvimento, incluindo geração e revisão de código, está descrito na [declaração de desenvolvimento](docs/SUBMISSION_KIT.md#declaração-de-uso-de-ia). O inventário de terceiros está em [THIRD_PARTY_INVENTORY.md](docs/THIRD_PARTY_INVENTORY.md).
 
 Não publique segredos, dados locais ou credenciais. A Perene não incorpora Episyne ou Nayatsu. Não há integração financeira real, IAM institucional, implantação pública ou âncora em testnet pública nesta versão. Não há licença de distribuição final definida no repositório; a escolha depende de autorização do titular e das condições do edital.

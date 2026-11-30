@@ -18,8 +18,11 @@ A apresentacao deve ser publicada separadamente da aplicacao. A pagina interna d
 ## Detalhes do projeto (base para o campo oficial)
 Tecnologia: .NET 10/C#, PostgreSQL 17, React/TypeScript/Vite, Docker Linux/Caddy no laboratorio de entrega. Monolito modular e worker de ancora EVM local opcional. Regras puras e declarativas, isolamento por workspace, revisao humana, quatro olhos, ledger e auditoria atomica. Documentos ficticios assinados ECDSA P-256, SHA-256 e verificados com WebCrypto. Consulte [README](../README.md), [produto](PRODUCT.md), [arquitetura](ARCHITECTURE_CURRENT.md), [estado de entrega](RELEASE_READINESS.md) e [inventario](THIRD_PARTY_INVENTORY.md). Testes automatizados nao equivalem a auditoria externa ou validacao humana.
 
-## Declaracao de IA - revisar pelo participante
-ChatGPT e ferramentas de IA generativa foram utilizados para pesquisa, planejamento, arquitetura, implementacao, revisao de codigo, documentacao e testes. O produto nao executa modelos de IA e nao usa servico de IA no runtime. O participante deve confirmar ferramentas efetivamente usadas, titularidade, termos aplicaveis e possibilidade de cessao/licenciamento conforme edital. Nao declarar que IA nao foi usada.
+## Declaração de uso de IA
+
+O desenvolvimento da Perene contou com assistência do ChatGPT, inclusive na geração, implementação e revisão de código, além do apoio à pesquisa, às decisões de arquitetura, à documentação e aos testes. A aplicação não utiliza modelos ou serviços de IA em execução.
+
+Texto de referência para o campo oficial do item 9.2(vii). Antes de submeter, o participante deve confirmar se houve outras ferramentas, complementar a declaração quando necessário e revisar os termos de uso, titularidade e condições de cessão/licenciamento aplicáveis (itens 9.4 e 13 do edital).
 
 ## Checklist eliminatorio (edital 9.2/9.2-A)
 - [ ] Nome e resumo preenchidos.

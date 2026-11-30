@@ -120,6 +120,6 @@ axe-core 4.10.3 declara MPL-2.0 e consta como dependência exclusivamente de des
 
 ## Backend e ferramentas
 
-Npgsql 10.0.0: licença PostgreSQL, conforme inventário anterior; confirmar metadados e avisos dos transitivos .NET. Docker images, PostgreSQL, Caddy, SDK .NET, Node, Python, navegador, compilador Solidity e Anvil exigem revisão de escopo e termos. Ferramentas de IA generativa foram utilizadas no desenvolvimento, não no runtime. PDFium/Pillow foram ferramentas locais de inspeção, não dependências do produto.
+Npgsql 10.0.0: licença PostgreSQL, conforme inventário anterior; confirmar metadados e avisos dos transitivos .NET. Docker images, PostgreSQL, Caddy, SDK .NET, Node, Python, navegador, compilador Solidity e Anvil exigem revisão de escopo e termos. O uso de ferramentas de desenvolvimento está descrito na [declaração de uso de IA](SUBMISSION_KIT.md#declaração-de-uso-de-ia). PDFium/Pillow foram ferramentas locais de inspeção, não dependências do produto.
 
 Nenhuma licença final do projeto foi escolhida, nem cessão ou admissibilidade confirmada. Não publicar antes da revisão autorizada. Não foi executada uma nova varredura de vulnerabilidades nesta revisão documental.
