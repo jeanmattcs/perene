@@ -168,16 +168,16 @@ export default function SettlementPanel({
         </p>
       </details>
       {data.revoked ? (
-        <p className="error">
+        <p className="alert alert-error">
           Instrução revogada. Operações já concluídas permanecem no histórico.
         </p>
       ) : data.contests > 0 ? (
-        <p className="error">
+        <p className="alert alert-error">
           Caso bloqueado por contestação. Nenhuma saída pendente pode ser executada.
         </p>
       ) : null}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
@@ -269,7 +269,7 @@ export default function SettlementPanel({
           <div className="history" key={row.claimId}>
             <strong>{name(row.beneficiaryId)}</strong>
             {row.receipt ? (
-              <div className="success">
+              <div className="alert alert-success">
                 <b>Comprovante de {title(row.receipt.action)}</b>
                 <p>{row.receipt.units.toLocaleString('pt-BR')} cotas</p>
                 {row.receipt.action === 'REDEMPTION' && (
@@ -443,7 +443,7 @@ export default function SettlementPanel({
                       </p>
                       {role === 'FINANCIAL_AUTHORIZER' && !quote.authorized && (
                         <button
-                          className="primary"
+                          className="btn-primary"
                           disabled={disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)}
                           onClick={() =>
                             void action(
@@ -458,7 +458,7 @@ export default function SettlementPanel({
                       )}
                       {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') && (
                         <button
-                          className="primary"
+                          className="btn-primary"
                           disabled={
                             disabled ||
                             !quote.authorized ||

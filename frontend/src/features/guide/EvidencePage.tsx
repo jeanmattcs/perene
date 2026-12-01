@@ -21,10 +21,10 @@ export default function EvidencePage() {
   return (
     <>
       <header>
-        <a className="brand" href="/?view=demo">
+        <a className="brand" href="/">
           perene<span>.</span>
         </a>
-        <span className="demo">Evidências de engenharia · dados fictícios</span>
+        <span className="process-demo">Evidências de engenharia · dados fictícios</span>
       </header>
       <main className="guide">
         <section className="guide-hero">

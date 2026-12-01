@@ -318,7 +318,7 @@ export default function ProcessOverview({
           <h2>{next.title}</h2>
           <p>{next.detail}</p>
           {next.section && (
-            <button className="primary" onClick={() => open(next.section!)}>
+            <button className="btn-primary" onClick={() => open(next.section!)}>
               {next.label} <span aria-hidden="true">→</span>
             </button>
           )}

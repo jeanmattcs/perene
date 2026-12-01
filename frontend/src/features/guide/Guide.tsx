@@ -52,8 +52,8 @@ export default function Guide() {
     }
   };
   return (
-    <div className="jury-app">
-      <header className="jury-header">
+    <div className="process-app">
+      <header className="process-header">
         <a className="brand" href="/">
           perene<span>.</span>
         </a>
