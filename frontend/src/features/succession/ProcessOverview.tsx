@@ -102,3 +102,23 @@ export const SectionsNavigator = ({
     </nav>
   );
 };
+
+export default function ProcessOverviewDefault({
+  ctx,
+  view,
+  open,
+  name,
+}: {
+  ctx: import('./types').Context;
+  view: import('./types').View;
+  open: (section: Section) => void;
+  name: (id: string) => string;
+}) {
+  return (
+    <div className="process-section">
+      <h2>Visão geral</h2>
+      <p>Situação do processo: {view.state}</p>
+      <p>Claims: {view.claims?.length ?? 0}</p>
+    </div>
+  );
+}
