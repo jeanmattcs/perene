@@ -1,5 +1,5 @@
 import { useGuidance, GuideToggle } from '../guide/useGuidance';
-import { ContextualGuide } from '../guide/ContextualGuide';
+import ContextualGuide from '../guide/ContextualGuide';
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import SettlementPanel, { type Settlement } from './SettlementPanel';

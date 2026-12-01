@@ -14,7 +14,6 @@ export class ApiError extends Error {
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response;
   try {
-    // O backend espera credentials include para cookies (perene_demo)
     r = await fetch('/api/v1' + path, { credentials: 'include', ...init });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
@@ -90,7 +89,8 @@ export function friendlyError(
       'O serviço está temporariamente indisponível. Tente consultar o processo novamente.',
     INVALID_REQUEST:
       'Não foi possível interpretar os dados enviados. Confira os campos e tente novamente.',
+    INVALID_STATE:
+      'O estado do processo mudou. Atualize a página para carregar o estado atual antes de repetir a ação.',
   };
-
   return recovery[code as keyof typeof recovery] ?? message;
 }

@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { get } from '../../api/client';
-import QRCode from 'qrcode';
+import { ApiError, get } from '../../api/client';
+import PdfVerification from './PdfVerification';
 import { actLabels, actStates, type ActSummary } from './DossierPanel';
 
 type Act = {
-  id: string;
   summary: ActSummary;
   verified: boolean;
   auditMatches: boolean;
@@ -34,7 +33,6 @@ export function ActPage() {
   const id = new URLSearchParams(window.location.search).get('id');
   const [act, setAct] = useState<Act | null>(null);
   const [qr, setQr] = useState<string | null>(null);
-  const [local, setLocal] = useState<boolean | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -47,19 +45,6 @@ export function ActPage() {
       .then(async (d) => {
         if (abort.signal.aborted) return;
         setAct(d);
-        try {
-          const v = await QRCode.toDataURL(d.summary.id, {
-            color: {
-              dark: '#34D399',
-              light: '#0D1117',
-            },
-            width: 200,
-            margin: 2,
-          });
-          setQr(v);
-        } catch (e) {
-          setQr(null);
-        }
       })
       .catch((e) => {
         if (e instanceof ApiError && e.code === 'NOT_FOUND') {
@@ -116,8 +101,12 @@ export function ActPage() {
 
         <div className="process-section">
           <h2>Detalhes Técnicos</h2>
-          <p><strong>Verificado:</strong> {act.verified ? 'Sim' : 'Não'}</p>
-          <p><strong>Correspondência de auditoria:</strong> {act.auditMatches ? 'Sim' : 'Não'}</p>
+          <p>
+            <strong>Verificado:</strong> {act.verified ? 'Sim' : 'Não'}
+          </p>
+          <p>
+            <strong>Correspondência de auditoria:</strong> {act.auditMatches ? 'Sim' : 'Não'}
+          </p>
         </div>
       </div>
     </div>

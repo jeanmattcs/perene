@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { get } from '../../api/client';
 import type { Evidence, View } from './types';
 import { labels } from './labels';
 
 export type ActSummary = {
+  title: ReactNode;
+  description: ReactNode;
   id: string;
   kind: string;
   resourceId: string;
