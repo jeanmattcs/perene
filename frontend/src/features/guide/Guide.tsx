@@ -35,10 +35,11 @@ export default function Guide() {
     setBusy(true);
     setError('');
     try {
-      // Only create the synthetic workspace. No instruction, case, review or settlement is automated.
+      // Cria a sessão sintética no backend. Não automatiza instrução, caso, revisão ou saída.
       await get('/demo/sessions', { scenario });
-      setGuidance(guided);
-      location.assign('/?view=registry');
+      setGuided(guided);
+      // Navega para o registry (tela de registro patrimonial)
+      window.location.assign('/?view=registry');
     } catch (e) {
       if (e instanceof ApiError && e.status === 429)
         setRetryAt(Date.now() + Math.max(1, e.retryAfterSeconds ?? 60) * 1000);
@@ -57,103 +58,101 @@ export default function Guide() {
         <a className="brand" href="/">
           perene<span>.</span>
         </a>
-        <nav aria-label="Navegação da demonstração">
-          <a href="/?view=verify">Verificar documento</a>
-          <a href="/?view=succession">Acompanhar processo</a>
+        <nav aria-label="Navegação principal">
+          <a href="/?view=demo">Início e demonstrações</a>
+          {/* O link de registry aparece após login */ }
         </nav>
-        <span className="jury-badge">Demonstração</span>
+        <GuideToggle enabled={guided} change={setGuided} />
       </header>
-      <main className="jury-main">
-        <section className="service-intro">
-          <h1>Planeje hoje. Proteja quem você ama.</h1>
-          <p className="jury-lead">
-            A Perene ajuda famílias a registrar sua vontade e acompanhar a transmissão do patrimônio
-            com segurança.
-          </p>
-          <p className="service-disclaimer">
-            Ambiente de demonstração. Nenhum documento, dado pessoal ou patrimônio real é
-            necessário.
-          </p>
-        </section>
-        {error && (
-          <div role="alert" className="process-alert">
-            <strong>Não foi possível iniciar</strong>
-            <p>{error}</p>
-            {remaining > 0 && <p>Nova tentativa disponível em {remaining} s.</p>}
-            <a href="/?view=succession">Consultar sessão atual</a>
+      <main className="process-main">
+        {busy && (
+          <div className="process-section text-center">
+            <div className="spinner" style={{
+              width: '40px', height: '40px', margin: '0 auto 16px',
+              border: '3px solid var(--border-border)', borderRadius: '50%',
+              borderTopColor: 'var(--accent)', animation: 'spin 1s ease-in-out infinite'
+            }} />
+            <p>Carregando demonstração...</p>
           </div>
         )}
-        {busy && <p role="status">Criando a família fictícia…</p>}
-        <section className="service-group">
-          <h2>Escolha uma família fictícia</h2>
-          <p>
-            Comece pelo registro da vontade. Depois, experimente como cada pessoa acompanha o
-            processo.
-          </p>
-          <label className="check demo-guidance-choice">
-            <input
-              type="checkbox"
-              checked={guided}
-              onChange={(e) => setGuided(e.target.checked)}
-              disabled={busy}
-            />{' '}
-            Mostrar dicas durante a demonstração
-          </label>
-          <div className="service-list">
-            {families.map((f) => (
-              <article className="service-row" key={f.id}>
-                <div className="service-row-body">
-                  <h3>{f.name}</h3>
-                  <p>{f.description}</p>
-                </div>
-                <div className="service-row-actions">
-                  <button
-                    className="primary"
-                    disabled={busy || remaining > 0}
-                    onClick={() => void start(f.id, guided)}
-                  >
-                    Começar
-                  </button>
-                </div>
-              </article>
-            ))}
+        {!busy && error && (
+          <div role="alert" className="process-alert">
+            <strong>Erro</strong>
+            <p>{error}</p>
           </div>
-          <p className="service-caption">
-            Você pode ligar ou desligar as dicas a qualquer momento. Começar outra família cria uma
-            nova sessão fictícia.
-          </p>
-        </section>
-        <section className="service-group">
-          <h2>Outros serviços</h2>
-          <div className="service-list">
-            <a className="service-destination" href="/?view=registry">
-              <div>
-                <strong>Registro patrimonial</strong>
-                <p>Consulte ou registre a vontade do titular.</p>
+        )}
+        {!busy && (
+          <div className="guide">
+            <header className="guide-hero">
+              <p className="eyebrow">PERENE DEMONSTRAÇÃO</p>
+              <h1>Cartório Digital</h1>
+              <p>
+                Escolha uma família para iniciar a simulação do cartório digital.
+              </p>
+              <a className="btn-primary" href="/?view=demo">
+                Experimentar as jornadas
+              </a>
+            </header>
+            <section className="panel">
+              <h2>Seleção de Família</h2>
+              <p>
+                Cada família representa um cenário diferente de sucessão e recebimento.
+              </p>
+              <div className="guide-grid">
+                {families.map((family) => (
+                  <div key={family.id} className="panel">
+                    <h3>{family.name}</h3>
+                    <p>{family.description}</p>
+                    <button
+                      className="btn-primary"
+                      onClick={() => start(family.id as 'A' | 'B', true)}
+                    >
+                      Iniciar {family.name}
+                    </button>
+                  </div>
+                ))}
               </div>
-              <span aria-hidden="true">›</span>
-            </a>
-            <a className="service-destination" href="/?view=succession">
-              <div>
-                <strong>Acompanhar meu processo</strong>
-                <p>Continue a sessão atual.</p>
-              </div>
-              <span aria-hidden="true">›</span>
-            </a>
-            <a className="service-destination" href="/?view=verify">
-              <div>
-                <strong>Verificar um documento</strong>
-                <p>Selecione um PDF e confira se corresponde ao original registrado.</p>
-              </div>
-              <span aria-hidden="true">›</span>
-            </a>
+            </section>
+            <section className="guide-disclaimer">
+              <p>
+                Esta é uma demonstração educacional com dados fictícios. Nenhum dado ou
+                patrimônio real é utilizado.
+              </p>
+            </section>
           </div>
-        </section>
+        )}
       </main>
-      <footer className="jury-footer">
-        <span>Perene · Simulador educacional, sem validade jurídica.</span>
-        <a href="/?view=evidence">Evidências técnicas</a>
-      </footer>
     </div>
   );
+}
+
+/* Animação spinner */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Guide toggle styles */
+.guide-toggle {
+  min-height: 44px;
+  padding: 10px 16px;
+  background: transparent;
+  border: 1px var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.guide-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.guide-toggle[aria-pressed='true'] {
+  color: var(--accent);
 }

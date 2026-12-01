@@ -35,7 +35,7 @@ export function GuideToggle({
   return (
     <button
       type="button"
-      className="guide-toggle btn-ghost"
+      className="guide-toggle"
       aria-pressed={enabled}
       onClick={() => change(!enabled)}
     >
