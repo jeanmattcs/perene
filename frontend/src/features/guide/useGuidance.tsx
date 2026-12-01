@@ -1,4 +1,5 @@
 ﻿import { useState } from 'react';
+import { Icon } from '../../components/icons';
 
 const KEY = 'perene.guidance';
 export function setGuidance(enabled: boolean) {
@@ -35,11 +36,15 @@ export function GuideToggle({
   return (
     <button
       type="button"
-      className="guide-toggle"
+      className="process-link guide-toggle"
       aria-pressed={enabled}
       onClick={() => change(!enabled)}
     >
-      {enabled ? 'Desativar orientação' : 'Ativar orientação'}
+      <Icon name="bulb" size={18} />
+      <span className="guide-toggle-text">
+        {enabled ? 'Desativar orientação' : 'Ativar orientação'}
+      </span>
+      <span className="switch" aria-hidden="true" />
     </button>
   );
 }

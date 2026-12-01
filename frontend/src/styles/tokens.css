@@ -1,0 +1,76 @@
+/* Design tokens — Perene · Cartório Digital (dark-first). */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --c-canvas: #0d1117;
+  --c-canvas-deep: #090c10;
+  --c-charcoal: #121212;
+  --c-surface: #121821;
+  --c-surface-2: #161d27;
+  --c-surface-3: #1c2531;
+  --c-inset: #0a0e13;
+
+  /* Lines */
+  --c-line: rgb(243 244 246 / 0.08);
+  --c-line-strong: rgb(243 244 246 / 0.16);
+
+  /* Text — all pass WCAG AA on --c-surface */
+  --c-text: #f3f4f6;
+  --c-text-2: #cdd2da;
+  --c-muted: #9ca3af;
+  --c-faint: #7b8494;
+
+  /* Brand */
+  --c-mint: #34d399;
+  --c-mint-600: #10b981;
+  --c-mint-300: #6ee7b7;
+  --c-forest: #142b22;
+  --c-forest-2: #1a382c;
+  --c-forest-3: #24503e;
+  --c-amber: #f59e0b;
+  --c-gold: #eab308;
+  --c-danger: #f87171;
+  --c-info: #7dd3fc;
+
+  --mint-a06: rgb(52 211 153 / 0.06);
+  --mint-a12: rgb(52 211 153 / 0.12);
+  --mint-a20: rgb(52 211 153 / 0.2);
+  --mint-a40: rgb(52 211 153 / 0.4);
+  --amber-a10: rgb(245 158 11 / 0.1);
+  --amber-a20: rgb(245 158 11 / 0.2);
+  --amber-a40: rgb(245 158 11 / 0.4);
+  --danger-a10: rgb(248 113 113 / 0.1);
+  --danger-a40: rgb(248 113 113 / 0.4);
+
+  /* Type */
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Shape */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.7);
+  --shadow-pop: 0 24px 60px -20px rgb(0 0 0 / 0.8), 0 0 0 1px var(--c-line-strong);
+  --glow-mint: 0 10px 30px -10px rgb(52 211 153 / 0.55);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 140ms;
+  --t-med: 260ms;
+  --t-slow: 520ms;
+
+  /* Layout */
+  --sidebar-w: 276px;
+  --topbar-h: 64px;
+  --bottombar-h: 66px;
+  --content-w: 1120px;
+}

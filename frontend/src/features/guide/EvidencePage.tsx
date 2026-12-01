@@ -1,4 +1,5 @@
 import React from 'react';
+import { Brand } from '../../components/Brand';
 
 const controls = [
   ['Registro versionado', 'Altere o plano e compare as versões, sem reescrever o histórico.'],
@@ -20,11 +21,9 @@ const controls = [
 export default function EvidencePage() {
   return (
     <>
-      <header>
-        <a className="brand" href="/">
-          perene<span>.</span>
-        </a>
-        <span className="process-demo">Evidências de engenharia · dados fictícios</span>
+      <header className="public-header">
+        <Brand href="/?view=demo" />
+        <span className="demo">Evidências de engenharia · dados fictícios</span>
       </header>
       <main className="guide">
         <section className="guide-hero">

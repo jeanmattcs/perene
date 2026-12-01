@@ -1,290 +1,520 @@
-import { useState, useEffect } from 'react';
-import { api, ApiError, get } from '../../api/client';
+import { useGuidance, GuideToggle } from '../guide/useGuidance';
+import React, { useEffect, useState } from 'react';
+
+import { api, ApiError } from '../../api/client';
 import PreflightPanel from './PreflightPanel';
 import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
-import { GuideToggle } from '../guide/useGuidance';
-
-const usd = (c: string) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(Number(c) / 100);
-const percent = (bps: number) =>
-  (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
-
-// Types locais definidos APENAS UMA VEZ para contornar erro de importação do client.ts
-type SessionLocal = {
-  [x: string]: any;
-  actorId: string;
-  role: string;
-  scenario: string;
-  positionId: string | null;
-  csrfToken: string;
-  actors: any[];
+import { AppShell } from '../../components/AppShell';
+import { Icon } from '../../components/icons';
+import { Donut, Kpi, Legend, chartPalette } from '../../components/charts';
+type Session = { scenario: 'A' | 'B'; positionId: string; csrfToken: string };
+type Person = { id: string; name: string; role: 'BENEFICIARY' | 'GUARDIAN' };
+type Allocation = { beneficiaryId: string; basisPoints: number };
+type Instruction = {
+  id: string;
+  version: number;
+  active: boolean;
+  text: string;
+  createdAt: string;
+  allocations: Allocation[];
+  guardianIds: string[];
 };
-
-type PositionLocal = {
+type Position = {
   id: string;
   name: string;
   units: number;
   valueCents: string;
   version: number;
-  people: any[];
-  history: any[];
+  people: Person[];
+  history: Instruction[];
 };
 
+const usd = (c: string) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(Number(c) / 100);
+const percent = (bps: number) =>
+  (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
 export default function Registry() {
-  const [guided, setGuided] = useState(false);
+  const [guided, setGuided] = useGuidance();
   const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
-  const [session, setSession] = useState<SessionLocal | null>(null);
-  const [position, setPosition] = useState<PositionLocal | null>(null);
-  const [audit, setAudit] = useState<Audit | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [guardians, setGuardians] = useState<string[]>([]);
-  const [text, setText] = useState('');
-  const [busy, setBusy] = useState(true);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-
-  // Define labels localmente para evitar erro de referência
-  const labels: Record<string, string> = {
-    PENDING: 'Aguardando',
-    SUBMITTED: 'Submetido',
-    CONFIRMED: 'Confirmado',
-    ATTESTED: 'Confirmado',
-    CONTTESTED: 'Contestado',
-    REVOKED: 'Revogado',
-    CLOSED: 'Encerrado',
-  };
-
-  const load = async (s: SessionLocal) => {
-    const p = await api<any>('/positions/' + s.positionId);
-    const cur = p.history.find((x: any) => x.active);
-    setPosition({
-      id: p.id || p.positionId || '',
-      name: p.name || 'Posição',
-      units: p.units || 0,
-      valueCents: String(p.valueCents || 0),
-      version: p.version || 0,
-      people: p.people || [],
-      history: p.history || [],
-    });
-    setDraft(Object.fromEntries(p.instructions.map((x: any) => [x.id, x.text || ''])));
-    setGuardians(
-      p.people.map((x: any) => {
-        return x.id || x.beneficiaryId || String(x.id);
-      }),
+  const [locked, setLocked] = useState(false);
+  const [session, setSession] = useState<Session | null>(null),
+    [position, setPosition] = useState<Position | null>(null),
+    [audit, setAudit] = useState<Audit | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({}),
+    [guardians, setGuardians] = useState<string[]>([]),
+    [text, setText] = useState('');
+  const [busy, setBusy] = useState(true),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState('');
+  const load = async (s: Session) => {
+    const p = await api<Position>('/positions/' + s.positionId);
+    const cur = p.history.find((x) => x.active);
+    setPosition(p);
+    setDraft(
+      Object.fromEntries(
+        p.people
+          .filter((x) => x.role === 'BENEFICIARY')
+          .map((b, i) => [
+            b.id,
+            String(
+              (cur?.allocations.find((x) => x.beneficiaryId === b.id)?.basisPoints ??
+                (s.scenario === 'A' ? (i === 0 ? 6000 : 4000) : 5000)) / 100,
+            ),
+          ]),
+      ),
     );
-    setBusy(false);
-    setSession(p);
+    setGuardians(
+      cur?.guardianIds ?? p.people.filter((x) => x.role === 'GUARDIAN').map((x) => x.id),
+    );
+    setText(cur?.text ?? '');
+    const [trail, caseView] = await Promise.all([
+      api<Audit>('/positions/' + s.positionId + '/audit'),
+      api<{ caseId: string | null }>('/succession'),
+    ]);
+    setAudit(trail);
+    setLocked(!!caseView.caseId);
   };
-
-  const loadSession = async () => {
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('fresh') === '1') {
+      setBusy(false);
+      return;
+    }
+    void (async () => {
+      try {
+        const s = await api<Session>('/demo/session');
+        setSession(s);
+        await load(s);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 401))
+          setError(e instanceof Error ? e.message : 'Falha ao carregar.');
+      } finally {
+        setBusy(false);
+      }
+    })();
+  }, []);
+  const start = async (scenario: 'A' | 'B') => {
     setBusy(true);
     setError('');
+    setNotice('');
+    setPosition(null);
+    setLocked(false);
+    setTab('planning');
+    setAudit(null);
     try {
-      const s = await get<any>('/demo/context');
-      if (s) {
-        await load(s);
-        setTab('planning');
-      }
+      const s = await api<Session>('/demo/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ scenario }),
+      });
+      setSession(s);
+      await load(s);
     } catch (e) {
-      const err = e instanceof ApiError ? e : new Error('Erro desconhecido');
-      if (e instanceof ApiError && e.status === 401) {
-        setError('Sua demonstração não está ativa. Volte ao início e escolha uma família.');
-      } else {
-        setError(e instanceof Error ? e.message : 'Erro desconhecido');
-      }
+      setError(e instanceof Error ? e.message : 'Falha ao iniciar.');
     } finally {
       setBusy(false);
     }
   };
-
-  const handleChangeTab = (newTab: 'planning' | 'documents' | 'history') => {
-    setTab(newTab);
+  const total = Object.values(draft).reduce(
+    (n, s) => n + Math.round(Number(s.replace(',', '.')) * 100),
+    0,
+  );
+  const publish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!session || !position || locked) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api<{ version: number }>('/positions/' + position.id + '/instructions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Perene-CSRF': session.csrfToken },
+        body: JSON.stringify({
+          expectedVersion: position.version,
+          allocations: Object.entries(draft).map(([beneficiaryId, v]) => ({
+            beneficiaryId,
+            basisPoints: Math.round(Number(v.replace(',', '.')) * 100),
+          })),
+          guardianIds: guardians,
+          text,
+        }),
+      });
+      setNotice('Instrução ' + result.version + ' publicada. A versão anterior foi preservada.');
+      await load(session);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao publicar.');
+    } finally {
+      setBusy(false);
+    }
   };
-
-  useEffect(() => {
-    loadSession();
-  }, []);
-
+  const reload = async () => {
+    if (!session) return;
+    setBusy(true);
+    setError('');
+    try {
+      await load(session);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Falha ao carregar.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const tabs = [
+    {
+      id: 'planning',
+      icon: 'pen',
+      label: 'Minha vontade',
+      hint: 'Beneficiários e pessoas de confiança',
+    },
+    { id: 'documents', icon: 'file', label: 'Documentos', hint: 'Termos e comprovantes' },
+    { id: 'history', icon: 'history', label: 'Histórico', hint: 'Versões e auditoria' },
+  ] as const;
+  const sectionNode = position ? (
+    <div className="section-nav">
+      <p className="section-nav-title">Registro</p>
+      <nav aria-label="Seções do registro">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            aria-current={tab === t.id ? 'page' : undefined}
+            onClick={() => setTab(t.id)}
+          >
+            <Icon name={t.icon} />
+            <span className="sn-text">
+              <span>{t.label}</span>
+              <small>{t.hint}</small>
+            </span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  ) : null;
+  const asideNode = position ? (
+    <div className="process-sidebar-help">
+      <strong>Conheça a demonstração</strong>
+      <p>Explore um caso completo com orientações passo a passo.</p>
+      <a href="/">Voltar ao guia →</a>
+    </div>
+  ) : null;
+  const beneficiaries = position?.people.filter((p) => p.role === 'BENEFICIARY') ?? [];
+  const allocated = Number.isFinite(total) ? total / 100 : 0;
+  const slices = beneficiaries.map((p, i) => ({
+    label: p.name,
+    value: Math.max(0, Number((draft[p.id] ?? '0').replace(',', '.')) || 0),
+    color: chartPalette[i % chartPalette.length],
+  }));
+  const chartSlices =
+    allocated < 100
+      ? [...slices, { label: 'Não alocado', value: 100 - allocated, color: '#2a3340' }]
+      : slices;
   return (
-    <div className="process-app">
-      <header className="process-header">
-        <a className="brand" href="/">
-          perene<span>.</span>
-        </a>
-        <nav aria-label="Navegação principal">
-          <a href="/?view=demo">Início e demonstrações</a>
-          {session?.role === 'HOLDER' && <a href="/?view=registry">Registro patrimonial</a>}
-        </nav>
-        <GuideToggle enabled={guided} change={setGuided} />
-      </header>
+    <AppShell
+      active="registry"
+      crumb="Registro patrimonial"
+      toolbar={
+        <>
+          <span className="env-badge">Demonstração</span>
+          <GuideToggle enabled={guided} change={setGuided} />
+        </>
+      }
+      section={sectionNode}
+      aside={asideNode}
+      footer="Perene · protótipo em desenvolvimento. Não substitui procedimento jurídico nem movimenta patrimônio real."
+    >
       <main className="process-main">
-        {error ? (
-          <div role="alert" className="process-alert">
-            <strong>Não foi possível concluir</strong>
-            <p>{error}</p>
-            <button
-              disabled={busy}
-              onClick={() => {
-                setBusy(true);
-                setError('');
-                loadSession();
-              }}
-            >
-              Atualizar informações
-            </button>
+        {error && (
+          <div className="error" role="alert">
+            {error}
           </div>
-        ) : !session ? (
-          <section className="process-section">
-            <h1>{busy ? 'Carregando seu processo' : 'Nenhum processo aberto'}</h1>
+        )}
+        {!position ? (
+          <section className="welcome">
+            <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
+            <h1>Registrar uma vontade</h1>
             <p>
-              {busy
-                ? 'Estamos consultando as informações disponíveis.'
-                : 'Escolha uma família fictícia para iniciar a demonstração.'}
+              Escolha uma família fictícia para indicar quem deverá receber o patrimônio e quem
+              poderá confirmar o evento. Você poderá revisar as instruções antes de publicar.
             </p>
-            {!busy && (
-              <a className="btn-primary" href="/?view=demo">
-                Abrir demonstração
-              </a>
-            )}
+            <a className="guide-link" href="/?view=demo">
+              Experimentar jornada guiada
+            </a>
+            <p className="note">Ou explore uma família desde o início.</p>
+            <div className="scenarios">
+              <button disabled={busy} onClick={() => void start('A')}>
+                Família Almeida<span>US$ 240 mil · 2 beneficiários</span>
+              </button>
+              <button disabled={busy} onClick={() => void start('B')}>
+                Família Duarte<span>US$ 380 mil · 2 beneficiários</span>
+              </button>
+            </div>
           </section>
         ) : (
           <>
-            <div className="process-top">
+            <section className="intro">
               <div>
-                <p className="process-kicker">
-                  FAMÍLIA {session?.scenario === 'A' ? 'ALMEIDA' : 'DUARTE'}
+                <p className="eyebrow">SEU PLANEJAMENTO</p>
+                <h1>{position.name}</h1>
+                <p>
+                  Passo 1: escolha os beneficiários, distribua 100% das cotas e registre a vontade
+                  do titular.
                 </p>
-                <h1>
-                  {session?.role === 'BENEFICIARY'
-                    ? 'Meu recebimento'
-                    : session?.role === 'GUARDIAN'
-                      ? 'Confirmação do falecimento'
-                      : session?.role === 'OPERATOR'
-                        ? 'Atendimento da família'
-                        : session?.role === 'ADVISOR'
-                          ? 'Acompanhamento da família'
-                          : session?.role === 'REPRESENTATIVE'
-                            ? 'Recebimento protegido'
-                            : session?.role === 'FINANCIAL_AUTHORIZER'
-                              ? 'Autorizações de recebimento'
-                              : 'Acompanhar sucessão'}
-                </h1>
               </div>
-              <div className="process-profile">
-                <span className="process-kicker">PERSONAGEM DA DEMONSTRAÇÃO</span>
-                <strong>{session?.actorId ? 'Ator ' + session.actorId : '—'}</strong>
-                <small>{labels[session?.role] ?? session?.role}</small>
-                <button
-                  className="process-link"
-                  disabled={busy}
-                  onClick={() => {
-                    setNotice(
-                      'Trocar personagem - funcionalidade disponível no fluxo de succession',
-                    );
-                  }}
-                >
-                  Trocar personagem
-                </button>
-              </div>
+              <a className="nav-link" href="/">
+                Escolher outra família
+              </a>
+            </section>
+            <div className="kpi-grid">
+              <Kpi
+                label="Patrimônio de referência"
+                visual={<Icon name="coins" />}
+                value={usd(position.valueCents)}
+                hint={position.units.toLocaleString('pt-BR') + ' cotas fictícias'}
+              />
+              <Kpi
+                label="Instrução atual"
+                tone={position.version ? 'mint' : 'amber'}
+                visual={<Icon name="file" />}
+                value={position.version ? 'Versão ' + position.version : 'Ainda não publicada'}
+                hint="O registro não autoriza uma transferência."
+              />
+              <Kpi
+                label="Beneficiários"
+                visual={<Icon name="users" />}
+                value={beneficiaries.length}
+                hint="Entre eles, 100% das cotas."
+              />
+              <Kpi
+                label="Rede de confiança"
+                tone={guardians.length === 3 ? 'mint' : 'amber'}
+                visual={<Icon name="verify" />}
+                value={guardians.length + ' de 3'}
+                hint="Pessoas que podem confirmar o evento."
+              />
             </div>
+            <div className="process-content" aria-busy={busy}>
+              {guided && (
+                <section className="contextual-guide" aria-label="Orientação da demonstração">
+                  <p className="service-caption">Orientação · opcional</p>
+                  <h2>
+                    {position.version
+                      ? 'A vontade está registrada'
+                      : 'Registre a vontade do titular'}
+                  </h2>
+                  <p>
+                    {position.version
+                      ? 'Consulte o termo em Documentos ou continue para o processo sucessório. Escolha o assessor para comunicar o evento.'
+                      : 'Confira a distribuição de 100%, selecione três pessoas de confiança e clique em Publicar nova versão. Nenhuma decisão é feita pelo guia.'}
+                  </p>
+                  {position.version ? (
+                    <a href="/?view=succession">Acompanhar sucessão</a>
+                  ) : (
+                    tab !== 'planning' && (
+                      <button type="button" onClick={() => setTab('planning')}>
+                        Abrir minha vontade
+                      </button>
+                    )
+                  )}
+                </section>
+              )}
 
-            <section className="process-section">
-              <div className="process-section-heading">
-                <h2>Planejamento</h2>
-                <p>Configure as instruções e verifique o que está pronto para avançar.</p>
-              </div>
-
-              <div className="panel">
-                <h2>Instruções</h2>
-                {busy ? (
-                  <p>Carregando instruções...</p>
-                ) : !position ? (
-                  <p>Nenhuma posição carregada.</p>
-                ) : (
-                  <div>
-                    <p>
-                      Valor total: {usd(position?.valueCents || '0')} (
-                      {percent(position?.units || 0)} unidades)
-                    </p>
-                    <p>Versão: {position?.version || 0}</p>
-                    {position?.history?.map((x: any, i: number) => (
-                      <div key={x.id || i} className="history-row">
-                        <strong>{x.active ? 'Ativa' : 'Inativa'}</strong>
-                        <small>{x.severity}</small>
+              {tab === 'planning' && (
+                <div className="registry-split">
+                  <form onSubmit={publish} className="panel">
+                    {locked && (
+                      <div className="process-focus warning">
+                        <div className="process-focus-icon">
+                          <Icon name="alert" size={22} />
+                        </div>
+                        <div>
+                          <h2>Registro preservado</h2>
+                          <p>
+                            Uma sucessão já foi aberta. As instruções não podem ser alteradas
+                            durante o processo.
+                          </p>
+                          <a href="/?view=succession" className="jury-cta">
+                            Acompanhar processo
+                          </a>
+                        </div>
                       </div>
-                    ))}
-                    {'}'}
+                    )}
+                    <h2>Beneficiários e instruções</h2>
+                    <p>Distribua 100% das cotas entre as pessoas selecionadas.</p>
+                    {position.people
+                      .filter((p) => p.role === 'BENEFICIARY')
+                      .map((p) => (
+                        <label className="allocation" key={p.id}>
+                          <span>{p.name}</span>
+                          <span className="inputwrap">
+                            <input
+                              aria-label={'Percentual de ' + p.name}
+                              inputMode="decimal"
+                              type="number"
+                              min="0.01"
+                              max="100"
+                              step="0.01"
+                              required
+                              disabled={locked || busy}
+                              value={draft[p.id] ?? ''}
+                              onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
+                            />
+                            %
+                          </span>
+                        </label>
+                      ))}
+                    <div className="total">
+                      <span>Distribuição total</span>
+                      <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+                    </div>
+                    <div
+                      className={'bar' + (total > 10000 ? ' over' : total < 10000 ? ' under' : '')}
+                    >
+                      <div style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }} />
+                    </div>
+                    <h3>Pessoas de confiança</h3>
+                    <p>
+                      Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.
+                    </p>
+                    {position.people
+                      .filter((p) => p.role === 'GUARDIAN')
+                      .map((p) => (
+                        <label className="check" key={p.id}>
+                          <input
+                            type="checkbox"
+                            disabled={locked || busy}
+                            checked={guardians.includes(p.id)}
+                            onChange={(e) =>
+                              setGuardians(
+                                e.target.checked
+                                  ? [...guardians, p.id]
+                                  : guardians.filter((x) => x !== p.id),
+                              )
+                            }
+                          />
+                          {p.name}
+                        </label>
+                      ))}
+                    <label className="field">
+                      Instruções adicionais (opcional)
+                      <textarea
+                        disabled={locked || busy}
+                        maxLength={500}
+                        rows={3}
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        placeholder="Use apenas informações fictícias."
+                      />
+                    </label>
+                    {total !== 10000 && (
+                      <p className="note">
+                        A distribuição deve somar exatamente 100%. Ajuste os percentuais para
+                        publicar.
+                      </p>
+                    )}
+                    {guardians.length !== 3 && (
+                      <p className="note">Selecione três pessoas de confiança para continuar.</p>
+                    )}
+                    <button
+                      className="primary"
+                      disabled={busy || locked || total !== 10000 || guardians.length !== 3}
+                    >
+                      Publicar nova versão
+                    </button>
+                    <p className="note">
+                      Ao publicar, você confirma a instrução fictícia e gera um termo versionado,
+                      sem validade jurídica.
+                    </p>
+                    <button type="button" disabled={busy} onClick={() => void reload()}>
+                      Recarregar
+                    </button>
+                    {position.version > 0 && (
+                      <p>
+                        <button
+                          type="button"
+                          className="process-link"
+                          onClick={() => setTab('documents')}
+                        >
+                          Consultar termo registrado →
+                        </button>
+                      </p>
+                    )}
+                    {position.version > 0 && (
+                      <p>
+                        <a className="guide-link" href="/?view=succession">
+                          Continuar para o processo sucessório
+                        </a>
+                      </p>
+                    )}
+                    {notice && (
+                      <p role="status" className="success">
+                        {notice}
+                      </p>
+                    )}
+                  </form>
+                  <div className="registry-side">
+                    <section className="panel chart-card">
+                      <h2>Distribuição das cotas</h2>
+                      <Donut
+                        slices={chartSlices}
+                        total={Math.max(100, allocated)}
+                        label={
+                          'Distribuição: ' +
+                          slices.map((x) => x.label + ' ' + x.value + '%').join(', ') +
+                          '. Total alocado ' +
+                          percent(total)
+                        }
+                      >
+                        <strong>{percent(total)}</strong>
+                        <small>alocado</small>
+                      </Donut>
+                      <Legend
+                        slices={slices.map((x) => ({
+                          ...x,
+                          display: percent(Math.round(x.value * 100)),
+                        }))}
+                      />
+                      <p className="chart-note">
+                        O gráfico acompanha os percentuais que você digita.
+                      </p>
+                    </section>
+                    <PreflightPanel positionId={position.id} version={position.version} />
                   </div>
-                )}
-              </div>
-
-              <section className="field">
-                <label>Texto da instrução</label>
-                <textarea
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  placeholder="Digite o texto da instrução..."
-                  rows={4}
-                  disabled={busy}
-                />
-              </section>
-
-              <section className="field">
-                <label>Adicionar beneficiário</label>
-                <select disabled={busy}>
-                  <option value="">Selecione um beneficiário</option>
-                  {session?.guardians?.map((g: any) => (
-                    <option key={g} value={g}>
-                      Beneficiário {g}
-                    </option>
-                  ))}
-                </select>{' '}
-              </section>
-              <button
-                className="btn-primary"
-                disabled={busy}
-                onClick={() => {
-                  // Simplified: submit instruction
-                  setNotice('Instrução processada - consulte o dossiê');
-                }}
-              >
-                Confirmar Instrução
-              </button>
-
-              {notice && (
-                <div
-                  className={
-                    notice === 'Instrução processada' ? 'process-notice compact' : 'process-notice'
-                  }
-                  role="status"
-                >
-                  <span aria-hidden="true">✓</span> {notice}
                 </div>
               )}
-            </section>
-
-            <section className="process-section" data-tab="documents">
-              <div className="process-section-heading">
-                <h2>Documentos</h2>
-                <p>Apresente comprovantes e verifique o status dos documentos.</p>
-              </div>
-              <PreflightPanel
-                positionId={session?.positionId ?? ''}
-                version={position?.version ?? 0}
-              />
-            </section>
-
-            <section className="process-section" data-tab="history">
-              <div className="process-section-heading">
-                <h2>Histórico</h2>
-                <p>Consulte os atos registrados para este personagem.</p>
-              </div>
-              <AuditPanel audit={audit} />
-            </section>
+              {tab === 'history' && (
+                <>
+                  <section className="panel">
+                    <h2>Histórico</h2>
+                    {position.history.length === 0 ? (
+                      <p>Nenhuma instrução publicada ainda.</p>
+                    ) : (
+                      position.history.map((x) => (
+                        <div className="history" key={x.id}>
+                          <strong>Versão {x.version}</strong>
+                          <small>
+                            {x.active ? 'Vigente' : 'Substituída'} ·{' '}
+                            {new Date(x.createdAt).toLocaleString('pt-BR')}
+                          </small>
+                          {x.allocations.map((a) => (
+                            <div className="history-row" key={a.beneficiaryId}>
+                              <span>
+                                {position.people.find((p) => p.id === a.beneficiaryId)?.name ??
+                                  'Beneficiário'}
+                              </span>
+                              <b>{percent(a.basisPoints)}</b>
+                            </div>
+                          ))}
+                        </div>
+                      ))
+                    )}
+                  </section>
+                  <AuditPanel audit={audit} />
+                </>
+              )}
+              {tab === 'documents' && <RegistryActs version={position.version} />}
+            </div>
           </>
         )}
       </main>
-    </div>
+    </AppShell>
   );
 }

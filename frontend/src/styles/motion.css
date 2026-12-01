@@ -1,0 +1,128 @@
+/* Motion: entrances, loading, micro-interactions. Respects reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes shimmer-bg {
+  to {
+    background-position:
+      -200% 0,
+      0 0;
+  }
+}
+@keyframes load-bar {
+  from {
+    background-position: -60% 0;
+  }
+  to {
+    background-position: 160% 0;
+  }
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes pulse-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px var(--amber-a10);
+  }
+  50% {
+    box-shadow: 0 0 0 9px rgb(245 158 11 / 0.02);
+  }
+}
+@keyframes donut-in {
+  from {
+    stroke-dasharray: 0 var(--c);
+  }
+}
+@keyframes ring-in {
+  from {
+    stroke-dasharray: 0 var(--c);
+  }
+}
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Screen transitions: each section/tab mounts fresh, so it animates in. */
+.process-content > *,
+.app-body > main > .panel,
+.app-body > main > section {
+  animation: view-in var(--t-slow) var(--ease) both;
+}
+.process-content > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.process-content > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.process-content > *:nth-child(n + 4) {
+  animation-delay: 140ms;
+}
+.history,
+.process-person,
+.personal-task {
+  animation: rise var(--t-slow) var(--ease) both;
+}
+details[open] > :not(summary) {
+  animation: rise var(--t-med) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

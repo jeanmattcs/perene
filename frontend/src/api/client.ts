@@ -1,5 +1,4 @@
 import { friendlyError } from './errors';
-
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -10,11 +9,10 @@ export class ApiError extends Error {
     super(message);
   }
 }
-
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response;
   try {
-    r = await fetch('/api/v1' + path, { credentials: 'include', ...init });
+    r = await fetch('/api/v1' + path, { credentials: 'same-origin', ...init });
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') throw e;
     throw new Error(
@@ -35,7 +33,6 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   }
   return r.json() as Promise<T>;
 }
-
 export function get<T>(
   path: string,
   body?: unknown,

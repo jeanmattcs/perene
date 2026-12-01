@@ -179,11 +179,11 @@ export default function PdfVerification() {
               O código permite identificar um arquivo alterado. Quando o nome do arquivo contém o
               código, ele é preenchido automaticamente.
             </p>
-            <button className="btn-primary" disabled={busy || !file}>
+            <button className="primary" disabled={busy || !file}>
               {busy ? 'Verificando…' : 'Verificar documento'}
             </button>
             {error && (
-              <p role="alert" className="alert alert-error">
+              <p role="alert" className="error">
                 {error}
               </p>
             )}

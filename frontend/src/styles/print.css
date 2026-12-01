@@ -1,0 +1,49 @@
+/* Printed acts are rendered on white paper, regardless of the dark UI. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  header,
+  footer,
+  .app-sidebar,
+  .app-topbar,
+  .section-tabs,
+  .app-aside-inline,
+  .jury-header,
+  .jury-footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #111;
+  }
+  .app-shell {
+    display: block;
+  }
+  .app-body {
+    padding: 0;
+  }
+  main.guide,
+  .app-body > main {
+    max-width: none;
+    padding: 0;
+  }
+  .print-document,
+  .document-preview {
+    border: 0;
+    background: #fff;
+    box-shadow: none;
+    color: #111;
+  }
+  .print-document *,
+  .document-preview * {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+    background: transparent !important;
+    animation: none !important;
+  }
+  .print-document dl {
+    border: 1px solid #ccc;
+  }
+}
