@@ -30,8 +30,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
   )
     return {
       title: 'Processo finalizado',
-      detail:
-        'Não são mais necessárias ações. Consulte o histórico e os documentos emitidos.',
+      detail: 'Não são mais necessárias ações. Consulte o histórico e os documentos emitidos.',
       section: 'history',
       label: 'history',
       tone: 'success',
@@ -39,8 +38,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
   if (view.state === 'REVOKED')
     return {
       title: 'Processo revogado',
-      detail:
-        'Este processo foi encerrado. Consulte o histórico para mais detalhes.',
+      detail: 'Este processo foi encerrado. Consulte o histórico para mais detalhes.',
       section: 'history',
       label: 'history',
       tone: 'warning',
@@ -49,8 +47,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
   if (own?.state === 'INVITED') {
     return {
       title: 'Confirmar identidade',
-      detail:
-        'Envie um comprovante para confirmar a identidade do beneficiário.',
+      detail: 'Envie um comprovante para confirmar a identidade do beneficiário.',
       section: 'people',
       label: 'people',
       tone: 'neutral',
@@ -59,8 +56,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
   if (ctx.role === 'OPERATOR' || ctx.role === 'ADVISOR') {
     return {
       title: 'Comunicar evento',
-      detail:
-        'Registre o evento de óbito para iniciar o processo de sucessão.',
+      detail: 'Registre o evento de óbito para iniciar o processo de sucessão.',
       section: 'people',
       label: 'people',
       tone: 'neutral',
@@ -69,8 +65,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
   if (own?.state === 'VERIFIED') {
     return {
       title: 'Revisar documentos',
-      detail:
-        'Verifique os comprovantes enviados e confirme a elegibilidade.',
+      detail: 'Verifique os comprovantes enviados e confirme a elegibilidade.',
       section: 'review',
       label: 'review',
       tone: 'neutral',
@@ -99,18 +94,11 @@ export const SectionsNavigator = ({
       {sections
         .filter((s) => view.caseId || s.id === 'overview' || s.id === 'people')
         .map((s) => (
-          <button
-            key={s.id}
-            onClick={() => onSectionChange(s.id)}
-            className={
-              /* Simple active state */
-              'btn-link'
-            }
-          >
+          <button key={s.id} onClick={() => onSectionChange(s.id)}>
             <span>{s.label}</span>
             <small>{s.description}</small>
           </button>
         ))}
     </nav>
-  };
+  );
 };

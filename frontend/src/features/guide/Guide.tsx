@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiError, get } from '../../api/client';
-import { setGuidance } from './useGuidance';
+import { GuideToggle, setGuidance } from './useGuidance';
 
 const families = [
   {
@@ -35,10 +35,8 @@ export default function Guide() {
     setBusy(true);
     setError('');
     try {
-      // Cria a sessão sintética no backend. Não automatiza instrução, caso, revisão ou saída.
       await get('/demo/sessions', { scenario });
       setGuided(guided);
-      // Navega para o registry (tela de registro patrimonial)
       window.location.assign('/?view=registry');
     } catch (e) {
       if (e instanceof ApiError && e.status === 429)
@@ -60,20 +58,14 @@ export default function Guide() {
         </a>
         <nav aria-label="Navegação principal">
           <a href="/?view=demo">Início e demonstrações</a>
-          {/* O link de registry aparece após login */ }
         </nav>
         <GuideToggle enabled={guided} change={setGuided} />
       </header>
       <main className="process-main">
         {busy && (
-          <div className="process-section text-center">
-            <div className="spinner" style={{
-              width: '40px', height: '40px', margin: '0 auto 16px',
-              border: '3px solid var(--border-border)', borderRadius: '50%',
-              borderTopColor: 'var(--accent)', animation: 'spin 1s ease-in-out infinite'
-            }} />
+          <section className="process-section text-center">
             <p>Carregando demonstração...</p>
-          </div>
+          </section>
         )}
         {!busy && error && (
           <div role="alert" className="process-alert">
@@ -86,18 +78,14 @@ export default function Guide() {
             <header className="guide-hero">
               <p className="eyebrow">PERENE DEMONSTRAÇÃO</p>
               <h1>Cartório Digital</h1>
-              <p>
-                Escolha uma família para iniciar a simulação do cartório digital.
-              </p>
+              <p>Escolha uma família para iniciar a simulação do cartório digital.</p>
               <a className="btn-primary" href="/?view=demo">
                 Experimentar as jornadas
               </a>
             </header>
             <section className="panel">
               <h2>Seleção de Família</h2>
-              <p>
-                Cada família representa um cenário diferente de sucessão e recebimento.
-              </p>
+              <p>Cada família representa um cenário diferente de sucessão e recebimento.</p>
               <div className="guide-grid">
                 {families.map((family) => (
                   <div key={family.id} className="panel">
@@ -115,8 +103,8 @@ export default function Guide() {
             </section>
             <section className="guide-disclaimer">
               <p>
-                Esta é uma demonstração educacional com dados fictícios. Nenhum dado ou
-                patrimônio real é utilizado.
+                Esta é uma demonstração educacional com dados fictícios. Nenhum dado ou patrimônio
+                real é utilizado.
               </p>
             </section>
           </div>
@@ -124,35 +112,4 @@ export default function Guide() {
       </main>
     </div>
   );
-}
-
-/* Animação spinner */
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Guide toggle styles */
-.guide-toggle {
-  min-height: 44px;
-  padding: 10px 16px;
-  background: transparent;
-  border: 1px var(--border);
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease;
-}
-
-.guide-toggle:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.guide-toggle[aria-pressed='true'] {
-  color: var(--accent);
 }

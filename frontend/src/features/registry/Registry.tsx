@@ -1,23 +1,41 @@
-import { useGuidance, GuideToggle } from '../guide/useGuidance';
-import React, { useEffect, useState } from 'react';
-
-import { api, ApiError } from '../../api/client';
+import { useState, useEffect } from 'react';
+import { api, ApiError, get } from '../../api/client';
 import PreflightPanel from './PreflightPanel';
 import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
-import type { Session, Person, Allocation, Instruction, Position } from '../../api/client';
+import { GuideToggle } from '../guide/useGuidance';
 
 const usd = (c: string) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(Number(c) / 100);
 const percent = (bps: number) =>
   (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
 
+// Types locais definidos APENAS UMA VEZ para contornar erro de importação do client.ts
+type SessionLocal = {
+  [x: string]: any;
+  actorId: string;
+  role: string;
+  scenario: string;
+  positionId: string | null;
+  csrfToken: string;
+  actors: any[];
+};
+
+type PositionLocal = {
+  id: string;
+  name: string;
+  units: number;
+  valueCents: string;
+  version: number;
+  people: any[];
+  history: any[];
+};
+
 export default function Registry() {
-  const [guided, setGuided] = useGuidance();
+  const [guided, setGuided] = useState(false);
   const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
-  const [locked, setLocked] = useState(false);
-  const [session, setSession] = useState<Session | null>(null);
-  const [position, setPosition] = useState<Position | null>(null);
+  const [session, setSession] = useState<SessionLocal | null>(null);
+  const [position, setPosition] = useState<PositionLocal | null>(null);
   const [audit, setAudit] = useState<Audit | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [guardians, setGuardians] = useState<string[]>([]);
@@ -26,17 +44,34 @@ export default function Registry() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const load = async (s: Session) => {
-    const p = await api<Position>('/positions/' + s.positionId);
-    const cur = p.history.find((x) => x.active);
-    setPosition(p);
-    setDraft(
-      Object.fromEntries(
-        p.instructions.map((x: any) => [x.id, x.text || '']),
-      ),
-    );
+  // Define labels localmente para evitar erro de referência
+  const labels: Record<string, string> = {
+    PENDING: 'Aguardando',
+    SUBMITTED: 'Submetido',
+    CONFIRMED: 'Confirmado',
+    ATTESTED: 'Confirmado',
+    CONTTESTED: 'Contestado',
+    REVOKED: 'Revogado',
+    CLOSED: 'Encerrado',
+  };
+
+  const load = async (s: SessionLocal) => {
+    const p = await api<any>('/positions/' + s.positionId);
+    const cur = p.history.find((x: any) => x.active);
+    setPosition({
+      id: p.id || p.positionId || '',
+      name: p.name || 'Posição',
+      units: p.units || 0,
+      valueCents: String(p.valueCents || 0),
+      version: p.version || 0,
+      people: p.people || [],
+      history: p.history || [],
+    });
+    setDraft(Object.fromEntries(p.instructions.map((x: any) => [x.id, x.text || ''])));
     setGuardians(
-      p.people.map((x: any) => x.id),
+      p.people.map((x: any) => {
+        return x.id || x.beneficiaryId || String(x.id);
+      }),
     );
     setBusy(false);
     setSession(p);
@@ -46,17 +81,17 @@ export default function Registry() {
     setBusy(true);
     setError('');
     try {
-      const s = await get<Session>('/demo/context');
+      const s = await get<any>('/demo/context');
       if (s) {
         await load(s);
         setTab('planning');
       }
     } catch (e) {
       const err = e instanceof ApiError ? e : new Error('Erro desconhecido');
-      if (err.status === 401 || err.message?.includes('SESSION_REQUIRED')) {
+      if (e instanceof ApiError && e.status === 401) {
         setError('Sua demonstração não está ativa. Volte ao início e escolha uma família.');
       } else {
-        setError(err.message);
+        setError(e instanceof Error ? e.message : 'Erro desconhecido');
       }
     } finally {
       setBusy(false);
@@ -66,6 +101,10 @@ export default function Registry() {
   const handleChangeTab = (newTab: 'planning' | 'documents' | 'history') => {
     setTab(newTab);
   };
+
+  useEffect(() => {
+    loadSession();
+  }, []);
 
   return (
     <div className="process-app">
@@ -101,7 +140,7 @@ export default function Registry() {
             <p>
               {busy
                 ? 'Estamos consultando as informações disponíveis.'
-                : 'Escolha uma família fictícia para iniciar a demonstração.')}
+                : 'Escolha uma família fictícia para iniciar a demonstração.'}
             </p>
             {!busy && (
               <a className="btn-primary" href="/?view=demo">
@@ -140,8 +179,9 @@ export default function Registry() {
                   className="process-link"
                   disabled={busy}
                   onClick={() => {
-                    // Toggle role - simplified
-                    setNotice('Trocar personagem - funcionalidade disponível no fluxo de succession');
+                    setNotice(
+                      'Trocar personagem - funcionalidade disponível no fluxo de succession',
+                    );
                   }}
                 >
                   Trocar personagem
@@ -152,9 +192,7 @@ export default function Registry() {
             <section className="process-section">
               <div className="process-section-heading">
                 <h2>Planejamento</h2>
-                <p>
-                  Configure as instruções e verifique o que está pronto para avançar.
-                </p>
+                <p>Configure as instruções e verifique o que está pronto para avançar.</p>
               </div>
 
               <div className="panel">
@@ -166,15 +204,17 @@ export default function Registry() {
                 ) : (
                   <div>
                     <p>
-                      Valor total: {usd(position.valueCents)} ({percent(position.units)} unidades)
+                      Valor total: {usd(position?.valueCents || '0')} (
+                      {percent(position?.units || 0)} unidades)
                     </p>
-                    <p>Versão: {position.version}</p>
-                    {position.history?.map((x: any, i: number) => (
-                      <div key={x.code} className="history-row">
+                    <p>Versão: {position?.version || 0}</p>
+                    {position?.history?.map((x: any, i: number) => (
+                      <div key={x.id || i} className="history-row">
                         <strong>{x.active ? 'Ativa' : 'Inativa'}</strong>
                         <small>{x.severity}</small>
                       </div>
                     ))}
+                    {'}'}
                   </div>
                 )}
               </div>
@@ -194,14 +234,13 @@ export default function Registry() {
                 <label>Adicionar beneficiário</label>
                 <select disabled={busy}>
                   <option value="">Selecione um beneficiário</option>
-                  {session?.guardians?.map((g) => (
+                  {session?.guardians?.map((g: any) => (
                     <option key={g} value={g}>
                       Beneficiário {g}
                     </option>
                   ))}
-                </select>
+                </select>{' '}
               </section>
-
               <button
                 className="btn-primary"
                 disabled={busy}
@@ -225,12 +264,10 @@ export default function Registry() {
               )}
             </section>
 
-            <section className="process-section" tab="documents">
+            <section className="process-section" data-tab="documents">
               <div className="process-section-heading">
                 <h2>Documentos</h2>
-                <p>
-                  Apresente comprovantes e verifique o status dos documentos.
-                </p>
+                <p>Apresente comprovantes e verifique o status dos documentos.</p>
               </div>
               <PreflightPanel
                 positionId={session?.positionId ?? ''}
@@ -238,14 +275,12 @@ export default function Registry() {
               />
             </section>
 
-            <section className="process-section" tab="history">
+            <section className="process-section" data-tab="history">
               <div className="process-section-heading">
                 <h2>Histórico</h2>
-                <p>
-                  Consulte os atos registrados para este personagem.
-                </p>
+                <p>Consulte os atos registrados para este personagem.</p>
               </div>
-              <AuditPanel anchor={audit} />
+              <AuditPanel audit={audit} />
             </section>
           </>
         )}
@@ -253,13 +288,3 @@ export default function Registry() {
     </div>
   );
 }
-
-const labels: Record<string, string> = {
-  PENDING: 'Aguardando',
-  SUBMITTED: 'Submetido',
-  CONFIRMED: 'Confirmado',
-  ATTESTED: 'Confirmado',
-  CONTTESTED: 'Contestado',
-  REVOKED: 'Revogado',
-  CLOSED: 'Encerrado',
-};
