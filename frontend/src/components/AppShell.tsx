@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Brand } from './Brand';
 import { Icon, type IconName } from './icons';
-import { useMedia } from './useMedia';
 
 export type NavKey = 'home' | 'registry' | 'succession' | 'verify';
 
@@ -45,9 +44,9 @@ type Props = {
   crumb: string;
   /** Controls at the right of the top bar (e.g. the guidance toggle). */
   toolbar?: ReactNode;
-  /** Contextual section navigation. Rendered in the sidebar on wide screens, as tabs otherwise. */
+  /** Contextual section navigation. Rendered as a glass tab bar above the content. */
   section?: ReactNode;
-  /** Secondary sidebar content (help, demo options). Moves below the page on narrow screens. */
+  /** Secondary content (help, demo options) rendered below the page. */
   aside?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
@@ -63,7 +62,6 @@ export function AppShell({
   footer,
   children,
 }: Props) {
-  const wide = useMedia('(min-width: 1024px)');
   return (
     <div className="app-shell">
       <div className="app-sidebar">
@@ -82,8 +80,6 @@ export function AppShell({
               </a>
             ))}
         </nav>
-        {wide && section && <div className="app-sidebar-section">{section}</div>}
-        {wide && aside && <div className="app-sidebar-aside">{aside}</div>}
       </div>
       <div className="app-body">
         <header className="app-topbar">
@@ -101,9 +97,9 @@ export function AppShell({
           </div>
           <div className="app-topbar-right">{toolbar}</div>
         </header>
-        {!wide && section && <div className="section-tabs">{section}</div>}
+        {section && <div className="section-tabs">{section}</div>}
         {children}
-        {!wide && aside && <div className="app-aside-inline">{aside}</div>}
+        {aside && <div className="app-aside-inline">{aside}</div>}
         <footer className="app-footer">{footer}</footer>
       </div>
     </div>

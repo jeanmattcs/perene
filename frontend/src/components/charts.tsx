@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 
-export const chartPalette = ['#34D399', '#F59E0B', '#6EE7B7', '#EAB308', '#2F7A5F', '#A7F3D0'];
+export const chartPalette = ['#5B8CFF', '#8B5CF6', '#FB923C', '#22D3EE', '#F472B6', '#A3E635'];
 
 export type Slice = { label: string; value: number; color?: string };
 
@@ -80,6 +80,7 @@ export function Ring({
   stroke?: number;
   tone?: 'mint' | 'amber';
 }) {
+  const gid = 'ring' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const r = 50 - stroke / 2;
   const c = 2 * Math.PI * r;
   const ratio = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
@@ -92,6 +93,12 @@ export function Ring({
       role="img"
       aria-label={label}
     >
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={tone === 'amber' ? '#F59E0B' : '#5B8CFF'} />
+          <stop offset="1" stopColor={tone === 'amber' ? '#FB923C' : '#A78BFA'} />
+        </linearGradient>
+      </defs>
       <circle className="ring-track" cx="50" cy="50" r={r} fill="none" strokeWidth={stroke} />
       <circle
         className="ring-value"
@@ -101,6 +108,7 @@ export function Ring({
         fill="none"
         strokeWidth={stroke}
         strokeLinecap="round"
+        stroke={`url(#${gid})`}
         transform="rotate(-90 50 50)"
         style={
           {
