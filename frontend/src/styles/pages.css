@@ -18,7 +18,6 @@
   justify-content: space-between;
   gap: 20px 32px;
   margin-bottom: 28px;
-  animation: rise var(--t-slow) var(--ease) both;
 }
 .process-top h1,
 .intro h1 {
@@ -88,7 +87,6 @@
   border-radius: var(--r-xl);
   background:
     radial-gradient(420px 160px at 0 0, var(--accent-a12), transparent 70%), var(--c-surface);
-  animation: rise var(--t-med) var(--ease) both;
 }
 .process-role-switch h2 {
   margin-top: 0;
@@ -115,7 +113,6 @@
     radial-gradient(520px 220px at 100% 0, rgb(91 140 255 / 0.16), transparent 70%),
     linear-gradient(135deg, var(--c-indigo-2), var(--c-indigo) 60%, var(--c-surface));
   box-shadow: var(--shadow-card);
-  animation: rise var(--t-slow) var(--ease) both;
 }
 .process-focus::after {
   content: '';
@@ -392,7 +389,7 @@
   background: var(--amber-a10);
   color: var(--c-amber);
   box-shadow: 0 0 0 5px var(--amber-a10);
-  animation: pulse-ring 2s ease-in-out infinite;
+  box-shadow: 0 0 0 4px var(--amber-a10);
 }
 .stepper .done,
 .stepper .current {
@@ -442,7 +439,6 @@
   position: relative;
   max-width: 760px;
   padding: 24px 0;
-  animation: rise var(--t-slow) var(--ease) both;
 }
 .welcome h1 {
   font-size: clamp(38px, 5vw, 60px);
@@ -495,7 +491,6 @@
   border-radius: var(--r-lg);
   background:
     linear-gradient(100deg, var(--amber-a10), rgb(245 158 11 / 0.02) 60%), var(--c-surface);
-  animation: rise var(--t-med) var(--ease) both;
 }
 .contextual-guide::before {
   content: '';
@@ -584,7 +579,6 @@
   border: 1px solid var(--c-line-strong);
   border-radius: var(--r-xl);
   background: var(--c-surface);
-  animation: pop var(--t-slow) var(--ease) both;
 }
 .service-result::before {
   content: '';
@@ -735,9 +729,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px clamp(16px, 4vw, 48px);
-  background: rgb(13 17 23 / 0.7);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  background: #111721;
   border-bottom: 1px solid var(--c-line);
 }
 .jury-header nav {
@@ -777,7 +769,6 @@
   position: relative;
   max-width: 820px;
   margin-bottom: 56px;
-  animation: rise 800ms var(--ease) both;
 }
 .service-intro h1 {
   margin-bottom: 22px;
@@ -820,7 +811,6 @@
 }
 .service-group {
   margin-bottom: 52px;
-  animation: rise 800ms 120ms var(--ease) both;
 }
 .service-group > h2 {
   font-family: var(--font-display);
@@ -905,9 +895,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px clamp(16px, 4vw, 48px);
-  background: rgb(13 17 23 / 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #111721;
   border-bottom: 1px solid var(--c-line);
 }
 .demo {
@@ -922,7 +910,6 @@ main.guide {
 }
 .guide-hero {
   margin-bottom: 36px;
-  animation: rise 800ms var(--ease) both;
 }
 .guide-hero h1 {
   margin-bottom: 18px;
@@ -936,7 +923,6 @@ main.guide {
   font-size: 17.5px;
 }
 main.guide > .panel {
-  animation: rise 700ms var(--ease) both;
 }
 main.guide > .panel:nth-of-type(2) {
   animation-delay: 80ms;
@@ -1133,8 +1119,6 @@ main.guide > .panel:nth-of-type(3) {
     radial-gradient(460px 240px at 100% 100%, rgb(251 146 60 / 0.24), transparent 70%),
     radial-gradient(560px 260px at 0 0, rgb(91 140 255 / 0.28), transparent 70%),
     rgb(255 255 255 / 0.05);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
 }
 .process-focus::before {
   content: '';

@@ -38,7 +38,6 @@
   --grad: linear-gradient(135deg, #3158b0 0%, #6841b5 100%);
   --display-weight: 600;
   --display-tracking: -0.03em;
-  --glass-blur: blur(22px) saturate(1.5);
 
   --accent-a06: rgb(91 140 255 / 0.07);
   --accent-a12: rgb(91 140 255 / 0.14);

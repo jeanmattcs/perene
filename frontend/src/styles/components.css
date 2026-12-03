@@ -244,7 +244,6 @@ div[role='alert'] > p {
     transform var(--t-med) var(--ease),
     border-color var(--t-med) var(--ease),
     box-shadow var(--t-med) var(--ease);
-  animation: rise var(--t-slow) var(--ease) both;
 }
 .kpi::before {
   content: '';
@@ -661,7 +660,6 @@ div[role='alert'] > p {
   border: 1px solid var(--c-line-strong);
   border-radius: var(--r-md);
   background: var(--c-inset);
-  animation: rise var(--t-med) var(--ease) both;
 }
 .inline-pdf-check p {
   margin: 6px 0 0;
@@ -734,24 +732,7 @@ div[role='alert'] > p {
   animation: shimmer-bg 1.3s linear infinite;
 }
 
-/* ───────── Glass layer ───────── */
-.panel,
-.history,
-.kpi,
-.process-person,
-.personal-task,
-.process-result,
-.process-profile,
-.contextual-guide,
-.service-result,
-.service-row,
-.service-destination,
-.how-steps li,
-.scenarios button,
-.process-role-switch {
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-}
+/* Static surfaces: avoid nested compositor blur layers. */
 .panel,
 .history,
 .kpi,

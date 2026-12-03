@@ -88,30 +88,7 @@
   }
 }
 
-/* Screen transitions: each section/tab mounts fresh, so it animates in. */
-.process-content > *,
-.app-body > main > .panel,
-.app-body > main > section {
-  animation: view-in var(--t-slow) var(--ease) both;
-}
-.process-content > *:nth-child(2) {
-  animation-delay: 50ms;
-}
-.process-content > *:nth-child(3) {
-  animation-delay: 100ms;
-}
-.process-content > *:nth-child(n + 4) {
-  animation-delay: 140ms;
-}
-.history,
-.process-person,
-.personal-task {
-  animation: rise var(--t-slow) var(--ease) both;
-}
-details[open] > :not(summary) {
-  animation: rise var(--t-med) var(--ease) both;
-}
-
+/* Content is immediately visible when switching sections or expanding details. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

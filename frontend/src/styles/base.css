@@ -8,7 +8,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--topbar-h) + 16px);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 body {
   margin: 0;
@@ -24,7 +24,7 @@ body {
     radial-gradient(900px 640px at 105% 105%, rgb(251 146 60 / 0.22), transparent 60%),
     radial-gradient(800px 600px at -8% 100%, rgb(30 64 175 / 0.25), transparent 62%);
   background-repeat: no-repeat;
-  background-attachment: fixed;
+  background-attachment: scroll;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
