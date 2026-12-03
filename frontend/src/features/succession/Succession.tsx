@@ -226,7 +226,7 @@ export default function Succession() {
       aside={asideNode}
       footer="Perene · Demonstração educacional. Nenhum dado ou patrimônio real."
     >
-      <main className="process-main">
+      <main id="main-content" tabIndex={-1} className="process-main">
         {error && (
           <div role="alert" className="process-alert">
             <strong>Não foi possível concluir</strong>

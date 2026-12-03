@@ -64,6 +64,9 @@ export function AppShell({
 }: Props) {
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo
+      </a>
       <div className="app-sidebar">
         <div className="app-sidebar-top">
           <Brand />
@@ -73,10 +76,17 @@ export function AppShell({
           {items
             .filter((i) => i.key !== 'registry' || showRegistry)
             .map((i) => (
-              <a key={i.key} href={i.href} aria-current={i.key === active ? 'page' : undefined}>
+              <a
+                key={i.key}
+                href={i.href}
+                aria-label={i.long}
+                aria-current={i.key === active ? 'page' : undefined}
+              >
                 <Icon name={i.icon} />
                 <span className="nav-long">{i.long}</span>
-                <span className="nav-short">{i.short}</span>
+                <span className="nav-short" aria-hidden="true">
+                  {i.short}
+                </span>
               </a>
             ))}
         </nav>

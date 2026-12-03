@@ -37,7 +37,10 @@ export default function BeneficiaryInbox({
         {waiting ? (
           <details>
             <summary>Substituir documento</summary>
-            <p>Uma nova versão invalida análises anteriores.</p>
+            <p>
+              Uma nova versão exige nova análise para evitar que uma decisão use informações
+              desatualizadas.
+            </p>
             <button disabled={busy || closed} onClick={() => evidence(kind, own!.id)}>
               {button}
             </button>
@@ -97,8 +100,8 @@ export default function BeneficiaryInbox({
           ) : (
             <>
               <p>
-                Os comprovantes são fictícios. A instituição confere os documentos antes de liberar
-                o recebimento.
+                A conferência ajuda a garantir que o patrimônio chegue ao beneficiário indicado. Use
+                apenas os comprovantes fictícios.
               </p>
               <h3>Seus comprovantes</h3>
               {item('IDENTITY', 'Identidade', 'Enviar identidade fictícia')}

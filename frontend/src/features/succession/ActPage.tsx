@@ -127,7 +127,7 @@ export function ActPage() {
       : '—';
   return (
     <AppShell active="succession" crumb="Ato documental" footer={footer}>
-      <main className="guide">
+      <main id="main-content" tabIndex={-1} className="guide">
         {error && (
           <p role="alert" className="error">
             {error}

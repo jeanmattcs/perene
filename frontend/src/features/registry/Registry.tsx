@@ -231,7 +231,7 @@ export default function Registry() {
       aside={asideNode}
       footer="Perene · protótipo em desenvolvimento. Não substitui procedimento jurídico nem movimenta patrimônio real."
     >
-      <main className="process-main">
+      <main id="main-content" tabIndex={-1} className="process-main">
         {error && (
           <div className="error" role="alert">
             {error}

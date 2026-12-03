@@ -17,7 +17,7 @@ try{
   console.log(JSON.stringify({name,width,overflow,violations}));
   await page.screenshot({path:resolve(dir,name+'-'+width+'.png'),fullPage:true});
  };
- await page.goto(base+'/');await page.getByRole('heading',{name:'Planeje hoje. Proteja quem você ama.'}).waitFor();await scan('home');await scan('home',320);
+ await page.goto(base+'/');await page.getByRole('heading',{name:'Sua vontade preservada. Sua família amparada.'}).waitFor();await scan('home');await scan('home',320);
  await page.goto(base+'/?view=verify');await scan('verify-empty',320);
  for(const [variant,title,width] of [['original','Documento íntegro',320],['altered','Documento diferente do original',1440]]){
   const pdf=await ctx.request.get(base+'/api/v1/verification/sample/'+variant);
@@ -27,8 +27,8 @@ try{
   await page.getByRole('heading',{name:title,exact:true}).waitFor();await scan('verify-'+variant,width);
  }
  await page.goto(base+'/?view=succession');await page.getByRole('heading',{name:'Nenhum processo aberto'}).waitFor();await scan('no-session',320);
- await page.goto(base+'/?view=registry&fresh=1');await page.getByRole('button',{name:/Fam.lia Almeida/}).click();await page.getByRole('button',{name:'Publicar nova versão'}).waitFor();await scan('registry-draft',320);
- await page.getByRole('button',{name:'Publicar nova versão'}).click();await page.getByText(/Instru..o 1 publicada/).waitFor();await scan('registry-published');
+ await page.goto(base+'/?view=registry&fresh=1');await page.getByRole('button',{name:/Fam.lia Almeida/}).click();await page.getByRole('button',{name:'Registrar minha vontade'}).waitFor();await scan('registry-draft',320);
+ await page.getByRole('button',{name:'Registrar minha vontade'}).click();await page.getByText(/Sua vontade foi registrada com sucesso/).waitFor();await scan('registry-published');
  await page.getByRole('navigation',{name:'Seções do registro'}).getByRole('button',{name:/Documentos/}).click();await page.getByRole('link',{name:/Abrir comprovante/}).first().click();await page.getByRole('heading',{name:/Termo de instru/}).waitFor();await scan('act',320);
  await page.goto(base+'/?view=succession');
  const quiet=()=>page.locator('#process-content[aria-busy="false"]').waitFor();
@@ -42,16 +42,15 @@ try{
  for(const [name,section] of [['people','Pessoas'],['review','Análise do caso'],['receiving','Recebimento'],['history','Histórico']]){
   await nav.getByRole('button',{name:new RegExp('^'+section)}).click();await scan('operator-'+name,320);
  }
- await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByText('O que revisar',{exact:true}).first().click();await page.getByText(/Assinatura e digest conferidos/).waitFor();await scan('operator-document',320);
+ await nav.getByRole('button',{name:/^Documentos/}).click();await page.getByText('O que revisar',{exact:true}).first().click();await page.getByText(/A assinatura e a referência de integridade conferem/).waitFor();await scan('operator-document',320);
  await page.getByRole('button',{name:'Conferir PDF registrado'}).click();await page.getByRole('status').getByText('Documento íntegro, aguardando revisão',{exact:true}).waitFor();await scan('operator-document-check',320);
  await nav.getByRole('button',{name:/^Histórico/}).click();await page.getByRole('heading',{name:'Dossiê sucessório'}).waitFor();await page.getByRole('heading',{name:'3. Conferência dos documentos'}).waitFor();await scan('dossier',320);
  await page.getByRole('link',{name:'Conferir documento',exact:true}).first().click();
- await page.getByText(/Assinatura e digest conferidos/).waitFor();
+ await page.getByText(/A assinatura e a referência de integridade conferem/).waitFor();
  assert.ok(new URL(page.url()).searchParams.get('document'));
  await page.getByRole('checkbox').check();await page.getByRole('button',{name:'Aprovar',exact:true}).click();await quiet();
  await page.getByText(/Revisão registrada em/).waitFor();
  await page.getByRole('button',{name:'Conferir PDF registrado'}).click();await page.getByRole('status').getByText('Documento íntegro, revisão registrada',{exact:true}).waitFor();await scan('approved-document',320);
  await page.getByRole('button',{name:'Trocar personagem'}).click();await scan('role-switch',320);
- await page.goto(base+'/?view=evidence');await page.getByRole('main').waitFor();await scan('evidence',320);
  assert.deepEqual(errors,[]); assert.equal(results.filter(r=>r.overflow||r.violations.length).length,0,"Review accessibility-results.json");
 } finally {await writeFile(resolve(dir,'accessibility-results.json'),JSON.stringify(results,null,2));await browser.close()}

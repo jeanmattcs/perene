@@ -484,3 +484,75 @@
   color: #a6e9d0;
   background: #34d39910;
 }
+
+.experience-tile small {
+  color: var(--c-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.experience-tile .product-secondary {
+  margin-top: auto;
+  align-self: flex-start;
+  white-space: normal;
+  text-align: left;
+}
+.experience-confirm {
+  margin: 24px 0;
+  padding: 24px;
+  scroll-margin-top: 90px;
+}
+.experience-confirm p {
+  max-width: 78ch;
+}
+.experience-confirm button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(-160%);
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #fff;
+  color: #101827 !important;
+  font-weight: 650;
+}
+.skip-link:focus {
+  transform: none;
+  outline: 3px solid #9db8ff;
+  outline-offset: 3px;
+}
+#main-content:focus-visible,
+.experience-confirm:focus-visible {
+  outline: 2px solid var(--c-accent-300);
+  outline-offset: 4px;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--c-accent-300);
+  outline-offset: 3px;
+}
+.experience-confirm {
+  scroll-margin-block-start: 85px;
+}
+.experience-tile .product-secondary {
+  min-height: 44px;
+}
+
+.pitch-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 600px) {
+  .pitch-grid {
+    grid-template-columns: 1fr;
+  }
+}

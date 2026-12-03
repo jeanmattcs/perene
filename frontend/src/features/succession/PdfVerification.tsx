@@ -133,7 +133,7 @@ export default function PdfVerification() {
   };
   const r = result ? results[result.status] : null;
   return (
-    <main className="service-main pdf-verify">
+    <main id="main-content" tabIndex={-1} className="service-main pdf-verify">
       <a className="nav-link service-back" href="/">
         ‹ Voltar ao início
       </a>

@@ -669,30 +669,6 @@ div[role='alert'] > p {
 .audit-summary {
   font-size: 14px;
 }
-.evidence-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 12px;
-  margin: 18px 0 12px;
-}
-.evidence-metrics > div {
-  padding: 16px 18px;
-  border: 1px solid var(--c-line);
-  border-radius: var(--r-lg);
-  background: var(--c-inset);
-}
-.evidence-metrics dt {
-  margin-bottom: 6px;
-  font-size: 12.5px;
-}
-.evidence-metrics dd {
-  color: var(--c-accent);
-  font-family: var(--font-display);
-  font-size: 34px;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
 /* ───────── Loading ───────── */
 .skeleton-stack {
   display: grid;

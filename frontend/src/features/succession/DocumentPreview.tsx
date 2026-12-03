@@ -160,8 +160,8 @@ export default function DocumentPreview({
         {valid === null
           ? 'Verificando assinatura no navegador…'
           : valid
-            ? 'Assinatura e digest conferidos no navegador.'
-            : 'Falha na verificação de integridade.'}
+            ? 'A assinatura e a referência de integridade conferem. A revisão humana ainda é necessária para documentos pendentes.'
+            : 'Falha na verificação de integridade. O conteúdo não deve fundamentar uma aprovação.'}
       </p>
       {error && (
         <div role="alert">
@@ -177,8 +177,8 @@ export default function DocumentPreview({
         </ul>
       ) : (
         <p>
-          Os dados correspondem ao cadastro. A decisão do operador ainda é necessária se o documento
-          estiver pendente.
+          Nenhuma divergência de cadastro foi identificada. A revisão humana confirma se o documento
+          atende à solicitação.
         </p>
       )}
       {!detail.current && (

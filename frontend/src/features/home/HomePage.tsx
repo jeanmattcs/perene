@@ -79,17 +79,19 @@ const services: { icon: IconName; title: string; text: string; href: string }[] 
 export default function HomePage({ explore = false }: { explore?: boolean }) {
   return (
     <div className="jury-app product-page">
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo
+      </a>
       <header className="jury-header product-header">
         <Brand />
         <nav aria-label="Navegação do produto">
           <a href="/#propostas">A solução</a>
           <a href="/?view=explore">Utilizar</a>
-          <a href="/?view=demo">Demonstrações</a>
-          <a href="/?view=evidence">Engenharia</a>
+          <a href="/?view=experiences">Experiências</a>
         </nav>
         <span className="jury-badge">Protótipo</span>
       </header>
-      <main className="product-main">
+      <main id="main-content" tabIndex={-1} className="product-main">
         {explore ? (
           <>
             <section className="product-explore-heading">
@@ -103,6 +105,9 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                 Iniciar uma nova família fictícia
               </a>
             </section>
+            <a className="product-secondary" href="/?view=experiences">
+              Experimentar proteções específicas
+            </a>
             <section aria-label="Funcionalidades" className="product-grid services-grid">
               {services.map((s) => (
                 <a className="product-tile" key={s.title} href={s.href}>
@@ -196,8 +201,8 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                 <a className="product-primary" href="/?view=explore">
                   Utilizar o sistema
                 </a>
-                <a className="product-secondary" href="/?view=demo">
-                  Ver demonstrações
+                <a className="product-secondary" href="/?view=experiences">
+                  Experiências específicas
                 </a>
               </div>
             </section>
@@ -206,7 +211,7 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
       </main>
       <footer className="jury-footer">
         <span>Perene · Protótipo educacional, sem validade jurídica.</span>
-        <a href="/?view=evidence">Arquitetura, evidências e limites</a>
+        <a href="/?view=pitch">Apresentação do projeto</a>
       </footer>
     </div>
   );

@@ -76,8 +76,8 @@ function EvidenceCard({
           )}
           {codes.length > 0 && (
             <p className="error">
-              {codes.map((c) => issueLabels[c] ?? c).join(' · ')}. A evidência não pode ser
-              aprovada.
+              {codes.map((c) => issueLabels[c] ?? c).join(' · ')}. A aprovação está bloqueada para
+              impedir que este documento fundamente uma decisão. Solicite a versão correta.
             </p>
           )}
           {operator && complete && item.current && item.status === 'PENDING' && (

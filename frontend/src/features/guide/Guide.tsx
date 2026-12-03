@@ -57,6 +57,9 @@ export default function Guide() {
   };
   return (
     <div className="jury-app demo-page">
+      <a className="skip-link" href="#main-content">
+        Pular para o conteúdo
+      </a>
       <header className="jury-header">
         <Brand />
         <nav aria-label="Navegação da demonstração">
@@ -67,7 +70,7 @@ export default function Guide() {
         </nav>
         <span className="jury-badge">Demonstração</span>
       </header>
-      <main className="jury-main">
+      <main id="main-content" tabIndex={-1} className="jury-main">
         <section className="service-intro">
           <h1>Experimente a continuidade patrimonial</h1>
           <p className="jury-lead">
@@ -126,6 +129,13 @@ export default function Guide() {
             Você pode ligar ou desligar as dicas a qualquer momento. Começar outra família cria uma
             nova sessão fictícia.
           </p>
+        </section>
+        <section className="service-group">
+          <h2>Explore uma proteção específica</h2>
+          <p>Abra uma situação preparada sem percorrer toda a família.</p>
+          <a className="product-secondary" href="/?view=experiences">
+            Ver catálogo de experiências
+          </a>
         </section>
         <section className="service-group">
           <h2>Como funciona</h2>
@@ -191,7 +201,6 @@ export default function Guide() {
       </main>
       <footer className="jury-footer">
         <span>Perene · Simulador educacional, sem validade jurídica.</span>
-        <a href="/?view=evidence">Evidências técnicas</a>
       </footer>
     </div>
   );
