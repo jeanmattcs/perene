@@ -48,7 +48,9 @@ export function getHint(ctx: Context, v: View): Hint {
       };
     return hint(
       'Comunique o evento fictício',
-      'Escolha o assessor ou operador, abra Pessoas e use Comunicar evento fictício.',
+      ['OPERATOR', 'ADVISOR'].includes(role)
+        ? 'Em Pessoas, comunique o falecimento. A comprovação e as confirmações vêm antes de qualquer recebimento.'
+        : 'O assessor ou operador inicia a análise. Troque para um desses perfis para experimentar a comunicação.',
       'people',
       ['OPERATOR', 'ADVISOR'].includes(role) ? undefined : 'ADVISOR',
     );
@@ -139,7 +141,7 @@ export function getHint(ctx: Context, v: View): Hint {
     if ((v.confirmations ?? 0) < 2)
       return hint(
         'Obtenha duas confirmações',
-        'Escolha duas pessoas de confiança diferentes e, em Pessoas, confirme o evento em cada perfil.',
+        'Confirmações independentes reduzem o risco de uma declaração isolada. Em Pessoas, registre a manifestação de duas pessoas de confiança diferentes.',
         'people',
         'GUARDIAN',
       );
@@ -168,7 +170,7 @@ export function getHint(ctx: Context, v: View): Hint {
     if (eligible.some((r) => !r.closesAt))
       return hint(
         'Abra o prazo de contestação',
-        'Em Recebimento, inicie o prazo de cada solicitação elegível.',
+        'O prazo permite apresentar divergências antes de uma movimentação. Em Recebimento, inicie o prazo de cada solicitação elegível.',
         'receiving',
       );
     if (eligible.some((r) => !r.choice))
@@ -290,7 +292,7 @@ export function getHint(ctx: Context, v: View): Hint {
   if (role === 'FINANCIAL_AUTHORIZER')
     return hint(
       'Revise as propostas',
-      'Em Recebimento, autorize as cotações disponíveis. Depois escolha o beneficiário ou representante para confirmar a execução.',
+      'Confira valores, condições e destino antes de autorizar. A execução permanece com o beneficiário ou representante autorizado.',
       'receiving',
     );
   return hint(

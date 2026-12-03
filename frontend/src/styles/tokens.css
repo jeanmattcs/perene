@@ -35,7 +35,7 @@
   --c-violet: #8b5cf6;
   --c-orange: #fb923c;
   --c-ok: #34d399;
-  --grad: linear-gradient(135deg, #5b8cff 0%, #8b5cf6 100%);
+  --grad: linear-gradient(135deg, #3158b0 0%, #6841b5 100%);
   --display-weight: 600;
   --display-tracking: -0.03em;
   --glass-blur: blur(22px) saturate(1.5);

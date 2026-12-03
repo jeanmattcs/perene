@@ -206,6 +206,10 @@ export function DossierPanel({
     <section className="panel dossier-panel">
       <h2>Dossiê sucessório</h2>
       <p>
+        Consulte as provas e autorizações que fundamentaram cada decisão, sem confundir registros
+        anteriores com o estado atual.
+      </p>
+      <p>
         {view.state === 'SETTLED'
           ? 'Processo concluído. Consulte os comprovantes de cada etapa.'
           : view.state === 'ON_HOLD'

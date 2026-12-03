@@ -139,7 +139,8 @@ export default function PdfVerification() {
       </a>
       <h1>Verificar um documento</h1>
       <p className="service-description">
-        Confira se um PDF corresponde ao documento originalmente emitido pela Perene.
+        Documentos fundamentam decisões sobre direitos e recebimentos. Confira se o PDF permanece
+        igual à versão registrada, para identificar alterações antes de utilizá-lo.
       </p>
       <div className="verification-layout">
         <section aria-labelledby="verify-file-title">
@@ -197,10 +198,10 @@ export default function PdfVerification() {
           )}
         </section>
         <section aria-labelledby="examples-title">
-          <h2 id="examples-title">Teste sem baixar arquivos</h2>
+          <h2 id="examples-title">Experimente a proteção na prática</h2>
           <p>
-            Confira um PDF registrado ou altere um byte de uma cópia temporária. A consulta usa o
-            mesmo mecanismo do verificador de arquivos.
+            Compare um documento registrado com uma cópia modificada e observe como a Perene
+            identifica a divergência.
           </p>
           <RegisteredPdfCheck id={sampleCode} path="/verification/sample/original" sample />
           <h3>Arquivos para testar por conta própria</h3>
@@ -245,13 +246,20 @@ export default function PdfVerification() {
         </section>
       </div>
       <section className="service-explanation">
-        <h2>O que esta verificação comprova?</h2>
+        <h2>O que o resultado significa?</h2>
         <p>
-          Ela compara todos os bytes com o PDF registrado no servidor, não apenas os campos
-          visíveis. Uma nova gravação ou edição também pode gerar diferença. A Perene não valida
-          certidões governamentais, identidades reais nem assinaturas ICP-Brasil. Documentos
-          privados só são verificáveis na sessão autorizada.
+          Um resultado íntegro indica que o arquivo corresponde ao registro. Uma divergência exige
+          consultar a versão registrada antes de fundamentar uma decisão. Isso não comprova a
+          veracidade das informações nem a validade jurídica do documento.
         </p>
+        <details>
+          <summary>Como funciona a verificação?</summary>
+          <p>
+            A impressão digital SHA-256 representa todos os bytes do PDF. Uma nova gravação pode
+            gerar diferença. Não validamos certidões governamentais, identidades reais nem
+            assinaturas ICP-Brasil. Documentos privados exigem sessão autorizada.
+          </p>
+        </details>
       </section>
     </main>
   );

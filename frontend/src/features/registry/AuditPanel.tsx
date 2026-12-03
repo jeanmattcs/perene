@@ -45,6 +45,10 @@ export default function AuditPanel({ audit }: { audit: Audit | null }) {
     <section className="panel">
       <h2>Trilha de auditoria</h2>
       <p>
+        Consulte quem tomou cada decisão e identifique divergências em relação ao histórico
+        registrado.
+      </p>
+      <p>
         {!audit
           ? 'Verificação indisponível.'
           : audit.verified
@@ -54,7 +58,7 @@ export default function AuditPanel({ audit }: { audit: Audit | null }) {
               : 'Divergência detectada na trilha local.'}
       </p>
       <small>
-        {audit?.events?.length ?? 0} eventos · sem comprovação em rede pública nesta sessão
+        {audit?.events?.length ?? 0} registro(s) · sem comprovação em rede pública nesta sessão
       </small>
       {audit?.events?.length ? (
         <details>

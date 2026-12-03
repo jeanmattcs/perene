@@ -2,7 +2,7 @@
   SESSION_REQUIRED: 'Sua demonstração não está ativa. Volte ao início e escolha uma família.',
   RATE_LIMITED:
     'Muitas ações em pouco tempo. Aguarde o limite se renovar antes de tentar novamente.',
-  FORBIDDEN: 'Este personagem não pode fazer essa ação. Confira o papel indicado na etapa.',
+  FORBIDDEN: 'Esta ação exige um perfil autorizado. Confira o responsável indicado para a etapa.',
   CSRF_DENIED: 'O perfil da sessão mudou. Atualize a página para carregar o estado atual.',
   ORIGIN_DENIED: 'Abra a demonstração no endereço original para continuar.',
   NOT_FOUND:
@@ -10,7 +10,8 @@
   INVALID_FIXTURE:
     'O documento tem inconsistências. Apresente uma versão correta e solicite uma nova revisão.',
   INVALID_REASON: 'Selecione um motivo de revisão que corresponda à decisão.',
-  INVITATION_INVALID: 'O convite expirou ou já foi utilizado. Peça um novo convite ao operador.',
+  INVITATION_INVALID:
+    'Para proteger o acesso aos dados, este convite expirou ou já foi utilizado. Peça outro ao operador.',
   ALREADY_CLAIMED: 'O beneficiário já confirmou o convite. Continue pela documentação.',
   CASE_CLOSED:
     'Este processo já está encerrado. Consulte o histórico ou experimente outra família.',

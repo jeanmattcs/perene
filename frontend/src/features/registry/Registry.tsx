@@ -93,6 +93,12 @@ export default function Registry() {
       }
     })();
   }, []);
+  useEffect(() => {
+    if (position && !busy && location.hash === '#preflight')
+      requestAnimationFrame(() =>
+        document.getElementById('preflight')?.scrollIntoView({ block: 'start' }),
+      );
+  }, [position, busy]);
   const start = async (scenario: 'A' | 'B') => {
     setBusy(true);
     setError('');
@@ -139,7 +145,11 @@ export default function Registry() {
           text,
         }),
       });
-      setNotice('Instrução ' + result.version + ' publicada. A versão anterior foi preservada.');
+      setNotice(
+        position.version === 0
+          ? 'Sua vontade foi registrada com sucesso.'
+          : 'Sua vontade foi atualizada. As versões anteriores permanecem preservadas.',
+      );
       await load(session);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao publicar.');
@@ -254,12 +264,9 @@ export default function Registry() {
               <div>
                 <p className="eyebrow">SEU PLANEJAMENTO</p>
                 <h1>{position.name}</h1>
-                <p>
-                  Passo 1: escolha os beneficiários, distribua 100% das cotas e registre a vontade
-                  do titular.
-                </p>
+                <p>Defina quem receberá o patrimônio e preserve suas escolhas para a sucessão.</p>
               </div>
-              <a className="nav-link" href="/">
+              <a className="nav-link" href="/?view=demo">
                 Escolher outra família
               </a>
             </section>
@@ -281,7 +288,7 @@ export default function Registry() {
                 label="Beneficiários"
                 visual={<Icon name="users" />}
                 value={beneficiaries.length}
-                hint="Entre eles, 100% das cotas."
+                hint="Pessoas indicadas para receber."
               />
               <Kpi
                 label="Rede de confiança"
@@ -292,7 +299,7 @@ export default function Registry() {
               />
             </div>
             <div className="process-content" aria-busy={busy}>
-              {guided && (
+              {guided && (position.version > 0 || tab !== 'planning') && (
                 <section className="contextual-guide" aria-label="Orientação da demonstração">
                   <p className="service-caption">Orientação · opcional</p>
                   <h2>
@@ -303,7 +310,7 @@ export default function Registry() {
                   <p>
                     {position.version
                       ? 'Consulte o termo em Documentos ou continue para o processo sucessório. Escolha o assessor para comunicar o evento.'
-                      : 'Confira a distribuição de 100%, selecione três pessoas de confiança e clique em Publicar nova versão. Nenhuma decisão é feita pelo guia.'}
+                      : 'Revise as escolhas do titular. Depois de registrar a vontade, será possível acompanhar a sucessão.'}
                   </p>
                   {position.version ? (
                     <a href="/?view=succession">Acompanhar sucessão</a>
@@ -328,8 +335,8 @@ export default function Registry() {
                         <div>
                           <h2>Registro preservado</h2>
                           <p>
-                            Uma sucessão já foi aberta. As instruções não podem ser alteradas
-                            durante o processo.
+                            A instrução usada na sucessão fica protegida contra alterações durante o
+                            processo.
                           </p>
                           <a href="/?view=succession" className="jury-cta">
                             Acompanhar processo
@@ -338,7 +345,9 @@ export default function Registry() {
                       </div>
                     )}
                     <h2>Beneficiários e instruções</h2>
-                    <p>Distribua 100% das cotas entre as pessoas selecionadas.</p>
+                    <p>
+                      Defina a parte de cada pessoa para que todo o patrimônio tenha uma destinação.
+                    </p>
                     {position.people
                       .filter((p) => p.role === 'BENEFICIARY')
                       .map((p) => (
@@ -372,7 +381,8 @@ export default function Registry() {
                     </div>
                     <h3>Pessoas de confiança</h3>
                     <p>
-                      Selecione três pessoas distintas. Elas não autorizam movimentações sozinhas.
+                      Escolha três pessoas. Pelo menos duas confirmações independentes ajudam a
+                      evitar que uma declaração isolada permita o avanço indevido da sucessão.
                     </p>
                     {position.people
                       .filter((p) => p.role === 'GUARDIAN')
@@ -417,11 +427,11 @@ export default function Registry() {
                       className="primary"
                       disabled={busy || locked || total !== 10000 || guardians.length !== 3}
                     >
-                      Publicar nova versão
+                      {position.version ? 'Atualizar minha vontade' : 'Registrar minha vontade'}
                     </button>
                     <p className="note">
-                      Ao publicar, você confirma a instrução fictícia e gera um termo versionado,
-                      sem validade jurídica.
+                      O registro preserva sua decisão para consulta futura. Não autoriza
+                      transferência nem possui validade jurídica.
                     </p>
                     <button type="button" disabled={busy} onClick={() => void reload()}>
                       Recarregar
@@ -473,7 +483,11 @@ export default function Registry() {
                         }))}
                       />
                       <p className="chart-note">
-                        O gráfico acompanha os percentuais que você digita.
+                        {total === 10000
+                          ? 'Todo o patrimônio tem uma destinação definida.'
+                          : total < 10000
+                            ? 'Ainda falta distribuir ' + percent(10000 - total) + '.'
+                            : 'A distribuição excede o total em ' + percent(total - 10000) + '.'}
                       </p>
                     </section>
                     <PreflightPanel positionId={position.id} version={position.version} />

@@ -195,6 +195,10 @@ export default function SettlementPanel({
           >
             Avançar até próximo prazo
           </button>
+          <p className="service-caption">
+            Recurso da demonstração: avançar o relógio pode expirar revisões e cotações anteriores.
+            Conclua um recebimento autorizado antes de avançar outro prazo.
+          </p>
           <details>
             <summary>Testar passagem de tempo</summary>
             <button
@@ -261,22 +265,45 @@ export default function SettlementPanel({
         )}
       {data.claims.map((row) => {
         const o = allowed(row);
+        const currentOpinion = opinions.find((x) => x.claimId === row.claimId && x.current);
         const quote = quotes[row.claimId];
         const closed = !!row.closesAt && Date.parse(row.closesAt) <= Date.parse(data.now);
         const approved =
           !!row.approvalExpires && Date.parse(row.approvalExpires) > Date.parse(data.now);
+        const approvalExpired = !!row.approvalExpires && !approved;
         return (
           <div className="history" key={row.claimId}>
             <strong>{name(row.beneficiaryId)}</strong>
             {row.receipt ? (
-              <div className="success">
-                <b>Comprovante de {title(row.receipt.action)}</b>
-                <p>{row.receipt.units.toLocaleString('pt-BR')} cotas</p>
+              <div className="settlement-receipt">
+                <b className="receipt-status">Recebimento concluído</b>
+                <h4>Comprovante de {title(row.receipt.action)}</h4>
+                <p className="financial-amount">
+                  {row.receipt.action === 'REDEMPTION'
+                    ? money(row.receipt.netCents)
+                    : row.receipt.units.toLocaleString('pt-BR') + ' cotas'}
+                </p>
+                <p>
+                  {row.receipt.action === 'REDEMPTION'
+                    ? 'Valor líquido registrado na operação simulada.'
+                    : 'Cotas mantidas no investimento, sem crédito em dinheiro.'}
+                </p>
                 {row.receipt.action === 'REDEMPTION' && (
                   <>
-                    <p>Bruto: {money(row.receipt.grossCents)}</p>
-                    <p>Penalidade: {money(row.receipt.feeCents)}</p>
-                    <p>Líquido: {money(row.receipt.netCents)}</p>
+                    <dl className="financial-breakdown">
+                      <div>
+                        <dt>Valor bruto</dt>
+                        <dd>{money(row.receipt.grossCents)}</dd>
+                      </div>
+                      <div>
+                        <dt>Desconto</dt>
+                        <dd>{money(row.receipt.feeCents)}</dd>
+                      </div>
+                      <div>
+                        <dt>Cotas resgatadas</dt>
+                        <dd>{row.receipt.units.toLocaleString('pt-BR')}</dd>
+                      </div>
+                    </dl>
                   </>
                 )}
                 {row.receipt.destinationKind === 'SUPERVISED' && (
@@ -292,28 +319,55 @@ export default function SettlementPanel({
               </div>
             ) : (
               <>
-                <small>
-                  {row.closesAt ? 'Prazo: ' + date(row.closesAt) : 'Janela ainda não iniciada'} ·{' '}
-                  {closed ? 'Prazo concluído' : 'Aguardando prazo'}
-                </small>
-                <small>
-                  {row.choice ? 'Saída escolhida: ' + title(row.choice) : 'Nenhuma saída escolhida'}{' '}
-                  ·{' '}
-                  {approved
-                    ? 'Revisão documental e institucional registrada'
-                    : 'Sem revisão institucional vigente'}
-                </small>
-                {!o && (
-                  <p>O recebimento ainda não está liberado. Consulte a decisão do cartório.</p>
+                {o && !blocked && (
+                  <>
+                    <small>
+                      {row.closesAt ? 'Prazo: ' + date(row.closesAt) : 'Janela ainda não iniciada'}{' '}
+                      · {closed ? 'Prazo concluído' : 'Aguardando prazo'}
+                    </small>
+                    <small>
+                      {row.choice
+                        ? 'Saída escolhida: ' + title(row.choice)
+                        : 'Nenhuma saída escolhida'}{' '}
+                      ·{' '}
+                      {approved
+                        ? 'Revisão documental e institucional registrada'
+                        : approvalExpired
+                          ? 'Revisão institucional expirada'
+                          : 'Revisão institucional pendente'}
+                    </small>
+                  </>
+                )}
+                {blocked ? (
+                  <p>
+                    As movimentações pendentes estão bloqueadas. Consulte a situação do processo.
+                  </p>
+                ) : (
+                  !o && (
+                    <p>
+                      {currentOpinion
+                        ? 'O parecer vigente não libera este recebimento. Consulte seus fundamentos e as condições que faltam.'
+                        : 'Ainda não há parecer vigente. A instituição precisa concluir a análise antes de liberar o recebimento.'}
+                    </p>
+                  )
                 )}
                 {o && !blocked && !row.closesAt && (
-                  <p>Aguardando o início do prazo de segurança.</p>
+                  <p>
+                    Aguardando abertura do prazo de contestação, que permite identificar
+                    divergências antes de movimentar o patrimônio.
+                  </p>
                 )}
                 {o && !blocked && row.closesAt && !closed && (
-                  <p>O prazo de segurança está em andamento.</p>
+                  <p>
+                    O prazo de contestação está em andamento. Movimentações aguardam sua conclusão.
+                  </p>
                 )}
                 {o && !blocked && closed && row.choice && !approved && (
-                  <p>Aguardando revisão da instituição.</p>
+                  <p>
+                    {approvalExpired
+                      ? 'A validade da revisão terminou. A instituição precisa revisar novamente antes de emitir uma cotação.'
+                      : 'A instituição precisa conferir as condições atuais antes da cotação.'}
+                  </p>
                 )}
                 {operator && o && !blocked && (
                   <div className="action-group">
@@ -328,7 +382,7 @@ export default function SettlementPanel({
                           )
                         }
                       >
-                        Iniciar janela de {o.decision.contestDays} dias
+                        Iniciar prazo de contestação ({o.decision.contestDays} dias)
                       </button>
                     )}
                     {closed && row.choice && !approved && (
@@ -376,7 +430,10 @@ export default function SettlementPanel({
                       ) : (
                         <details>
                           <summary>Alterar forma de recebimento</summary>
-                          <p>Uma nova escolha exige revisão.</p>
+                          <p>
+                            Uma nova escolha exige revisão para que a autorização corresponda à
+                            modalidade atual.
+                          </p>
                           {o.decision.allowedActions
                             .filter((a) => a !== row.choice)
                             .map((a) => (
@@ -409,19 +466,39 @@ export default function SettlementPanel({
                   role === 'REPRESENTATIVE') &&
                   quote &&
                   !blocked && (
-                    <div className="panel">
+                    <div className="panel settlement-quote">
                       <h4>
                         {role === 'FINANCIAL_AUTHORIZER'
                           ? 'Revisar cotação de '
                           : 'Sua cotação de '}
                         {title(quote.action)}
                       </h4>
-                      <p>{quote.units.toLocaleString('pt-BR')} cotas</p>
+                      <p className="financial-label">
+                        {quote.action === 'REDEMPTION'
+                          ? 'Valor líquido previsto'
+                          : 'Cotas a manter no investimento'}
+                      </p>
+                      <p className="financial-amount">
+                        {quote.action === 'REDEMPTION'
+                          ? money(quote.netCents)
+                          : quote.units.toLocaleString('pt-BR') + ' cotas'}
+                      </p>
                       {quote.action === 'REDEMPTION' ? (
                         <>
-                          <p>Bruto: {money(quote.grossCents)}</p>
-                          <p>Penalidade: {money(quote.feeCents)}</p>
-                          <p>Líquido: {money(quote.netCents)}</p>
+                          <dl className="financial-breakdown">
+                            <div>
+                              <dt>Valor bruto</dt>
+                              <dd>{money(quote.grossCents)}</dd>
+                            </div>
+                            <div>
+                              <dt>Desconto previsto</dt>
+                              <dd>{money(quote.feeCents)}</dd>
+                            </div>
+                            <div>
+                              <dt>Cotas a resgatar</dt>
+                              <dd>{quote.units.toLocaleString('pt-BR')}</dd>
+                            </div>
+                          </dl>
                         </>
                       ) : (
                         <p>Não haverá crédito em dinheiro.</p>
@@ -433,13 +510,24 @@ export default function SettlementPanel({
                           : 'conta fictícia'}
                       </p>
                       <small>
-                        Válida até {date(quote.expiresAt)} · preço v{quote.priceVersion ?? '—'} ·
-                        condições v{quote.termsVersion ?? '—'}
+                        Válida até {date(quote.expiresAt)}. Após o prazo, solicite uma nova
+                        proposta.
                       </small>
-                      <p role="status">
+                      <details>
+                        <summary>Versões das condições</summary>Preço v{quote.priceVersion ?? '—'} ·
+                        condições v{quote.termsVersion ?? '—'}
+                      </details>
+                      <p
+                        role="status"
+                        className={
+                          quote.authorized
+                            ? 'financial-state authorized'
+                            : 'financial-state pending'
+                        }
+                      >
                         {quote.authorized
                           ? 'Autorização financeira registrada.'
-                          : 'Aguardando autorização financeira independente.'}
+                          : 'Aguardando autorização financeira independente: outra pessoa precisa conferir valores, condições e destino.'}
                       </p>
                       {role === 'FINANCIAL_AUTHORIZER' && !quote.authorized && (
                         <button
@@ -466,7 +554,7 @@ export default function SettlementPanel({
                           }
                           onClick={() => execute(row.claimId, quote)}
                         >
-                          Confirmar e executar simulação
+                          Confirmar recebimento simulado
                         </button>
                       )}
                     </div>

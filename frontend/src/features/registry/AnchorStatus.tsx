@@ -22,7 +22,7 @@ export function AnchorStatus({ anchor }: { anchor?: AnchorSummary | null }) {
       <p>
         {anchor
           ? (labels[anchor.recordedStatus] ?? 'Estado indisponível')
-          : 'Nenhum checkpoint registrado nesta família.'}
+          : 'Nenhuma referência externa do histórico foi registrada nesta família.'}
       </p>
       {anchor && (
         <small>

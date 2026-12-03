@@ -253,7 +253,8 @@ export function ActPage() {
                       </div>
                     ))}
                     <p className="service-caption">
-                      A lista é um retrato assinado da emissão, não o estado atual dos documentos.
+                      Os documentos podem mudar depois da decisão. Esta lista preserva os
+                      fundamentos utilizados na emissão, não o estado atual.
                     </p>
                     <a href="/?view=succession&section=documents">
                       Consultar documentos do processo
@@ -284,7 +285,7 @@ export function ActPage() {
               {local === null
                 ? 'Verificação local em andamento.'
                 : local && act.verified && act.auditMatches
-                  ? 'Assinatura, digest e referência de auditoria conferidos.'
+                  ? 'Integridade da assinatura, do conteúdo e da referência de auditoria conferida.'
                   : 'Não foi possível confirmar a integridade completa.'}
             </p>
             <p className="note">

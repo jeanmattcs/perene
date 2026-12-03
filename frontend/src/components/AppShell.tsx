@@ -7,9 +7,9 @@ export type NavKey = 'home' | 'registry' | 'succession' | 'verify';
 const items: { key: NavKey; href: string; icon: IconName; long: string; short: string }[] = [
   {
     key: 'home',
-    href: '/?view=demo',
+    href: '/',
     icon: 'home',
-    long: 'Início e demonstrações',
+    long: 'Início do Perene',
     short: 'Início',
   },
   {

@@ -9,19 +9,21 @@ const families = [
     id: 'A',
     name: 'Família Almeida',
     description:
-      'Dois beneficiários adultos. Experimente a comunicação, a revisão dos documentos e as duas formas de recebimento.',
+      'Sucessão regular: dois beneficiários adultos. Explore as revisões independentes e as modalidades de recebimento.',
   },
   {
     id: 'B',
     name: 'Família Duarte',
     description:
-      'Uma beneficiária menor e uma restrição de recebimento. Explore a representação, as regras e a contestação.',
+      'Sucessão com restrições: conheça a proteção de menores, a representação e os impedimentos patrimoniais.',
   },
 ] as const;
 
 export default function Guide() {
   const [busy, setBusy] = useState(false);
-  const [guided, setGuided] = useState(true);
+  const [guided, setGuided] = useState(
+    () => new URLSearchParams(location.search).get('mode') !== 'free',
+  );
   const [error, setError] = useState('');
   const [retryAt, setRetryAt] = useState(0);
   const [remaining, setRemaining] = useState(0);
@@ -54,10 +56,12 @@ export default function Guide() {
     }
   };
   return (
-    <div className="jury-app">
+    <div className="jury-app demo-page">
       <header className="jury-header">
         <Brand />
         <nav aria-label="Navegação da demonstração">
+          <a href="/">Conhecer o Perene</a>
+          <a href="/?view=explore">Explorar serviços</a>
           <a href="/?view=verify">Verificar documento</a>
           <a href="/?view=succession">Acompanhar processo</a>
         </nav>
@@ -65,10 +69,10 @@ export default function Guide() {
       </header>
       <main className="jury-main">
         <section className="service-intro">
-          <h1>Planeje hoje. Proteja quem você ama.</h1>
+          <h1>Experimente a continuidade patrimonial</h1>
           <p className="jury-lead">
-            A Perene ajuda famílias a registrar sua vontade e acompanhar a transmissão do patrimônio
-            com segurança.
+            Escolha uma família e descubra como o Perene protege a vontade, os direitos dos
+            beneficiários e as decisões do processo.
           </p>
           <p className="service-disclaimer">
             Ambiente de demonstração. Nenhum documento, dado pessoal ou patrimônio real é
@@ -112,7 +116,7 @@ export default function Guide() {
                     disabled={busy || remaining > 0}
                     onClick={() => void start(f.id, guided)}
                   >
-                    Começar
+                    {f.id === 'A' ? 'Explorar Almeida' : 'Explorar Duarte'}
                   </button>
                 </div>
               </article>

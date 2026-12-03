@@ -6,7 +6,7 @@ import { ContextualGuide } from '../guide/ContextualGuide';
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import SettlementPanel, { type Settlement } from './SettlementPanel';
-import { get } from '../../api/client';
+import { ApiError, get } from '../../api/client';
 import GuardianComposition from './GuardianComposition';
 import RepresentationPanel from './RepresentationPanel';
 import type { Context, View, Opinion } from './types';
@@ -51,6 +51,31 @@ export default function Succession() {
     [busy, setBusy] = useState(true),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
+  const [retryAt, setRetryAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const [needsRefresh, setNeedsRefresh] = useState(false);
+  useEffect(() => {
+    if (!retryAt) return;
+    const tick = () => setRemaining(Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)));
+    tick();
+    const timer = window.setInterval(tick, 250);
+    return () => window.clearInterval(timer);
+  }, [retryAt]);
+  const reportError = (e: unknown) => {
+    if (e instanceof ApiError && e.status === 429) {
+      const seconds = Math.max(1, e.retryAfterSeconds ?? 60);
+      setRetryAt(Date.now() + seconds * 1000);
+      setRemaining(seconds);
+      setNeedsRefresh(true);
+      setView(null);
+      setError(
+        'O limite de solicitações desta sessão foi atingido. Para evitar repetir uma operação sem confirmar seu resultado, atualize o processo quando o prazo terminar.',
+      );
+      return true;
+    }
+    setError(e instanceof Error ? e.message : 'Falha na operação.');
+    return false;
+  };
   const refresh = async () => {
     const c = await get<Context>('/demo/context');
     setCtx(c);
@@ -63,17 +88,20 @@ export default function Succession() {
       v.settlement = await get<Settlement>('/cases/' + v.caseId + '/settlement');
     }
     setView(v);
+    setNeedsRefresh(false);
+    setRetryAt(0);
+    setRemaining(0);
     if (!v.caseId) setSection((s) => (s === 'overview' || s === 'people' ? s : 'overview'));
   };
   useEffect(() => {
     void refresh()
       .catch((e) => {
-        if (e?.status !== 401) setError(e.message);
+        if (e?.status !== 401) reportError(e);
       })
       .finally(() => setBusy(false));
   }, []);
   const action = async (path: string, body: unknown, success: string) => {
-    if (!ctx) return;
+    if (!ctx || needsRefresh || Date.now() < retryAt) return;
     setBusy(true);
     setError('');
     setNotice('');
@@ -88,12 +116,13 @@ export default function Succession() {
       }
       setNotice(success);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha na operação.');
-      if (path === '/demo/role') {
+      const rateLimited = reportError(e);
+      if (path === '/demo/role' && !rateLimited) {
         try {
           await refresh();
-        } catch {
-          /* keep error */
+        } catch (refreshError) {
+          if (refreshError instanceof ApiError && refreshError.status === 429)
+            reportError(refreshError);
         }
       }
     } finally {
@@ -132,7 +161,10 @@ export default function Succession() {
         name={name}
         action={action}
         request={<T,>(path: string, body?: unknown, signal?: AbortSignal) =>
-          get<T>(path, body, ctx.csrfToken, signal)
+          get<T>(path, body, ctx.csrfToken, signal).catch((e) => {
+            if (e instanceof ApiError && e.status === 429) reportError(e);
+            throw e;
+          })
         }
         refresh={refresh}
       />
@@ -199,13 +231,14 @@ export default function Succession() {
           <div role="alert" className="process-alert">
             <strong>Não foi possível concluir</strong>
             <p>{error}</p>
+            {remaining > 0 && <p role="status">Atualização disponível em {remaining} s.</p>}
             <button
-              disabled={busy}
+              disabled={busy || remaining > 0}
               onClick={() => {
                 setBusy(true);
                 setError('');
                 void refresh()
-                  .catch((e) => setError(e.message))
+                  .catch(reportError)
                   .finally(() => setBusy(false));
               }}
             >
@@ -223,8 +256,8 @@ export default function Succession() {
             </p>
             {busy && <DashboardSkeleton />}
             {!busy && (
-              <a className="jury-cta" href="/">
-                Abrir demonstração
+              <a className="jury-cta" href="/?view=demo&mode=free">
+                Escolher uma família fictícia
               </a>
             )}
           </section>
@@ -275,8 +308,9 @@ export default function Succession() {
               <section className="process-role-switch">
                 <h2>Experimente outro papel</h2>
                 <p>
-                  Somente para a demonstração: o sistema muda as ações e os dados autorizados de
-                  acordo com o personagem selecionado.
+                  Somente para a demonstração: cada papel tem uma responsabilidade própria. O
+                  sistema muda as ações e os dados autorizados de acordo com o personagem
+                  selecionado.
                 </p>
                 <label className="field">
                   Quem você representa?
@@ -295,7 +329,7 @@ export default function Succession() {
 
                 <button
                   className="primary"
-                  disabled={busy || !selectedActor || selectedActor === ctx.actorId}
+                  disabled={busy || needsRefresh || !selectedActor || selectedActor === ctx.actorId}
                   onClick={() =>
                     void action('/demo/role', { actorId: selectedActor }, 'Perfil alterado.')
                   }
@@ -330,21 +364,24 @@ export default function Succession() {
                   <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
                 )}
                 {guided && (
-                  <ContextualGuide
-                    ctx={ctx}
-                    view={view}
-                    section={section}
-                    open={open}
-                    chooseRole={() => {
-                      setSelectedActor(ctx.actorId);
-                      setSwitching(true);
-                      requestAnimationFrame(() =>
-                        document
-                          .querySelector<HTMLSelectElement>('.process-role-switch select')
-                          ?.focus(),
-                      );
-                    }}
-                  />
+                  <details className="guide-disclosure" open={section !== 'overview'}>
+                    <summary>Orientação opcional da jornada</summary>
+                    <ContextualGuide
+                      ctx={ctx}
+                      view={view}
+                      section={section}
+                      open={open}
+                      chooseRole={() => {
+                        setSelectedActor(ctx.actorId);
+                        setSwitching(true);
+                        requestAnimationFrame(() =>
+                          document
+                            .querySelector<HTMLSelectElement>('.process-role-switch select')
+                            ?.focus(),
+                        );
+                      }}
+                    />
+                  </details>
                 )}
                 {section === 'people' && (
                   <section className="process-section">
@@ -367,7 +404,7 @@ export default function Succession() {
                             ? 'Confirme o evento somente se tiver conhecimento dele.'
                             : ctx.role === 'REPRESENTATIVE'
                               ? 'Apresente os comprovantes de vínculo e da conta do beneficiário.'
-                              : 'Acompanhe convites, vínculos e confirmações da família.'}
+                              : 'Identifique os beneficiários e reúna confirmações sem expor informações a pessoas não autorizadas.'}
                       </p>
                     </div>
                     {!view.caseId ? (
@@ -377,7 +414,8 @@ export default function Succession() {
                           {staff ? (
                             <>
                               <p>
-                                Uma comunicação não comprova o evento e não autoriza a movimentação.
+                                A comunicação inicia a análise. O falecimento precisa ser comprovado
+                                e confirmado antes que o recebimento possa avançar.
                               </p>
                               <button
                                 className="primary"
@@ -653,7 +691,20 @@ export default function Succession() {
                         recebido.
                       </p>
                     </div>
-                    <h3 id="opinions">Análise das regras de sucessão</h3>
+                    <h3 id="opinions">Condições de recebimento</h3>
+                    {operator &&
+                      !closed &&
+                      (!view.deathApproved ||
+                        (view.confirmations ?? 0) < 2 ||
+                        (view.contests ?? 0) > 0) && (
+                        <p role="status">
+                          {(view.contests ?? 0) > 0
+                            ? 'Resolva a contestação antes de emitir novas decisões.'
+                            : !view.deathApproved
+                              ? 'A instituição precisa revisar o comprovante do falecimento.'
+                              : 'Ainda faltam confirmações independentes (mínimo de duas).'}
+                        </p>
+                      )}
                     {operator && !closed && (
                       <button
                         disabled={
@@ -742,8 +793,9 @@ export default function Succession() {
                     <div className="process-section-heading">
                       <h2>Recebimento do patrimônio</h2>
                       <p>
-                        Manter as cotas significa conservar o investimento. Resgatar significa
-                        converter as cotas em dinheiro, com as condições aplicáveis.
+                        Escolha entre manter o investimento ou resgatar em dinheiro, conforme as
+                        condições do parecer. A operação depende das revisões e autorizações
+                        exigidas.
                       </p>
                     </div>
                     {settlementPanel ?? <p>Nenhuma operação disponível para este perfil.</p>}
@@ -754,8 +806,8 @@ export default function Succession() {
                     <section className="process-section">
                       <h2>Histórico e comprovantes</h2>
                       <p>
-                        Consulte os atos registrados para este personagem. Documentos assinados
-                        podem ser abertos, verificados e salvos.
+                        Entenda como cada decisão foi tomada: consulte as instruções, os fundamentos
+                        e os comprovantes disponíveis para seu perfil.
                       </p>
                       {ctx.role === 'HOLDER' && (
                         <a href="/?view=registry" className="nav-link">

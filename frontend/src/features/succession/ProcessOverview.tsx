@@ -65,7 +65,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
           : 'Aguardando comunicação do falecimento'
         : 'O primeiro passo é registrar a vontade',
       detail: view.positionVersion
-        ? 'O assessor ou operador pode abrir o processo com a comunicação fictícia do falecimento.'
+        ? 'A comunicação inicia a análise, mas não libera patrimônio. O assessor ou operador pode registrá-la.'
         : 'O titular precisa definir os beneficiários e publicar suas instruções antes de abrir uma sucessão.',
       section: 'people',
       label:
@@ -104,7 +104,7 @@ export function nextAction(ctx: Context, view: View): NextAction {
       return {
         title: 'Aguardando confirmação do evento',
         detail:
-          'O documento precisa ser aprovado e duas pessoas de confiança devem confirmar o evento.',
+          'A comprovação e duas confirmações independentes reduzem o risco de uma comunicação indevida.',
         section: 'people',
         label: 'Consultar confirmações',
         tone: 'neutral',
@@ -118,7 +118,10 @@ export function nextAction(ctx: Context, view: View): NextAction {
         label: 'Acompanhar beneficiários',
         tone: 'neutral',
       };
-    if (!view.opinions?.some((o) => o.current))
+    if (
+      !view.claims?.length ||
+      !view.claims.every((c) => view.opinions?.some((o) => o.current && o.claimId === c.id))
+    )
       return {
         title: 'Analise as condições de recebimento',
         detail:
@@ -309,13 +312,30 @@ export default function ProcessOverview({
   const pending = docCount('PENDING');
   const rejected = docCount('REJECTED');
   const settledCount = people.filter((c) => c.state === 'SETTLED').length;
+  const allAnalyzed =
+    view.opinions && people.length > 0
+      ? people.every((c) => view.opinions?.some((o) => o.current && o.claimId === c.id))
+      : undefined;
   const steps = [
-    { label: 'Vontade', done: true },
-    { label: 'Falecimento', done: !!view.deathApproved },
-    { label: 'Confirmações', done: (view.confirmations ?? 0) >= 2 },
-    { label: 'Análise', done: !!view.opinions?.some((o) => o.current) },
-    { label: 'Recebimento', done: view.state === 'SETTLED' },
-  ];
+    { label: 'Vontade', done: view.positionVersion > 0 },
+    { label: 'Falecimento', done: view.deathApproved },
+    {
+      label: 'Confirmações',
+      done: view.confirmations === undefined ? undefined : view.confirmations >= 2,
+    },
+    { label: 'Análise', done: allAnalyzed },
+    {
+      label: 'Recebimento',
+      done:
+        ctx.role === 'GUARDIAN'
+          ? undefined
+          : ['BENEFICIARY', 'REPRESENTATIVE'].includes(ctx.role)
+            ? people.length
+              ? people.every((c) => c.state === 'SETTLED')
+              : undefined
+            : view.state === 'SETTLED',
+    },
+  ].filter((s) => s.done !== undefined);
   const currentStep = steps.findIndex((x) => !x.done);
   return (
     <>
@@ -336,10 +356,16 @@ export default function ProcessOverview({
           </p>
           <h2>{next.title}</h2>
           <p>{next.detail}</p>
-          {next.section && (
-            <button className="primary" onClick={() => open(next.section!)}>
-              {next.label} <Icon name="arrow" size={18} />
-            </button>
+          {!view.positionVersion && ctx.role === 'HOLDER' ? (
+            <a className="product-primary" href="/?view=registry">
+              Registrar vontade
+            </a>
+          ) : (
+            next.section && (
+              <button className="primary" onClick={() => open(next.section!)}>
+                {next.label} <Icon name="arrow" size={18} />
+              </button>
+            )
           )}
         </div>
       </section>
@@ -368,7 +394,7 @@ export default function ProcessOverview({
                   />
                 }
                 value={view.confirmations + ' de 3'}
-                hint="Pelo menos duas pessoas precisam confirmar."
+                hint="Duas confirmações independentes são necessárias."
               />
             )}
             {people.length > 0 && (
@@ -414,7 +440,11 @@ export default function ProcessOverview({
             )}
           </div>
           <section className="panel">
-            <h2>Andamento do processo</h2>
+            <h2>
+              {['HOLDER', 'OPERATOR', 'ADVISOR'].includes(ctx.role)
+                ? 'Andamento do processo'
+                : 'Etapas visíveis neste perfil'}
+            </h2>
             <ol className="stepper" aria-label="Andamento do processo">
               {steps.map((x, i) => (
                 <li

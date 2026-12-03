@@ -34,9 +34,11 @@ export default function PreflightPanel({
     };
   }, [positionId, version]);
   return (
-    <section className="panel">
+    <section className="panel" id="preflight">
       <h2>Revisão preventiva</h2>
-      <p>Entenda o que está preparado e o que merece atenção.</p>
+      <p>
+        Antecipe possíveis dificuldades de recebimento antes que sua família precise lidar com elas.
+      </p>
       {error ? (
         <p role="alert">{error}</p>
       ) : !data ? (

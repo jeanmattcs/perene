@@ -26,8 +26,9 @@ export default function RepresentationPanel({
     <section className="history">
       <h3>Proteção de beneficiário menor</h3>
       <p>
-        O recebimento direto não é permitido neste cenário. O patrimônio pode ser destinado a uma
-        conta supervisionada, após revisão das provas e autorização financeira independente.
+        O patrimônio pertence ao beneficiário, não ao representante. Neste cenário, o recebimento
+        direto é impedido; uma conta supervisionada exige provas revisadas e autorização financeira
+        independente.
       </p>
       {data.representativeId ? (
         <p>

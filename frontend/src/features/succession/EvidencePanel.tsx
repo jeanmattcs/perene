@@ -129,8 +129,8 @@ export default function EvidencePanel(props: Props) {
     <aside className="panel">
       <h2>Documentos do processo</h2>
       <p>
-        Abra cada documento para conferir os dados e entender a decisão. Os registros substituídos
-        permanecem no histórico.
+        A conferência evita que documentos incorretos fundamentem decisões. Os registros
+        substituídos permanecem no histórico.
       </p>
       {props.evidence.length ? (
         <>
@@ -158,7 +158,9 @@ export default function EvidencePanel(props: Props) {
           )}
         </>
       ) : (
-        <p>Nenhuma evidência registrada.</p>
+        <p>
+          Nenhum comprovante foi apresentado nesta etapa. A análise depende dos documentos exigidos.
+        </p>
       )}
     </aside>
   );

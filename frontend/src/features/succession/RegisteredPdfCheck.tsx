@@ -70,7 +70,7 @@ export default function RegisteredPdfCheck({
       </button>
       {sample && (
         <button type="button" disabled={busy} onClick={() => void verify(true)}>
-          Testar alteração de um byte
+          Conferir cópia modificada
         </button>
       )}
       {result && (
@@ -78,8 +78,12 @@ export default function RegisteredPdfCheck({
           <strong>{pdfStatuses[result.status] ?? 'Verificação inconclusiva'}</strong>
           <p>
             {changed
-              ? 'Uma cópia foi alterada na memória do navegador. O registro original não mudou.'
-              : 'Conferência dos bytes do PDF consultado, sem baixar um arquivo para o dispositivo.'}
+              ? result.status === 'DIFFERENT'
+                ? 'A cópia não corresponde ao registro. Consulte a versão original antes de usar o documento. O registro original não mudou.'
+                : 'A cópia foi modificada para este teste. Consulte o resultado acima.'
+              : result.status === 'MATCH'
+                ? 'O arquivo corresponde ao registro, mas isso não comprova a validade jurídica das informações.'
+                : 'Consulte o estado de verificação acima antes de utilizar o documento.'}
           </p>
         </div>
       )}
