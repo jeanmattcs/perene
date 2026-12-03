@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 
 import { api, ApiError } from '../../api/client';
 import PreflightPanel from './PreflightPanel';
+import { guardianRelationship } from '../succession/guardianPresentation';
 import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
 import { AppShell } from '../../components/AppShell';
@@ -425,15 +426,20 @@ export default function Registry() {
                     >
                       <div style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }} />
                     </div>
-                    <h3>Pessoas de confiança</h3>
+                    <h3>Quem pode ajudar a proteger sua vontade?</h3>
                     <p>
-                      Escolha três pessoas. Pelo menos duas confirmações independentes ajudam a
-                      evitar que uma declaração isolada permita o avanço indevido da sucessão.
+                      Indique três pessoas próximas para confirmar ou contestar a comunicação do
+                      falecimento.
+                    </p>
+                    <p className="guardian-explanation">
+                      <strong>Duas de três confirmações são necessárias.</strong> Elas não recebem
+                      acesso a valores patrimoniais nem podem movimentá-los. Uma contestação
+                      pendente impede o avanço.
                     </p>
                     {position.people
                       .filter((p) => p.role === 'GUARDIAN')
                       .map((p) => (
-                        <label className="check" key={p.id}>
+                        <label className="check guardian-person" key={p.id}>
                           <input
                             type="checkbox"
                             disabled={locked || busy}
@@ -446,9 +452,15 @@ export default function Registry() {
                               )
                             }
                           />
-                          {p.name}
+                          <span className="guardian-identity">
+                            <strong>{p.name}</strong>
+                            <small>{guardianRelationship(p.name)}</small>
+                          </span>
                         </label>
                       ))}
+                    <p className="guardian-count" role="status">
+                      {guardians.length} de 3 pessoas selecionadas
+                    </p>
                     <label className="field">
                       Instruções adicionais (opcional)
                       <textarea

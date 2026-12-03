@@ -598,3 +598,56 @@ textarea:focus-visible {
 .financial-handoff button {
   min-height: 44px;
 }
+
+.guardian-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 10px;
+  margin: 8px 0;
+  min-height: 52px;
+}
+.guardian-identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.guardian-identity small,
+.guardian-vote {
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+.guardian-explanation {
+  padding: 12px 14px;
+  border-left: 3px solid #9db8ff;
+  background: #9db8ff0b;
+  border-radius: 6px;
+  line-height: 1.5;
+}
+.guardian-count {
+  font-size: 14px;
+  color: var(--c-text-2);
+}
+.guardian-replacement {
+  margin: 16px 0;
+}
+.guardian-task {
+  max-width: 760px;
+}
+.guardian-task button {
+  min-height: 44px;
+  margin: 5px 6px 5px 0;
+}
+.guardian-roster {
+  flex-wrap: wrap;
+}
+.guardian-roster button {
+  min-height: 44px;
+}
+.guardian-vote {
+  white-space: normal;
+}

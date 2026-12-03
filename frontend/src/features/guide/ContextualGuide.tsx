@@ -204,7 +204,7 @@ export function getHint(ctx: Context, v: View): Hint {
     );
   }
   if (role === 'GUARDIAN')
-    return v.deathApproved && (v.confirmations ?? 0) < 2
+    return v.deathApproved && !v.ownAttestation && (v.confirmations ?? 0) < 2
       ? hint(
           'Confirme o evento',
           'Em Pessoas, confirme ou conteste. São necessárias duas confirmações de personagens distintos.',
@@ -212,7 +212,7 @@ export function getHint(ctx: Context, v: View): Hint {
         )
       : hint(
           'Acompanhe o caso',
-          'Escolha outra pessoa de confiança se ainda faltar uma confirmação; depois volte ao operador.',
+          'Sua manifestação não autoriza recebimento. Se faltar confirmação, outra pessoa de confiança deve responder; depois volte ao operador.',
           'people',
           'OPERATOR',
         );

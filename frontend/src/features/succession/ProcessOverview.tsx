@@ -152,12 +152,16 @@ export function nextAction(ctx: Context, view: View): NextAction {
     };
   if (ctx.role === 'GUARDIAN')
     return {
-      title: view.deathApproved
-        ? 'Confira e confirme o evento'
-        : 'Aguardando revisão do comprovante',
-      detail: view.deathApproved
-        ? 'Confirme somente se concordar com o evento comunicado. Se houver dúvida, você pode contestar.'
-        : 'O operador precisa revisar a certidão antes que você possa confirmar.',
+      title: view.ownAttestation
+        ? 'Sua manifestação foi registrada'
+        : view.deathApproved
+          ? 'Confira e confirme o evento'
+          : 'Aguardando revisão do comprovante',
+      detail: view.ownAttestation
+        ? 'Sua resposta pertence à revisão atual. Consulte a situação do processo.'
+        : view.deathApproved
+          ? 'Confirme somente se tiver conhecimento do falecimento. Se houver divergência, conteste.'
+          : 'O operador precisa revisar a certidão antes que você possa confirmar.',
       section: 'people',
       label: 'Consultar confirmação',
       tone: 'neutral',

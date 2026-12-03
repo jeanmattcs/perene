@@ -1,0 +1,26 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const b=await chromium.launch({headless:true,executablePath:process.env.PERENE_CHROMIUM});const c=await b.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();const root=(process.env.PERENE_BROWSER_BASE??'http://127.0.0.1:5080').replace(/\/$/,'')+'/';const dir=process.env.PERENE_JOURNEY_OUTPUT??resolve('../local-data/guardian-audit');await mkdir(dir,{recursive:true});
+const get=async(path,expected=200)=>{const r=await c.request.get(root+'api/v1'+path);assert.equal(r.status(),expected,await r.text());return r.json()};const post=async(path,data,expected=200)=>{const ctx=await get('/demo/context');const r=await c.request.post(root+'api/v1'+path,{data,headers:{'X-Perene-CSRF':ctx.csrfToken}});assert.equal(r.status(),expected,await r.text());return r.json()};
+const btn=n=>p.getByRole('button',{name:n,exact:true});const shot=async(n)=>{await p.screenshot({path:dir+'/'+n+'.png',fullPage:true});console.log('PRINT '+n)};
+const switchApi=async(a)=>post('/demo/role',{actorId:a.id});
+const go=async(q)=>{await p.goto(root+q);await p.getByRole('main').waitFor()};
+try{
+ await go('?view=demo');await btn('Explorar Almeida').click();await btn('Registrar minha vontade').waitFor();
+ for(const name of ['Roberto Almeida','Mariana Costa','Ricardo Ferreira'])await p.getByText(name,{exact:true}).waitFor();
+ await shot('58-pessoas-confianca-planejamento');await btn('Registrar minha vontade').click();await p.getByText('Sua vontade foi registrada com sucesso.',{exact:true}).waitFor();
+ const ctx=await get('/demo/context'),op=ctx.actors.find(a=>a.role==='OPERATOR'),advisor=ctx.actors.find(a=>a.role==='ADVISOR'),gs=ctx.actors.filter(a=>a.role==='GUARDIAN');assert.equal(gs.length,3);
+ await switchApi(op);const ca=await post('/cases',{positionId:ctx.positionId,expectedVersion:1,eventFixture:'DEATH_REPORTED'},201);const path='/cases/'+ca.id;
+ await switchApi(gs[0]);await go('?view=succession&section=people');await btn('Confirmar evento').waitFor();assert(await btn('Confirmar evento').isDisabled());assert(await btn('Contestar evento').isDisabled());console.log('PASS bloqueio antes da revisão');
+ await switchApi(advisor);const doc=await post(path+'/evidence',{claimId:null,kind:'DEATH',fixtureId:'VALID_FIXTURE'},201);await switchApi(op);await post('/evidence/'+doc.id+'/review',{decision:'APPROVED'});
+ await go('?view=succession&section=people');await btn('Continuar como '+gs[0].name.split(' ')[0]).waitFor();await shot('59-rede-confianca-pendente');await btn('Continuar como '+gs[0].name.split(' ')[0]).click();assert.equal(await p.locator('.process-role-switch select').inputValue(),gs[0].id);assert.equal((await get('/demo/context')).actorId,op.id);await btn('Confirmar personagem').click();await btn('Confirmar evento').waitFor();await shot('60-manifestacao-pendente');
+ const v=await get('/succession');assert.equal(v.claims.length,0);assert(v.evidence.every(e=>!e.canReadDocument));await get(path+'/guardians',403);
+ await btn('Confirmar evento').click();await p.getByText('Sua confirmação foi registrada nesta revisão.',{exact:true}).waitFor();assert(await btn('Confirmar evento').isDisabled());assert(await btn('Contestar evento').isDisabled());await post(path+'/attestations',{expectedSharedRevision:v.sharedRevision,decision:'CONFIRM'},409);await p.reload();await p.getByText('Sua confirmação foi registrada nesta revisão.',{exact:true}).waitFor();await shot('61-confirmacao-registrada');assert.equal((await get('/succession')).confirmations,1);console.log('PASS confirmação única, persistência e privacidade');
+ await switchApi(gs[1]);await go('?view=succession&section=people');await btn('Confirmar evento').click();await p.getByText('Sua confirmação foi registrada nesta revisão.',{exact:true}).waitFor();assert.equal((await get('/succession')).confirmations,2);
+ await switchApi(op);await go('?view=succession&section=people');await p.getByText(/Requisito de confirmação atendido/).waitFor();assert.equal((await get(path+'/guardians')).members.filter(x=>x.decision==='CONFIRM').length,2);await shot('62-quorum-atendido');console.log('PASS quórum 2 de 3 e lista real');
+ await switchApi(gs[2]);await go('?view=succession&section=people');await btn('Contestar evento').click();await p.getByText('Sua contestação foi registrada nesta revisão.',{exact:true}).waitFor();assert.equal((await get('/succession')).contests,1);assert.equal((await get('/succession')).state,'ON_HOLD');await shot('63-contestacao-registrada');await switchApi(op);await go('?view=succession&section=people');await p.getByText(/Há contestação pendente. O avanço está impedido/).waitFor();await shot('64-rede-bloqueada');console.log('PASS contestação bloqueia mesmo com duas confirmações');
+ const c2=await b.newContext();const r=await c2.request.post(root+'api/v1/demo/sessions',{data:{scenario:'B'}});assert.equal(r.status(),201);const v2=await (await c2.request.get(root+'api/v1/demo/context')).json();assert.deepEqual(v2.actors.filter(a=>a.role==='GUARDIAN').map(a=>a.name).sort(),['André Martins','Beatriz Duarte','Sofia Ribeiro']);await c2.close();console.log('PASS nomes Duarte e nova sessão independente');
+ console.log('GUARDIAN JOURNEY PASS');
+}finally{await b.close()}

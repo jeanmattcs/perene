@@ -124,6 +124,8 @@ internal static partial class SuccessionEndpoints
             var claims = await Claims(c, tx, a.Workspace, k.Id, ct);
             var death = await Latest(c, tx, a.Workspace, k.Id, null, "DEATH", ct);
             var(yes, no) = await Votes(c, tx, a.Workspace, k, ct);
+            // Only the active guardian may read their own decision for the current revision.
+            var ownAttestation = a.Role == "GUARDIAN" ? (string?)await Scalar(c, tx, "SELECT decision FROM attestation WHERE workspace_id=@w AND case_id=@k AND guardian_id=@a AND shared_revision=@r AND guardian_set_version=(SELECT max(version) FROM case_guardian_set WHERE workspace_id=@w AND case_id=@k)", ct, ("w", a.Workspace), ("k", k.Id), ("a", a.Actor), ("r", k.Revision)) : null;
             var progress = await FinancialProgress(c, tx, a.Workspace, k, ct);
             var state = CaseProgress.Project(await IsRevoked(c, tx, a.Workspace, k.Id, ct), claims.Count, claims.Count(x => x.State == "SETTLED"), death, yes, no, claims.Any(x => x.State == "VERIFIED"), progress.Window, progress.Ready);
             var staff = ClaimVisibility.IsCaseStaff(a.Role);
@@ -177,7 +179,7 @@ internal static partial class SuccessionEndpoints
             var contacts = await CartorioReadStore.Contacts(c, tx, a, ct);
             var dossier = new { instructionId = staff ? (Guid?)k.Instruction : null, acts, contacts, pending = DossierProjection.Pending(a.Role,state,death=="APPROVED",yes,visible.Select(x=>x.State).ToArray(),evidenceStatus,invitations.Count>0) };
             await tx.CommitAsync(ct);
-            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = ClaimVisibility.CanReadReservedUnits(a.Role, x.State) ? (long?)x.Units : null }), invitations, evidence, dossier, simulation = true });
+            return Results.Ok(new { caseId = k.Id, positionVersion = version, version = k.Version, sharedRevision = k.Revision, state, role = a.Role, confirmations = yes, contests = no, ownAttestation, deathApproved = death == "APPROVED", claims = visible.Select(x => new { id = x.Id, beneficiaryId = x.Beneficiary, state = x.State, representation = representationView.GetValueOrDefault(x.Id), reservedUnits = ClaimVisibility.CanReadReservedUnits(a.Role, x.State) ? (long?)x.Units : null }), invitations, evidence, dossier, simulation = true });
         });
         api.MapPost("/cases/{id:guid}/invitations", Invite);
         api.MapPost("/invitations/claim", Claim);

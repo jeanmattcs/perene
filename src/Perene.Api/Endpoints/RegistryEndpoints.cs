@@ -49,8 +49,12 @@ internal static class RegistryEndpoints
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "OPERATOR", "Operador de compliance", ct);
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "ADVISOR", "Assessor", ct);
             await InsertActor(conn, tx, workspace, Guid.NewGuid(), "FINANCIAL_AUTHORIZER", "Autorizador financeiro", ct);
-            for (int i = 1; i <= 3; i++)
-                await InsertActor(conn, tx, workspace, Guid.NewGuid(), "GUARDIAN", $"Pessoa de confiança {i}", ct);
+            // Synthetic characters; no real contacts or identities are used.
+            var guardianNames = input.Scenario == "A"
+                ? new[] { "Roberto Almeida", "Mariana Costa", "Ricardo Ferreira" }
+                : new[] { "Beatriz Duarte", "André Martins", "Sofia Ribeiro" };
+            foreach (var guardianName in guardianNames)
+                await InsertActor(conn, tx, workspace, Guid.NewGuid(), "GUARDIAN", guardianName, ct);
             await Exec(conn, tx, "INSERT INTO position(workspace_id,id,holder_id,units,price_cents) VALUES(@w,@p,@h,@u,1000)", ct, ("w", workspace), ("p", pos), ("h", holder), ("u", input.Scenario == "A" ? 24000L : 38000L));
             await LedgerStore.Seed(conn, tx, workspace, input.Scenario == "A" ? 24000L : 38000L, 1000, ct);
             await Exec(conn, tx, "INSERT INTO demo_session(token_hash,workspace_id,actor_id,csrf_token,expires_at) VALUES(@t,@w,@a,@c,@e)", ct, ("t", AuditHash.Digest(token)), ("w", workspace), ("a", holder), ("c", csrf), ("e", expires));

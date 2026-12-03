@@ -56,6 +56,7 @@ export type View = {
   sharedRevision?: number;
   confirmations?: number;
   contests?: number;
+  ownAttestation?: 'CONFIRM' | 'CONTEST' | null;
   deathApproved?: boolean;
   claims?: Claim[];
   invitations?: Invitation[];

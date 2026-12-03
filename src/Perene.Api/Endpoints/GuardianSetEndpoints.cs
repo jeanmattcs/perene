@@ -21,11 +21,11 @@ internal static partial class SuccessionEndpoints
             return Err(404, "NOT_FOUND", "Caso não encontrado.");
         var version = await GuardianSetVersion(c, tx, a.Workspace, id, ct);
         var members = new List<object>();
-        await using (var cmd = Cmd(c, tx, "SELECT a.id,a.display_name FROM case_guardian_member m JOIN actor a ON a.workspace_id=m.workspace_id AND a.id=m.actor_id WHERE m.workspace_id=@w AND m.case_id=@k AND m.set_version=@v ORDER BY a.display_name", ("w", a.Workspace), ("k", id), ("v", version)))
+        await using (var cmd = Cmd(c, tx, "SELECT a.id,a.display_name,t.decision FROM case_guardian_member m JOIN actor a ON a.workspace_id=m.workspace_id AND a.id=m.actor_id LEFT JOIN attestation t ON t.workspace_id=m.workspace_id AND t.case_id=m.case_id AND t.guardian_id=m.actor_id AND t.guardian_set_version=m.set_version AND t.shared_revision=@r WHERE m.workspace_id=@w AND m.case_id=@k AND m.set_version=@v ORDER BY a.display_name", ("w", a.Workspace), ("k", id), ("v", version), ("r", k.Revision)))
         await using (var r = await cmd.ExecuteReaderAsync(ct))
         {
             while (await r.ReadAsync(ct))
-                members.Add(new { id = r.GetGuid(0), name = r.GetString(1) });
+                members.Add(new { id = r.GetGuid(0), name = r.GetString(1), decision = r.IsDBNull(2) ? null : r.GetString(2) });
         }
 
         await tx.CommitAsync(ct);

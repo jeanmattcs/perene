@@ -8,6 +8,7 @@ import { flushSync } from 'react-dom';
 import SettlementPanel, { type Settlement } from './SettlementPanel';
 import { ApiError, get } from '../../api/client';
 import GuardianComposition from './GuardianComposition';
+import { guardianRelationship } from './guardianPresentation';
 import RepresentationPanel from './RepresentationPanel';
 import type { Context, View, Opinion } from './types';
 import { labels } from './labels';
@@ -115,12 +116,14 @@ export default function Succession() {
           financialHandoff &&
           ctx.actors.some((a) => a.id === selectedActor && a.role === 'FINANCIAL_AUTHORIZER')
             ? 'receiving'
-            : 'overview';
+            : ctx.actors.some((a) => a.id === selectedActor && a.role === 'GUARDIAN')
+              ? 'people'
+              : 'overview';
         setSection(destination);
         history.replaceState(
           null,
           '',
-          '/?view=succession' + (destination === 'receiving' ? '&section=receiving' : ''),
+          '/?view=succession' + (destination === 'overview' ? '' : '&section=' + destination),
         );
         setFinancialHandoff(false);
         setSwitching(false);
@@ -327,7 +330,11 @@ export default function Succession() {
                 </span>
                 <span className="process-kicker">PERSONAGEM DA DEMONSTRAÇÃO</span>
                 <strong>{name(ctx.actorId)}</strong>
-                <small>{labels[ctx.role] ?? ctx.role}</small>
+                <small>
+                  {ctx.role === 'GUARDIAN'
+                    ? guardianRelationship(name(ctx.actorId))
+                    : (labels[ctx.role] ?? ctx.role)}
+                </small>
                 <button
                   className="process-link"
                   aria-expanded={switching}
@@ -609,39 +616,77 @@ export default function Succession() {
                         )}
                         {ctx.role === 'GUARDIAN' && (
                           <>
-                            <p>
-                              Revise a evidência compartilhada, sem acesso aos valores patrimoniais.
-                            </p>
-                            <button
-                              disabled={busy || !view.deathApproved}
-                              onClick={() =>
-                                void action(
-                                  casePath + '/attestations',
-                                  {
-                                    expectedSharedRevision: view.sharedRevision,
-                                    decision: 'CONFIRM',
-                                  },
-                                  'Confirmação registrada.',
-                                )
-                              }
-                            >
-                              Confirmar evento
-                            </button>{' '}
-                            <button
-                              disabled={busy || !view.deathApproved}
-                              onClick={() =>
-                                void action(
-                                  casePath + '/attestations',
-                                  {
-                                    expectedSharedRevision: view.sharedRevision,
-                                    decision: 'CONTEST',
-                                  },
-                                  'Contestação registrada.',
-                                )
-                              }
-                            >
-                              Contestar evento
-                            </button>
+                            <div className="panel guardian-task">
+                              <h3>Sua manifestação sobre o falecimento</h3>
+                              <p>
+                                Você foi indicado pelo titular para confirmar o evento, não para
+                                aprovar uma transferência.
+                              </p>
+                              <p>
+                                <strong>
+                                  {view.deathApproved
+                                    ? 'Comprovante revisado pelo operador'
+                                    : 'Aguardando revisão do comprovante'}
+                                </strong>
+                              </p>
+                              <p>
+                                {view.deathApproved
+                                  ? 'Confirme somente se tiver conhecimento do falecimento. Se identificar uma divergência, conteste.'
+                                  : 'A instituição precisa aprovar a prova do falecimento antes que você possa responder.'}
+                              </p>
+                              <p className="guardian-explanation">
+                                Sua decisão não libera patrimônio. Duas confirmações distintas e
+                                nenhuma contestação pendente são necessárias para atender este
+                                requisito.
+                              </p>
+                              <p role="status">
+                                {view.ownAttestation === 'CONFIRM'
+                                  ? 'Sua confirmação foi registrada nesta revisão.'
+                                  : view.ownAttestation === 'CONTEST'
+                                    ? 'Sua contestação foi registrada nesta revisão.'
+                                    : closed
+                                      ? 'O processo está encerrado.'
+                                      : 'Você ainda não respondeu nesta revisão.'}
+                              </p>
+                              <p>
+                                {view.confirmations ?? 0} confirmações · mínimo 2
+                                {view.contests ? ' · Há contestação pendente.' : ''}
+                              </p>
+                              <button
+                                disabled={
+                                  busy || closed || !view.deathApproved || !!view.ownAttestation
+                                }
+                                onClick={() =>
+                                  void action(
+                                    casePath + '/attestations',
+                                    {
+                                      expectedSharedRevision: view.sharedRevision,
+                                      decision: 'CONFIRM',
+                                    },
+                                    'Confirmação registrada.',
+                                  )
+                                }
+                              >
+                                Confirmar evento
+                              </button>{' '}
+                              <button
+                                disabled={
+                                  busy || closed || !view.deathApproved || !!view.ownAttestation
+                                }
+                                onClick={() =>
+                                  void action(
+                                    casePath + '/attestations',
+                                    {
+                                      expectedSharedRevision: view.sharedRevision,
+                                      decision: 'CONTEST',
+                                    },
+                                    'Contestação registrada.',
+                                  )
+                                }
+                              >
+                                Contestar evento
+                              </button>
+                            </div>
                           </>
                         )}
                         <>
@@ -649,6 +694,25 @@ export default function Succession() {
                             <GuardianComposition
                               casePath={casePath}
                               revision={view.sharedRevision ?? 0}
+                              caseVersion={view.version}
+                              chooseGuardian={
+                                view.deathApproved
+                                  ? (id) => {
+                                      setSelectedActor(id);
+                                      setFinancialHandoff(false);
+                                      setSwitching(true);
+                                      requestAnimationFrame(() =>
+                                        document
+                                          .querySelector<HTMLSelectElement>(
+                                            '.process-role-switch select',
+                                          )
+                                          ?.focus(),
+                                      );
+                                    }
+                                  : undefined
+                              }
+                              confirmations={view.confirmations ?? 0}
+                              contests={view.contests ?? 0}
                               busy={busy}
                               closed={view.state === 'SETTLED' || view.state === 'REVOKED'}
                               action={action}
