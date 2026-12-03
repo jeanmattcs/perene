@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError, get } from '../../api/client';
+import { useDemoContext } from './useDemoContext';
 import { setGuidance } from './useGuidance';
 import { Brand } from '../../components/Brand';
 import { Icon, type IconName } from '../../components/icons';
@@ -20,7 +21,14 @@ const families = [
 ] as const;
 
 export default function Guide() {
+  const session = useDemoContext();
   const [busy, setBusy] = useState(false);
+  const [pendingFamily, setPendingFamily] = useState<'A' | 'B' | null>(null);
+  const confirmRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (pendingFamily) confirmRef.current?.focus();
+  }, [pendingFamily]);
   const [guided, setGuided] = useState(
     () => new URLSearchParams(location.search).get('mode') !== 'free',
   );
@@ -91,6 +99,20 @@ export default function Guide() {
           </div>
         )}
         {busy && <p role="status">Criando a família fictícia…</p>}
+        {session.status === 'active' && (
+          <section className="journey-session">
+            <strong>
+              Família {session.context?.scenario === 'A' ? 'Almeida' : 'Duarte'} em andamento
+            </strong>
+            <p>Continue de onde parou ou escolha outra família.</p>
+            <a
+              className="product-secondary"
+              href={session.context?.role === 'HOLDER' ? '/?view=registry' : '/?view=succession'}
+            >
+              Continuar sessão atual
+            </a>
+          </section>
+        )}
         <section className="service-group">
           <h2>Escolha uma família fictícia</h2>
           <p>
@@ -116,8 +138,14 @@ export default function Guide() {
                 <div className="service-row-actions">
                   <button
                     className="primary"
-                    disabled={busy || remaining > 0}
-                    onClick={() => void start(f.id, guided)}
+                    disabled={
+                      busy || remaining > 0 || session.status === 'loading' || !!pendingFamily
+                    }
+                    onClick={(e) => {
+                      triggerRef.current = e.currentTarget;
+                      if (session.status === 'none') void start(f.id, guided);
+                      else setPendingFamily(f.id);
+                    }}
                   >
                     {f.id === 'A' ? 'Explorar Almeida' : 'Explorar Duarte'}
                   </button>
@@ -125,6 +153,44 @@ export default function Guide() {
               </article>
             ))}
           </div>
+          {pendingFamily && (
+            <section
+              className="panel journey-session"
+              role="group"
+              ref={confirmRef}
+              tabIndex={-1}
+              aria-label="Confirmar troca de família"
+            >
+              <h3>Iniciar família {pendingFamily === 'A' ? 'Almeida' : 'Duarte'}?</h3>
+              <p>
+                Uma nova sessão substituirá a atual neste navegador. Não será possível continuar a
+                sessão anterior por aqui.
+              </p>
+              <div className="product-actions">
+                <button
+                  className="product-primary"
+                  disabled={busy}
+                  onClick={() => {
+                    const family = pendingFamily;
+                    setPendingFamily(null);
+                    void start(family, guided);
+                  }}
+                >
+                  Iniciar nova família
+                </button>
+                <button
+                  className="product-secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setPendingFamily(null);
+                    requestAnimationFrame(() => triggerRef.current?.focus());
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </section>
+          )}
           <p className="service-caption">
             Você pode ligar ou desligar as dicas a qualquer momento. Começar outra família cria uma
             nova sessão fictícia.

@@ -114,11 +114,13 @@ internal static partial class SuccessionEndpoints
                 return Err(403, "FORBIDDEN", "Somente parte vinculada apresenta provas individuais.");
         }
 
+        // The workspace lock orders submissions. Transaction-start timestamps do not: a request
+        // can begin earlier and acquire the lock later. Keep each evidence stream strictly ordered.
         var ev = Guid.NewGuid();
         var context = await DocumentStore.Context(c, tx, a.Workspace, id, input.ClaimId, input.Kind, ct);
         using var issuer = await DocumentStore.SigningKey(c, tx, a.Workspace, ct);
         var document = DemoDocumentIssuer.Issue(context, ev, input.FixtureId, issuer);
-        await Exec(c, tx, "INSERT INTO evidence(workspace_id,id,case_id,claim_id,kind,fixture_ref,status,submitted_by,submitted_at,document_payload,document_signature,document_digest,validation_codes,issuer_public_key) VALUES(@w,@id,@k,@cl,@kind,@f,'PENDING',@a,now(),@payload,@sig,@digest,@codes,@pub)", ct, ("w", a.Workspace), ("id", ev), ("k", id), ("cl", input.ClaimId.HasValue ? (object)input.ClaimId.Value : DBNull.Value), ("kind", input.Kind), ("f", input.FixtureId), ("a", a.Actor), ("payload", document.Payload), ("sig", document.Signature), ("digest", document.Digest), ("codes", document.Errors), ("pub", document.PublicKey));
+        await Exec(c, tx, "INSERT INTO evidence(workspace_id,id,case_id,claim_id,kind,fixture_ref,status,submitted_by,submitted_at,document_payload,document_signature,document_digest,validation_codes,issuer_public_key) VALUES(@w,@id,@k,@cl,@kind,@f,'PENDING',@a,GREATEST(clock_timestamp(),(SELECT max(submitted_at)+interval '1 microsecond' FROM evidence WHERE workspace_id=@w AND case_id=@k AND claim_id IS NOT DISTINCT FROM @cl AND kind=@kind)),@payload,@sig,@digest,@codes,@pub)", ct, ("w", a.Workspace), ("id", ev), ("k", id), ("cl", input.ClaimId.HasValue ? (object)input.ClaimId.Value : DBNull.Value), ("kind", input.Kind), ("f", input.FixtureId), ("a", a.Actor), ("payload", document.Payload), ("sig", document.Signature), ("digest", document.Digest), ("codes", document.Errors), ("pub", document.PublicKey));
         await Invalidate(c, tx, a.Workspace, k.Id, input.ClaimId, ct);
         await Audit(c, tx, a, "EVIDENCE_SUBMITTED", ev, new { caseId = id, claimId = input.ClaimId, kind = input.Kind, fixture = input.FixtureId, document.Digest, validationCodes = document.Errors, validatorVersion = 1 }, ct);
         await tx.CommitAsync(ct);

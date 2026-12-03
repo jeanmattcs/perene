@@ -1,0 +1,63 @@
+# Jornada do usuário — validação e roteiro de avaliação
+
+## Objetivo
+O Perene deve ser compreensível sem apresentação prévia. O visitante escolhe a intenção, conhece as proteções, executa ações autorizadas e entende o resultado. A página pública de evidências de engenharia foi removida; estes registros permanecem apenas na documentação do repositório.
+
+## Entradas e resultados
+
+| Intenção | Entrada | Resultado esperado |
+| --- | --- | --- |
+| Conhecer a solução | / | Proposta, cinco proteções e acesso livre ou guiado |
+| Utilizar livremente | /?view=explore | Central de serviços; continuar sessão ou escolher uma família |
+| Percorrer a sucessão | /?view=demo | Almeida (regular) ou Duarte (restrições); dicas opcionais |
+| Testar uma proteção | /?view=experiences | Seis situações demonstráveis, sem atalhos que ignorem regras de domínio |
+| Verificar integridade | /?view=verify | Correspondência/divergência do arquivo, sem exigir sessão para amostras públicas |
+| Apresentar o produto | /?view=pitch | Problema, solução, demonstração e proteções |
+
+O registro entrega uma instrução versionada; a revisão preventiva identifica possíveis impedimentos; a análise apresenta condições e fundamentos; o recebimento fornece cotação, destino, autorização e comprovante simulado; o dossiê preserva decisões conforme a autorização do perfil. A verificação de integridade não comprova a veracidade das informações ou validade jurídica.
+
+## Regras de navegação
+- Nenhuma sessão é criada ao abrir a home, a central ou o verificador público.
+- A central detecta a sessão existente; retomar mantém a posição e a instrução.
+- Sem sessão, o acesso a documentos ou recebimento conduz ao cenário preparado correspondente.
+- Uma etapa que depende da abertura de um caso explica essa condição.
+- Iniciar outra família ou cenário preparado substitui a sessão ativa somente após confirmação quando aplicável.
+- Um personagem não titular que acessa o registro recebe orientação para voltar ao processo, sem reiniciar a sessão.
+- Na cotação pendente, o atalho seleciona o autorizador financeiro no seletor, mas não troca o perfil, não autoriza e não executa automaticamente. A troca explícita conduz à seção de recebimento.
+- A preparação de cenários usa as operações autorizadas da API, dados fictícios e revisão por papéis simulados. Não altera diretamente o banco.
+
+## Certificação automatizada de 03/12/2026
+Frontend integrado ao backend local com as correções de ordenação das provas, convites revogados e acesso autorizado a saldos supervisionados.
+
+- 22/22 verificações de jornada no Edge/Playwright, incluindo sessão, integridade documental, teclado, retomada, confirmação/cancelamento, restrição de perfil e recebimento após autorização explícita.
+- 33 inspeções de tela: 12 estados em desktop e 7 páginas em 720, 390 e 320 px. Sem overflow horizontal ou violações dos controles estruturais e de nomes acessíveis verificados. Sem erros JavaScript observados.
+- 9/9 suítes dirigidas da API integrada: evidence_ordering, revoked_invitations, supervised_portability, supervised_redemption, settlement_smoke, human_authorization, authorization_matrix, document_contract, pdf_verification.
+- Build TypeScript/Vite e .NET aprovados; inventário de licenças aprovado após remoção das fontes OFL-1.1 não previstas na lista de licenças admitidas pelo verificador do projeto. Utilizam-se fontes do sistema.
+- Testes anteriores das duas famílias, das seis experiências, do núcleo e das outras suítes continuam registrados como rodadas anteriores, não como uma regressão integral da versão atual.
+
+### Reproduzir a jornada
+Com o Perene local disponível na porta 5080, execute na pasta frontend:
+
+```powershell
+$env:PERENE_CHROMIUM = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+node browser-journey.mjs
+```
+
+Opcionalmente use PERENE_BROWSER_BASE e PERENE_JOURNEY_OUTPUT. O relatório JSON e as capturas são gravados por padrão em local-data/journey-audit, fora do controle de versão. O navegador usa um contexto isolado e dados fictícios. Os resultados de regressão desta rodada estão no diretório local-data/ux-regression-20261203-190924 da prévia.
+
+## Teste com participantes reais — ainda não realizado
+Não substituir avaliação humana por automação. Aplicar as tarefas sem indicar onde clicar, sem coletar dados patrimoniais reais, com consentimento para anotar resultados. Usar uma sessão nova por participante.
+
+| Tarefa | Critério observável | Pergunta posterior |
+| --- | --- | --- |
+| Entender o produto | Explica o problema com as próprias palavras | Para que serve o Perene? |
+| Planejar livremente | Encontra o planejamento e registra a vontade | O registro libera dinheiro? |
+| Voltar ao processo | Retoma a sessão sem criar outra | Você perdeu o que fez? |
+| Testar PDF modificado | Obtém resultado de divergência | O hash comprova validade jurídica? |
+| Experimentar cotação | Identifica bloqueio e papel autorizador | Por que outra pessoa precisa autorizar? |
+| Conhecer proteção de menor | Identifica destino supervisionado | Para quem pertence o patrimônio? |
+
+Registrar conclusão sem ajuda, tempo observado, erros de navegação, dúvidas e explicação do resultado. Meta inicial: pelo menos 4 de 5 participantes concluírem cada tarefa sem ajuda, com interpretação correta das consequências de segurança. Não alegar resultados antes de executar a avaliação.
+
+## Pendências
+Reexecutar a regressão integral do runner com a versão integrada; revisar e atualizar os scripts legados de navegador que dependem de seletores anteriores; verificar teclado em todos os formulários e diálogos, zoom real de 200%, contraste em todos os estados e comportamento com leitor de tela; realizar validação humana. Confirmar instalação limpa, edital e submissão. O trabalho local não foi publicado nem integrado à main original.

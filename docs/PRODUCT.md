@@ -16,6 +16,8 @@ A Perene organiza a sucessão patrimonial em um processo que preserva a vontade 
 
 ## Jornadas
 
+A entrada do produto separa apresentação, central de serviços, jornadas completas e experiências independentes. O visitante pode continuar uma sessão existente ou iniciar outra após confirmação. Consulte [Jornada do usuário](USER_JOURNEY.md) para os critérios de uso e validação.
+
 **Almeida:** registro da vontade, comunicação, convite, revisão de documentos, confirmações, parecer, escolha, autorizações e recebimento simulado.
 
 **Duarte:** proteção de menor, comprovação de representação, restrições jurisdicionais e contestação. A representação supervisionada permite recebimento quando as condições necessárias são satisfeitas.

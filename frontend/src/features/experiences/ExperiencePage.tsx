@@ -68,6 +68,11 @@ const entries: {
   },
 ];
 export default function ExperiencePage() {
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (entries.some((e) => e.id === id))
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
+  }, []);
   const [selected, setSelected] = useState<Experience | null>(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
@@ -125,7 +130,7 @@ export default function ExperiencePage() {
         </section>
         <section className="product-grid" aria-label="Experiências disponíveis">
           {entries.map((e) => (
-            <article className="product-tile experience-tile" key={e.id}>
+            <article className="product-tile experience-tile" id={e.id} key={e.id}>
               <Icon name={e.icon} size={25} />
               <h2>{e.title}</h2>
               <p>{e.purpose}</p>
@@ -158,9 +163,9 @@ export default function ExperiencePage() {
           >
             <h2 id="experience-confirm-title">Preparar: {entry.title}</h2>
             <p>
-              Uma nova família fictícia será criada e substituirá a sessão ativa neste navegador. As
-              etapas anteriores serão simuladas pelos perfis correspondentes. Você poderá continuar
-              manualmente a partir do ponto indicado.
+              Uma nova família fictícia será criada e substituirá qualquer sessão ativa neste
+              navegador. As etapas anteriores serão simuladas pelos perfis correspondentes. Você
+              poderá continuar manualmente a partir do ponto indicado.
             </p>
             {busy && (
               <p role="status" aria-live="polite">

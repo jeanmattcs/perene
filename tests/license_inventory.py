@@ -103,5 +103,5 @@ require(npgsql.is_file(), "Missing Npgsql upstream license")
 notices += ["===== Npgsql 10.0.0 (PostgreSQL) =====", npgsql.read_text(encoding="utf-8").rstrip(), "",
             "Source: https://github.com/npgsql/npgsql/blob/a18021849f244716d3b68eefd705677f131f9ace/LICENSE",
             "Runtime framework and container platform notices remain with their original distributions.", ""]
-output(FRONT / "public" / "third-party-notices.txt", "\n".join(notices)+"\n")
+output(FRONT / "public" / "third-party-notices.txt", "\n".join(notices).rstrip()+"\n")
 print(f"PASS: npm {len(npm)} ({installed} installed, {runtime} runtime), NuGet {len(nuget)} unique / {len(locks)} locks; notices {'written' if args.write else 'verified'}")

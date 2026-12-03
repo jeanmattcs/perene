@@ -62,6 +62,7 @@ type Props = {
   action: (path: string, body: unknown, success: string) => Promise<void>;
   request: <T>(path: string, body?: unknown, signal?: AbortSignal) => Promise<T>;
   refresh: () => Promise<void>;
+  chooseAuthorizer?: () => void;
 };
 const money = (c: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'USD' }).format(c / 100);
@@ -78,6 +79,7 @@ export default function SettlementPanel({
   action,
   request,
   refresh,
+  chooseAuthorizer,
 }: Props) {
   const [quotes, setQuotes] = useState<Record<string, Quote>>({}),
     [error, setError] = useState(''),
@@ -544,6 +546,25 @@ export default function SettlementPanel({
                           Autorizar esta cotação
                         </button>
                       )}
+                      {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') &&
+                        !quote.authorized &&
+                        chooseAuthorizer && (
+                          <div className="financial-handoff">
+                            <p>
+                              Na demonstração, você pode assumir o papel do autorizador para
+                              conferir esta proposta.
+                            </p>
+                            <button
+                              type="button"
+                              disabled={
+                                disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)
+                              }
+                              onClick={chooseAuthorizer}
+                            >
+                              Escolher autorizador financeiro
+                            </button>
+                          </div>
+                        )}
                       {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') && (
                         <button
                           className="primary"

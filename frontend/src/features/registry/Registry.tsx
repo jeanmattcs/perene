@@ -1,3 +1,4 @@
+import { useDemoContext } from '../guide/useDemoContext';
 import { useGuidance, GuideToggle } from '../guide/useGuidance';
 import React, { useEffect, useState } from 'react';
 
@@ -36,6 +37,9 @@ const percent = (bps: number) =>
   (bps / 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%';
 export default function Registry() {
   const [guided, setGuided] = useGuidance();
+  const entryContext = useDemoContext(!new URLSearchParams(location.search).has('fresh'));
+  const restrictedEntry =
+    entryContext.status === 'active' && entryContext.context?.role !== 'HOLDER';
   const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
   const [locked, setLocked] = useState(false);
   const [session, setSession] = useState<Session | null>(null),
@@ -203,7 +207,7 @@ export default function Registry() {
     <div className="process-sidebar-help">
       <strong>Conheça a demonstração</strong>
       <p>Explore um caso completo com orientações passo a passo.</p>
-      <a href="/">Voltar ao guia →</a>
+      <a href="/?view=demo">Voltar ao guia →</a>
     </div>
   ) : null;
   const beneficiaries = position?.people.filter((p) => p.role === 'BENEFICIARY') ?? [];
@@ -237,7 +241,12 @@ export default function Registry() {
             {error}
           </div>
         )}
-        {!position ? (
+        {!position && busy ? (
+          <section className="welcome" role="status">
+            <h1>Carregando seu planejamento</h1>
+            <p>Estamos consultando sua sessão.</p>
+          </section>
+        ) : !position ? (
           <section className="welcome">
             <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
             <h1>Registrar uma vontade</h1>
@@ -248,12 +257,49 @@ export default function Registry() {
             <a className="guide-link" href="/?view=demo">
               Experimentar jornada guiada
             </a>
-            <p className="note">Ou explore uma família desde o início.</p>
-            <div className="scenarios">
-              <button disabled={busy} onClick={() => void start('A')}>
+            {restrictedEntry ? (
+              <section className="journey-session">
+                <strong>O registro pertence ao titular.</strong>
+                <p>
+                  Você está utilizando outro personagem. Volte ao processo e selecione o titular
+                  para consultar o planejamento, sem perder sua sessão.
+                </p>
+                <a className="product-primary" href="/?view=succession">
+                  Voltar ao processo
+                </a>
+              </section>
+            ) : (
+              <p className="note">Ou explore uma família desde o início.</p>
+            )}
+            <div className="scenarios" hidden={restrictedEntry}>
+              <button
+                disabled={
+                  busy ||
+                  (entryContext.status === 'loading' && !location.search.includes('fresh=1'))
+                }
+                onClick={() => {
+                  if (entryContext.status === 'active' || location.search.includes('fresh=1')) {
+                    location.assign('/?view=demo&mode=free');
+                    return;
+                  }
+                  void start('A');
+                }}
+              >
                 Família Almeida<span>US$ 240 mil · 2 beneficiários</span>
               </button>
-              <button disabled={busy} onClick={() => void start('B')}>
+              <button
+                disabled={
+                  busy ||
+                  (entryContext.status === 'loading' && !location.search.includes('fresh=1'))
+                }
+                onClick={() => {
+                  if (entryContext.status === 'active' || location.search.includes('fresh=1')) {
+                    location.assign('/?view=demo&mode=free');
+                    return;
+                  }
+                  void start('B');
+                }}
+              >
                 Família Duarte<span>US$ 380 mil · 2 beneficiários</span>
               </button>
             </div>

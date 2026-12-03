@@ -556,3 +556,45 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+
+.journey-session {
+  border: 1px solid var(--c-line-strong);
+  border-radius: 14px;
+  padding: 18px;
+  margin: 16px 0;
+  background: var(--c-surface);
+  max-width: 100%;
+}
+.journey-session p {
+  color: var(--c-text-2);
+  margin: 8px 0 12px;
+}
+.journey-session .product-actions {
+  margin-top: 12px;
+}
+.experience-tile {
+  scroll-margin-top: 100px;
+}
+.journey-session .product-secondary {
+  min-height: 44px;
+}
+
+.scenarios[hidden] {
+  display: none !important;
+}
+.journey-session:focus-visible {
+  outline: 2px solid var(--c-accent-300);
+  outline-offset: 4px;
+}
+
+.financial-handoff {
+  margin: 12px 0 16px;
+}
+.financial-handoff p {
+  font-size: 14px;
+  color: var(--c-text-2);
+  margin: 0 0 8px;
+}
+.financial-handoff button {
+  min-height: 44px;
+}

@@ -13,9 +13,13 @@ Resultados de execução registrados em 28 e 29 de novembro de 2026. As rodadas 
 | Infraestrutura local | 336 operações sem falhas observadas | Carga curta em fases de 1, 5 e 10 sessões; não representa capacidade de produção |
 | HTTPS e recuperação | Exercitados em laboratório local | Certificado local e backup/restore em ambiente controlado |
 
-## Versão atual
+## Rodada integrada de 03/12/2026
 
-A documentação e os inventários de dependências foram verificados estaticamente. A regressão integral com schema 025 e a nova auditoria de acessibilidade na aplicação ainda não foram concluídas. O runner de integração declara 43 suítes. Os testes automatizados não substituem testes com usuários reais.
+22/22 verificações de jornada, 33 inspeções estruturais/responsivas e 9/9 suítes dirigidas de integração aprovadas. Inventário de licenças e builds aprovados. Ver [Jornada do usuário](USER_JOURNEY.md) para o escopo exato. Não constitui regressão integral ou conformidade WCAG.
+
+## Limites de certificação
+
+A documentação e os inventários de dependências foram verificados estaticamente. A regressão integral com schema 025 e a nova auditoria de acessibilidade na aplicação ainda não foram concluídas. O runner de integração declara 45 suítes. Os testes automatizados não substituem testes com usuários reais.
 
 A publicação inicial do código-fonte está concluída. Ainda não há demonstração pública, apresentação publicada ou submissão confirmada.
 

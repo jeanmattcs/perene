@@ -122,7 +122,16 @@ elif mode=='dispute':
 else:
     switch(lia);post(path+'/execute',{'quoteId':quote['id'],'idempotencyKey':key()},409)
     switch(rep);receipt=post(path+'/execute',{'quoteId':quote['id'],'idempotencyKey':key()},201)
-    assert req(case+'/settlement')['claims'][0]['receipt']['destinationKind']=='SUPERVISED'
+    settlement=req(case+'/settlement')
+    assert settlement['claims'][0]['receipt']['destinationKind']=='SUPERVISED'
+    expected_balances={'UNITS':19000 if action=='PORTABILITY' else 0,'USD_CENTS':0 if action=='PORTABILITY' else quote['netCents']}
+    def assert_supervised_balances(view):
+        assert {x['asset']:x['balance'] for x in view['balances']}==expected_balances,view
+        assert all(x['account']=='SUPERVISED:'+link['id'] for x in view['balances']),view
+    assert_supervised_balances(settlement)
+    switch(lia);assert_supervised_balances(req(case+'/settlement'))
+    switch(theo);assert req(case+'/settlement')['balances']==[]
+    switch(rep)
     bal=lambda code,asset:db("SELECT balance FROM account WHERE workspace_id='"+w+"' AND code='"+code+"' AND asset='"+asset+"'")
     dest='SUPERVISED:'+link['id']
     assert bal('HOLDER','UNITS')=='19000'

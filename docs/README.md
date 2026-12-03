@@ -7,6 +7,7 @@ A documentação descreve o comportamento implementado da Perene e as condiçõe
 | Documento | Conteúdo |
 | --- | --- |
 | [PRODUCT.md](PRODUCT.md) | Requisitos, papéis e jornadas |
+| [USER_JOURNEY.md](USER_JOURNEY.md) | Navegação, resultados e validação de uso |
 | [SUBMISSION_KIT.md](SUBMISSION_KIT.md) | Descrição do projeto e declaração de IA |
 | [EDICT_TRACEABILITY.md](EDICT_TRACEABILITY.md) | Cobertura dos requisitos D-6 |
 

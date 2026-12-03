@@ -296,7 +296,7 @@ internal static partial class SuccessionEndpoints
         }
 
         var balances = new List<object>();
-        await using (var cmd = Cmd(c, tx, "SELECT code,asset,balance FROM account WHERE workspace_id=@w AND (@staff OR code=@dest) ORDER BY code,asset", ("w", a.Workspace), ("staff", staff), ("dest", "BENEFICIARY:" + a.Actor.ToString("D"))))
+        await using (var cmd = Cmd(c, tx, "SELECT code,asset,balance FROM account WHERE workspace_id=@w AND (@staff OR code=@dest OR code IN (SELECT 'SUPERVISED:' || r.id::text FROM representation r JOIN claim cl ON cl.workspace_id=r.workspace_id AND cl.id=r.claim_id WHERE r.workspace_id=@w AND cl.case_id=@k AND ((@role='BENEFICIARY' AND cl.beneficiary_id=@actor) OR (@role='REPRESENTATIVE' AND r.representative_id=@actor)) AND r.version=(SELECT max(version) FROM representation WHERE workspace_id=r.workspace_id AND claim_id=r.claim_id))) ORDER BY code,asset", ("w", a.Workspace), ("k", id), ("staff", staff), ("dest", "BENEFICIARY:" + a.Actor.ToString("D")), ("role", a.Role), ("actor", a.Actor)))
         await using (var rd = await cmd.ExecuteReaderAsync(ct))
         {
             while (await rd.ReadAsync(ct))

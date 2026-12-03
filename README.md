@@ -34,7 +34,7 @@ Requisitos: Windows PowerShell, .NET SDK 10.0.404, Node.js, npm e Docker Compose
 .\start-local.ps1
 ```
 
-Acesse [localhost:5080](http://localhost:5080/). Escolha uma família para iniciar a simulação. A demonstração pública ainda não está disponível.
+Acesse [localhost:5080](http://localhost:5080/). Na página inicial, conheça a proposta, explore os serviços, escolha uma jornada completa ou abra uma das seis experiências independentes. As sessões são fictícias; iniciar outra família exige confirmação quando já há uma sessão ativa. A demonstração pública ainda não está disponível.
 
 ## Tecnologias
 

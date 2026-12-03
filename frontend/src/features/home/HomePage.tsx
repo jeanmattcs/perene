@@ -1,3 +1,4 @@
+import { useDemoContext } from '../guide/useDemoContext';
 import { Brand } from '../../components/Brand';
 import { Icon, type IconName } from '../../components/icons';
 
@@ -13,22 +14,22 @@ const proposals: { icon: IconName; title: string; text: string; href: string; ac
     icon: 'users',
     title: 'Evite decisões isoladas',
     text: 'Comprovação do falecimento, revisão humana e confirmações independentes antecedem o recebimento.',
-    href: '/?view=succession&section=people',
-    action: 'Conhecer as confirmações',
+    href: '/?view=demo',
+    action: 'Experimentar a jornada completa',
   },
   {
     icon: 'process',
     title: 'Proteja os beneficiários',
     text: 'Antecipe restrições e necessidades de representação antes que a família precise lidar com elas.',
-    href: '/?view=registry#preflight',
-    action: 'Consultar planejamento',
+    href: '/?view=experiences#preflight',
+    action: 'Experimentar revisão preventiva',
   },
   {
     icon: 'wallet',
     title: 'Receba com responsabilidade',
     text: 'Prazos de contestação, revisão e autorização financeira independente ajudam a evitar movimentações indevidas.',
-    href: '/?view=succession&section=receiving',
-    action: 'Consultar recebimento',
+    href: '/?view=experiences#quote',
+    action: 'Experimentar autorização financeira',
   },
   {
     icon: 'verify',
@@ -77,6 +78,15 @@ const services: { icon: IconName; title: string; text: string; href: string }[] 
   },
 ];
 export default function HomePage({ explore = false }: { explore?: boolean }) {
+  const session = useDemoContext(explore);
+  const active = session.status === 'active';
+  const family = session.context?.scenario === 'A' ? 'Almeida' : 'Duarte';
+  const destinations: Record<string, string> = {
+    '/?view=succession&section=documents': '/?view=experiences#document',
+    '/?view=succession&section=receiving': '/?view=experiences#quote',
+    '/?view=succession&section=history': '/?view=demo&mode=free',
+    '/?view=succession': '/?view=demo&mode=free',
+  };
   return (
     <div className="jury-app product-page">
       <a className="skip-link" href="#main-content">
@@ -101,21 +111,70 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                 Explore o Perene no seu ritmo. As ações de um processo usam a sessão ativa e
                 respeitam as permissões de cada perfil.
               </p>
-              <a className="product-secondary" href="/?view=demo&mode=free">
-                Iniciar uma nova família fictícia
-              </a>
+              <div className="journey-session">
+                {active ? (
+                  <>
+                    <strong>Família {family} em andamento</strong>
+                    <p>Continue a sessão atual sem perder o que já fez.</p>
+                    <div className="product-actions">
+                      <a
+                        className="product-primary"
+                        href={
+                          session.context?.role === 'HOLDER'
+                            ? '/?view=registry'
+                            : '/?view=succession'
+                        }
+                      >
+                        Continuar minha sessão
+                      </a>
+                      <a className="product-secondary" href="/?view=demo&mode=free">
+                        Escolher outra família
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <strong>
+                      {session.status === 'loading'
+                        ? 'Consultando sessão…'
+                        : session.status === 'unavailable'
+                          ? 'Não foi possível consultar a sessão'
+                          : 'Comece com uma família fictícia'}
+                    </strong>
+                    <p>
+                      {session.status === 'none'
+                        ? 'Escolha uma família para conduzir o processo ou experimente uma proteção já preparada.'
+                        : 'Você pode consultar o processo atual ou escolher uma família.'}
+                    </p>
+                    <a className="product-secondary" href="/?view=demo&mode=free">
+                      Escolher família
+                    </a>
+                  </>
+                )}
+              </div>
             </section>
             <a className="product-secondary" href="/?view=experiences">
               Experimentar proteções específicas
             </a>
             <section aria-label="Funcionalidades" className="product-grid services-grid">
               {services.map((s) => (
-                <a className="product-tile" key={s.title} href={s.href}>
+                <a
+                  className="product-tile"
+                  key={s.title}
+                  href={
+                    !active && session.status === 'none' ? (destinations[s.href] ?? s.href) : s.href
+                  }
+                >
                   <Icon name={s.icon} size={25} />
                   <h2>{s.title}</h2>
                   <p>{s.text}</p>
                   <span className="product-tile-link">
-                    Abrir serviço <span aria-hidden="true">→</span>
+                    {!active && session.status === 'none' && destinations[s.href]
+                      ? s.href.includes('documents') || s.href.includes('receiving')
+                        ? 'Experimentar cenário'
+                        : 'Escolher família'
+                      : 'Abrir serviço'}{' '}
+                    <span aria-hidden="true">→</span>
                   </span>
                 </a>
               ))}

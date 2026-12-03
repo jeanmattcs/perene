@@ -46,6 +46,7 @@ export default function Succession() {
   }, []);
   const [switching, setSwitching] = useState(false);
   const [selectedActor, setSelectedActor] = useState('');
+  const [financialHandoff, setFinancialHandoff] = useState(false);
   const [ctx, setCtx] = useState<Context | null>(null),
     [view, setView] = useState<View | null>(null),
     [busy, setBusy] = useState(true),
@@ -110,8 +111,18 @@ export default function Succession() {
       await get(path, body, ctx.csrfToken);
       await refresh();
       if (path === '/demo/role') {
-        setSection('overview');
-        history.replaceState(null, '', '/?view=succession');
+        const destination =
+          financialHandoff &&
+          ctx.actors.some((a) => a.id === selectedActor && a.role === 'FINANCIAL_AUTHORIZER')
+            ? 'receiving'
+            : 'overview';
+        setSection(destination);
+        history.replaceState(
+          null,
+          '',
+          '/?view=succession' + (destination === 'receiving' ? '&section=receiving' : ''),
+        );
+        setFinancialHandoff(false);
         setSwitching(false);
       }
       setNotice(success);
@@ -167,6 +178,18 @@ export default function Succession() {
           })
         }
         refresh={refresh}
+        chooseAuthorizer={
+          ctx.actors.some((a) => a.role === 'FINANCIAL_AUTHORIZER')
+            ? () => {
+                setSelectedActor(ctx.actors.find((a) => a.role === 'FINANCIAL_AUTHORIZER')!.id);
+                setFinancialHandoff(true);
+                setSwitching(true);
+                requestAnimationFrame(() =>
+                  document.querySelector<HTMLSelectElement>('.process-role-switch select')?.focus(),
+                );
+              }
+            : undefined
+        }
       />
     ) : null;
   const sectionNode =
@@ -256,9 +279,23 @@ export default function Succession() {
             </p>
             {busy && <DashboardSkeleton />}
             {!busy && (
-              <a className="jury-cta" href="/?view=demo&mode=free">
-                Escolher uma família fictícia
-              </a>
+              <div className="product-actions">
+                <a className="jury-cta" href="/?view=demo&mode=free">
+                  Escolher uma família fictícia
+                </a>
+                <a
+                  className="product-secondary"
+                  href={
+                    requested === 'receiving'
+                      ? '/?view=experiences#quote'
+                      : requested === 'documents'
+                        ? '/?view=experiences#document'
+                        : '/?view=experiences'
+                  }
+                >
+                  Experimentar cenário preparado
+                </a>
+              </div>
             )}
           </section>
         ) : (
@@ -297,6 +334,7 @@ export default function Succession() {
                   disabled={busy}
                   onClick={() => {
                     setSelectedActor(ctx.actorId);
+                    setFinancialHandoff(false);
                     setSwitching((v) => !v);
                   }}
                 >
@@ -304,6 +342,25 @@ export default function Succession() {
                 </button>
               </div>
             </div>
+            {view &&
+              !view.caseId &&
+              ['documents', 'review', 'receiving', 'history'].includes(requested ?? '') && (
+                <section className="journey-session">
+                  <strong>Esta etapa precisa de uma sucessão aberta.</strong>
+                  <p>
+                    Continue a partir da vontade registrada ou experimente um cenário preparado sem
+                    percorrer todas as etapas.
+                  </p>
+                  <a
+                    className="product-secondary"
+                    href={
+                      requested === 'receiving' ? '/?view=experiences#quote' : '/?view=experiences'
+                    }
+                  >
+                    Consultar experiências
+                  </a>
+                </section>
+              )}
             {switching && (
               <section className="process-role-switch">
                 <h2>Experimente outro papel</h2>
@@ -336,7 +393,13 @@ export default function Succession() {
                 >
                   Confirmar personagem
                 </button>
-                <button disabled={busy} onClick={() => setSwitching(false)}>
+                <button
+                  disabled={busy}
+                  onClick={() => {
+                    setSwitching(false);
+                    setFinancialHandoff(false);
+                  }}
+                >
                   Fechar
                 </button>
               </section>

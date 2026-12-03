@@ -147,7 +147,7 @@ internal static partial class SuccessionEndpoints
             }
 
             var invitations = new List<object>();
-            if (a.Role == "BENEFICIARY")
+            if (a.Role == "BENEFICIARY" && !await IsRevoked(c, tx, a.Workspace, k.Id, ct))
             {
                 await using var cmd = Cmd(c, tx, "SELECT i.id,i.claim_id,i.expires_at FROM invitation i JOIN claim cl ON cl.workspace_id=i.workspace_id AND cl.id=i.claim_id WHERE i.workspace_id=@w AND cl.beneficiary_id=@a AND i.used_at IS NULL AND i.revoked_at IS NULL AND i.expires_at>now()", ("w", a.Workspace), ("a", a.Actor));
                 await using var rr = await cmd.ExecuteReaderAsync(ct);
