@@ -169,7 +169,8 @@ export default function SettlementPanel({
         </p>
       ) : data.contests > 0 ? (
         <p className="error">
-          Caso bloqueado por contestação. Nenhuma saída pendente pode ser executada.
+          Caso bloqueado por contestação. Nenhuma saída pendente pode ser executada. A instituição
+          precisa analisar a divergência; depois serão necessárias novas confirmações e decisões.
         </p>
       ) : null}
       {error && (
@@ -179,37 +180,41 @@ export default function SettlementPanel({
       )}
       {operator && !data.revoked && !done && (
         <div className="action-group">
-          <button
-            disabled={disabled}
-            onClick={() =>
-              void action(
-                '/demo/clock',
-                { step: 'NEXT_WINDOW' },
-                'Relógio avançado até o próximo prazo.',
-              )
-            }
-          >
-            Avançar até próximo prazo
-          </button>
-          <p className="service-caption">
-            Recurso da demonstração: avançar o relógio pode expirar revisões e cotações anteriores.
-            Conclua um recebimento autorizado antes de avançar outro prazo.
-          </p>
-          <details>
-            <summary>Testar passagem de tempo</summary>
-            <button
-              disabled={disabled}
-              onClick={() =>
-                void action(
-                  '/demo/clock',
-                  { step: 'FIVE_MINUTES' },
-                  'Relógio avançado cinco minutos.',
-                )
-              }
-            >
-              Avançar 5 minutos
-            </button>
-          </details>
+          {!blocked && (
+            <>
+              <button
+                disabled={disabled}
+                onClick={() =>
+                  void action(
+                    '/demo/clock',
+                    { step: 'NEXT_WINDOW' },
+                    'Relógio avançado até o próximo prazo.',
+                  )
+                }
+              >
+                Avançar até próximo prazo
+              </button>
+              <p className="service-caption">
+                Recurso da demonstração: avançar o relógio pode expirar revisões e cotações
+                anteriores. Conclua um recebimento autorizado antes de avançar outro prazo.
+              </p>
+              <details>
+                <summary>Testar passagem de tempo</summary>
+                <button
+                  disabled={disabled}
+                  onClick={() =>
+                    void action(
+                      '/demo/clock',
+                      { step: 'FIVE_MINUTES' },
+                      'Relógio avançado cinco minutos.',
+                    )
+                  }
+                >
+                  Avançar 5 minutos
+                </button>
+              </details>
+            </>
+          )}
           {data.contests > 0 && (
             <button
               disabled={disabled}
@@ -330,6 +335,15 @@ export default function SettlementPanel({
                           ? 'conta supervisionada fictícia'
                           : 'conta fictícia'}
                       </p>
+                      {quote.destinationKind === 'SUPERVISED' && (
+                        <p className="value-protection">
+                          <strong>
+                            O patrimônio continua pertencendo a {name(row.beneficiaryId)}.
+                          </strong>{' '}
+                          O representante atua em seu nome; não recebe o valor em conta pessoal. A
+                          autorização independente permanece obrigatória.
+                        </p>
+                      )}
                       <small>
                         Válida até {date(quote.expiresAt)}. Após o prazo, solicite uma nova
                         proposta.

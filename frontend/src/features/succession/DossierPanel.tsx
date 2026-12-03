@@ -219,6 +219,68 @@ export function DossierPanel({
               : 'Dossiê em construção. Os registros aparecem à medida que o processo avança.'}{' '}
         Apenas documentos disponíveis para este perfil são exibidos.
       </p>
+      <section className="value-outcome" aria-label="Resultado para a família">
+        <h3>
+          {view.state === 'SETTLED'
+            ? 'O que a família recebeu'
+            : 'O que já foi preservado e protegido'}
+        </h3>
+        <p>
+          {dossier.instructionId
+            ? 'A instrução utilizada no processo está identificada no dossiê.'
+            : 'Consulte os registros de instrução disponíveis para este perfil.'}
+        </p>
+        {view.deathApproved && (
+          <p>
+            Comprovante de falecimento aprovado
+            {(view.confirmations ?? 0) >= 2
+              ? '; requisito de duas confirmações atendido na revisão atual'
+              : ''}
+            .
+          </p>
+        )}
+        {!!view.contests && (
+          <p className="error">
+            Há contestação pendente. Movimentações pendentes permanecem bloqueadas.
+          </p>
+        )}
+        {view.settlement?.claims.map((row) => {
+          const receipt = row.receipt;
+          const opinion = view.opinions?.find((o) => o.current && o.claimId === row.claimId);
+          return (
+            <div key={row.claimId} className="value-outcome-row">
+              <strong>{claimName(row.claimId)}</strong>
+              {receipt ? (
+                <>
+                  <span>
+                    {receipt.action === 'PORTABILITY'
+                      ? receipt.units.toLocaleString('pt-BR') + ' cotas mantidas'
+                      : new Intl.NumberFormat('pt-BR', {
+                          style: 'currency',
+                          currency: 'USD',
+                        }).format(receipt.netCents / 100) + ' líquidos recebidos'}
+                  </span>
+                  <small>
+                    {receipt.destinationKind === 'SUPERVISED'
+                      ? 'Conta supervisionada do beneficiário'
+                      : 'Operação simulada concluída'}
+                  </small>
+                </>
+              ) : (
+                <span>
+                  {opinion?.decision.outcome === 'DENIED'
+                    ? 'Recebimento impedido pelo parecer vigente'
+                    : 'Sem recebimento concluído'}
+                </span>
+              )}
+            </div>
+          );
+        })}
+        <small>
+          Somente informações autorizadas para este perfil. Os comprovantes abaixo preservam os
+          fundamentos das decisões.
+        </small>
+      </section>
       {dossier.pending.length > 0 && (
         <section className="dossier-group">
           <h3>Pendências</h3>

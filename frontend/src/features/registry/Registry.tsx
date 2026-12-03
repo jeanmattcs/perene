@@ -327,43 +327,82 @@ export default function Registry() {
                     A distribuição e as pessoas de confiança estão registradas. O termo pode ser
                     consultado a qualquer momento.
                   </p>
-                  <details>
-                    <summary>Consultar escolhas registradas</summary>
-                    {position.history
-                      .find((x) => x.active)
-                      ?.allocations.map((a) => (
-                        <p key={a.beneficiaryId}>
-                          {position.people.find((p) => p.id === a.beneficiaryId)?.name}:{' '}
-                          <strong>{percent(a.basisPoints)}</strong>
+                  <div className="registry-result-columns">
+                    <div className="registry-preserved">
+                      {' '}
+                      <h3>O que ficou preservado</h3>
+                      <div className="value-allocations">
+                        {position.history
+                          .find((x) => x.active)
+                          ?.allocations.map((a) => (
+                            <div key={a.beneficiaryId}>
+                              <strong>
+                                {position.people.find((p) => p.id === a.beneficiaryId)?.name ??
+                                  'Beneficiário'}
+                                : {percent(a.basisPoints)}
+                              </strong>
+                              <span>
+                                {usd(
+                                  String(
+                                    Math.round(
+                                      (Number(position.valueCents) * a.basisPoints) / 10000,
+                                    ),
+                                  ),
+                                )}
+                              </span>
+                            </div>
+                          ))}
+                      </div>
+                      <small>
+                        Valores estimados sobre o patrimônio exibido, não promessa de recebimento.
+                        Instrução vigente: versão {position.version}.
+                      </small>
+                      <p className="value-trust">
+                        Rede de confiança:{' '}
+                        {position.history
+                          .find((x) => x.active)
+                          ?.guardianIds.map((id) => position.people.find((p) => p.id === id)?.name)
+                          .filter(Boolean)
+                          .join(', ')}
+                        . Duas confirmações independentes são necessárias.
+                      </p>
+                      {position.history.length > 1 && (
+                        <p>
+                          {position.history.length - 1} versão(ões) anterior(es) preservada(s) no
+                          histórico.
                         </p>
-                      ))}
-                    <p>
-                      Pessoas de confiança:{' '}
-                      {position.history
-                        .find((x) => x.active)
-                        ?.guardianIds.map((id) => position.people.find((p) => p.id === id)?.name)
-                        .filter(Boolean)
-                        .join(', ')}
-                    </p>
-                  </details>
-                  <a className="product-primary" href="/?view=succession">
-                    Continuar para o processo sucessório
-                  </a>
-                  <div className="product-actions">
-                    <button type="button" onClick={() => setTab('documents')}>
-                      Consultar termo registrado →
-                    </button>
-                    {!locked && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditing(true);
-                          setNotice('');
-                        }}
-                      >
-                        Revisar planejamento
-                      </button>
-                    )}
+                      )}
+                    </div>
+                    <div className="registry-next">
+                      {' '}
+                      <PreflightPanel positionId={position.id} version={position.version} />
+                      {guided && !locked && (
+                        <p className="journey-transition">
+                          <strong>Na próxima parte da história, o tempo avança.</strong> A família
+                          precisará usar a vontade que você registrou. A comunicação fictícia do
+                          falecimento inicia a análise, mas não libera patrimônio.
+                        </p>
+                      )}
+                      <a className="product-primary" href="/?view=succession">
+                        Continuar para o processo sucessório
+                      </a>
+                      <div className="product-actions">
+                        <button type="button" onClick={() => setTab('documents')}>
+                          Consultar termo registrado →
+                        </button>
+                        {!locked && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditing(true);
+                              setNotice('');
+                            }}
+                          >
+                            Revisar planejamento
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </section>
               )}
@@ -525,7 +564,7 @@ export default function Registry() {
                   </form>
                 </div>
               )}
-              {tab === 'planning' && (
+              {tab === 'planning' && (!position.version || (editing && !locked)) && (
                 <PreflightPanel positionId={position.id} version={position.version} />
               )}
               {tab === 'history' && (

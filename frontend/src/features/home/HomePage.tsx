@@ -2,7 +2,7 @@ import { useDemoContext } from '../guide/useDemoContext';
 import { Brand } from '../../components/Brand';
 import { Icon, type IconName } from '../../components/icons';
 const protections = [
-  ['Vontade preservada', 'As instruções anteriores permanecem registradas.'],
+  ['Vontade preservada', 'Sua família pode consultar a decisão vigente e as anteriores.'],
   ['Confirmações independentes', 'Uma declaração isolada não libera o patrimônio.'],
   ['Direitos protegidos', 'Restrições e representação são analisadas.'],
   ['Recebimento responsável', 'Revisões e autorizações antecedem a movimentação.'],
@@ -98,8 +98,9 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                   <em>Sua família amparada.</em>
                 </h1>
                 <p>
-                  Organize o futuro do seu patrimônio e acompanhe como sua família poderá recebê-lo,
-                  com decisões revisadas e documentos verificáveis.
+                  Quando você não puder mais defender suas escolhas, sua família precisará saber o
+                  que foi decidido e como receber com segurança. O Perene conecta sua vontade a uma
+                  sucessão com decisões revisadas e documentos verificáveis.
                 </p>
                 <div className="product-actions">
                   <a className="product-primary" href="/?view=demo">

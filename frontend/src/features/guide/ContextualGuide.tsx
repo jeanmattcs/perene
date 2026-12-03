@@ -7,6 +7,7 @@ type Hint = {
   section?: Section;
   role?: string;
   registry?: boolean;
+  actorId?: string;
 };
 const hint = (title: string, description: string, section?: Section, role?: string): Hint => ({
   title,
@@ -20,6 +21,21 @@ export function getHint(ctx: Context, v: View): Hint {
     rows = v.settlement?.claims ?? [],
     evidence = v.evidence ?? [];
   const current = evidence.filter((e) => e.current);
+  const ownOpinion = v.opinions?.find((o) => o.current && o.claimId === own?.id);
+  const ownRow = rows.find((row) => row.claimId === own?.id);
+  const present = (id: string, kind: string) =>
+    current.some(
+      (e) => e.claimId === id && e.kind === kind && ['PENDING', 'APPROVED'].includes(e.status),
+    );
+  const targeted = (h: Hint, actorId?: string): Hint => ({ ...h, actorId });
+  const receivingRole = (id: string) =>
+    v.claims?.find((c) => c.id === id)?.representation?.representativeId
+      ? 'REPRESENTATIVE'
+      : 'BENEFICIARY';
+  const receiver = (id: string) => {
+    const c = v.claims?.find((c) => c.id === id);
+    return c?.representation?.representativeId ?? c?.beneficiaryId;
+  };
   const pending = current.some((e) => e.status === 'PENDING');
   const death = current.find((e) => e.kind === 'DEATH');
   const terminal = v.state === 'SETTLED' || v.state === 'REVOKED';
@@ -50,7 +66,7 @@ export function getHint(ctx: Context, v: View): Hint {
       'Comunique o evento fictício',
       ['OPERATOR', 'ADVISOR'].includes(role)
         ? 'Em Pessoas, comunique o falecimento. A comprovação e as confirmações vêm antes de qualquer recebimento.'
-        : 'O assessor ou operador inicia a análise. Troque para um desses perfis para experimentar a comunicação.',
+        : 'Na história fictícia, o tempo passou e a família comunica o falecimento. O assessor inicia a análise da vontade registrada; nenhuma transferência é liberada.',
       'people',
       ['OPERATOR', 'ADVISOR'].includes(role) ? undefined : 'ADVISOR',
     );
@@ -102,18 +118,23 @@ export function getHint(ctx: Context, v: View): Hint {
         'documents',
         'ADVISOR',
       );
-    if (v.claims?.some((c) => c.state === 'INVITED'))
+    const invited = v.claims?.find((c) => c.state === 'INVITED');
+    if (invited)
       return hint(
-        'Envie os convites',
-        'Em Pessoas, tente o contato principal ou envie pela caixa fictícia. Depois escolha cada beneficiário para aceitar o convite.',
+        'Localize quem tem direito',
+        'Envie o convite individual e use o botão ao lado do beneficiário para assumir seu papel. O convite não autoriza recebimento.',
         'people',
       );
-    if (v.claims?.some((c) => c.state === 'CLAIMED'))
-      return hint(
-        'Complete a identificação',
-        'Escolha os beneficiários com identificação pendente para enviar identidade, documento e residência, quando exigida. Volte ao operador para revisar.',
-        'people',
-        'BENEFICIARY',
+    const claimed = v.claims?.find((c) => c.state === 'CLAIMED');
+    if (claimed)
+      return targeted(
+        hint(
+          'Complete a identificação',
+          'A identificação protege o patrimônio contra entrega à pessoa errada. Confira os comprovantes ainda necessários.',
+          'people',
+          'BENEFICIARY',
+        ),
+        claimed.beneficiaryId,
       );
     if (v.claims?.some((c) => c.representation?.minor && !c.representation.representativeId))
       return hint(
@@ -122,21 +143,21 @@ export function getHint(ctx: Context, v: View): Hint {
         'people',
         'ADVISOR',
       );
-    if (
-      v.claims?.some(
-        (c) =>
-          c.representation?.minor &&
-          c.representation.representativeId &&
-          !['REPRESENTATION', 'SUPERVISED_ACCOUNT'].every((k) =>
-            current.some((e) => e.claimId === c.id && e.kind === k && e.status === 'APPROVED'),
-          ),
-      )
-    )
-      return hint(
-        'Confira os vínculos',
-        'Escolha o representante vigente para apresentar a prova de representação e de conta supervisionada. Volte ao operador para revisar.',
-        'people',
-        'REPRESENTATIVE',
+    const missingRepresentation = v.claims?.find(
+      (c) =>
+        c.representation?.minor &&
+        c.representation.representativeId &&
+        !['REPRESENTATION', 'SUPERVISED_ACCOUNT'].every((k) => present(c.id, k)),
+    );
+    if (missingRepresentation)
+      return targeted(
+        hint(
+          'Proteja a conta do menor',
+          'O representante apresenta os comprovantes que demonstram seu vínculo e o destino supervisionado.',
+          'people',
+          'REPRESENTATIVE',
+        ),
+        missingRepresentation.representation?.representativeId ?? undefined,
       );
     if ((v.confirmations ?? 0) < 2)
       return hint(
@@ -145,19 +166,13 @@ export function getHint(ctx: Context, v: View): Hint {
         'people',
         'GUARDIAN',
       );
-    if (!v.opinions?.some((o) => o.current))
+    if (
+      !v.claims?.length ||
+      !v.claims.every((c) => v.opinions?.some((o) => o.current && o.claimId === c.id))
+    )
       return hint(
         'Emita as decisões',
         'Abra Análise do caso e emita os pareceres. Confira as condições de cada beneficiário.',
-        'review',
-      );
-    if (
-      v.opinions.some((o) => o.current && o.decision.outcome === 'DENIED') &&
-      ctx.scenario === 'B'
-    )
-      return hint(
-        'Explore a proteção do patrimônio',
-        'Confira os pareceres. A família Duarte permite testar uma contestação como titular, sem executar recebimentos indevidos.',
         'review',
       );
     const eligible = rows.filter(
@@ -167,40 +182,81 @@ export function getHint(ctx: Context, v: View): Hint {
           (o) => o.current && o.claimId === r.claimId && o.decision.outcome === 'ELIGIBLE',
         ),
     );
-    if (eligible.some((r) => !r.closesAt))
+    if (!eligible.length) {
+      const missing = v.opinions?.find(
+        (o) =>
+          o.current &&
+          o.decision.missingEvidence.some((k) =>
+            ['IDENTITY', 'DOCUMENT', 'RESIDENCE'].includes(k),
+          ) &&
+          v.claims?.some((c) => c.id === o.claimId && c.state !== 'SETTLED'),
+      );
+      if (missing)
+        return targeted(
+          hint(
+            'Resolva a pendência do beneficiário',
+            'O parecer indica quais documentos ainda faltam. Confira a solicitação antes de enviar nova prova.',
+            'people',
+            'BENEFICIARY',
+          ),
+          missing.beneficiaryId,
+        );
+      return hint(
+        'Consulte o resultado da análise',
+        'Nenhum recebimento pendente está liberado por parecer vigente. Confira os impedimentos e os comprovantes das operações já concluídas.',
+        'review',
+      );
+    }
+    // Finish an already reviewed operation before advancing another simulated deadline.
+    const now = Date.parse(v.settlement!.now);
+    const ready = eligible.find(
+      (r) =>
+        r.choice &&
+        r.closesAt &&
+        Date.parse(r.closesAt) <= now &&
+        r.approvalExpires &&
+        Date.parse(r.approvalExpires) > now,
+    );
+    const next =
+      ready ??
+      eligible.find((r) => r.closesAt && r.choice && Date.parse(r.closesAt) <= now) ??
+      eligible[0];
+    if (!next.closesAt)
       return hint(
         'Abra o prazo de contestação',
-        'O prazo permite apresentar divergências antes de uma movimentação. Em Recebimento, inicie o prazo de cada solicitação elegível.',
+        'O prazo protege a família contra divergências antes da movimentação. Inicie o prazo da solicitação elegível.',
         'receiving',
       );
-    if (eligible.some((r) => !r.choice))
-      return hint(
-        'Escolha a forma de recebimento',
-        'Selecione cada beneficiário elegível (ou representante vigente) e escolha manter as cotas ou resgatar em Recebimento.',
-        'receiving',
-        'BENEFICIARY',
+    if (!next.choice)
+      return targeted(
+        hint(
+          'Escolha a forma de recebimento',
+          'A decisão pertence ao beneficiário ou ao representante autorizado, conforme o parecer.',
+          'receiving',
+          receivingRole(next.claimId),
+        ),
+        receiver(next.claimId),
       );
-    if (eligible.some((r) => r.closesAt && Date.parse(r.closesAt) > Date.parse(v.settlement!.now)))
+    if (Date.parse(next.closesAt) > now)
       return hint(
         'Aguarde o prazo',
-        'Em Recebimento, use Avançar até próximo prazo, recurso exclusivo da demonstração.',
+        'Use o relógio exclusivo da demonstração para concluir o prazo. Não avance novamente enquanto houver uma proposta pronta.',
         'receiving',
       );
-    if (
-      eligible.some(
-        (r) => !r.approvalExpires || Date.parse(r.approvalExpires) <= Date.parse(v.settlement!.now),
-      )
-    )
+    if (!next.approvalExpires || Date.parse(next.approvalExpires) <= now)
       return hint(
         'Conclua a revisão institucional',
-        'Em Recebimento, conclua a revisão de cada solicitação cujo prazo terminou e escolha foi registrada.',
+        'A instituição precisa revisar as condições antes de liberar uma cotação.',
         'receiving',
       );
-    return hint(
-      'Prepare a proposta de recebimento',
-      'Escolha o beneficiário ou representante para solicitar a cotação. Depois o autorizador financeiro revisa a proposta.',
-      'receiving',
-      'BENEFICIARY',
+    return targeted(
+      hint(
+        'Prepare ou acompanhe a proposta de recebimento',
+        'Confira valores, condições e destino. A execução depende da autorização independente.',
+        'receiving',
+        receivingRole(next.claimId),
+      ),
+      receiver(next.claimId),
     );
   }
   if (role === 'GUARDIAN')
@@ -237,7 +293,15 @@ export function getHint(ctx: Context, v: View): Hint {
         'OPERATOR',
       );
     if (own.state === 'CLAIMED') {
-      const missing = ['IDENTITY', 'DOCUMENT', 'RESIDENCE'].some(
+      const required = [
+        'IDENTITY',
+        'DOCUMENT',
+        ...(ownOpinion?.decision.missingEvidence.includes('RESIDENCE') ||
+        current.some((e) => e.claimId === own.id && e.kind === 'RESIDENCE')
+          ? ['RESIDENCE']
+          : []),
+      ];
+      const missing = required.some(
         (k) =>
           !current.some(
             (e) =>
@@ -247,7 +311,7 @@ export function getHint(ctx: Context, v: View): Hint {
       return missing
         ? hint(
             'Envie os comprovantes',
-            'Em Pessoas, envie identidade, documento e residência fictícios.',
+            'Envie os comprovantes indicados para confirmar que você é a pessoa que tem direito ao patrimônio.',
             'people',
           )
         : hint(
@@ -257,38 +321,138 @@ export function getHint(ctx: Context, v: View): Hint {
             'OPERATOR',
           );
     }
-    if (own.representation?.minor)
+    if (own.representation?.minor && !own.representation.representativeId)
       return hint(
         'Recebimento supervisionado',
         'O assessor registra o representante; o representante envia os comprovantes.',
         'people',
         'ADVISOR',
       );
-    if (!v.opinions?.some((o) => o.current))
+    if (!ownOpinion)
       return hint(
         'Aguarde o parecer',
         'Escolha o operador para concluir as confirmações e emitir o parecer.',
         'review',
         'OPERATOR',
       );
-    if (v.opinions?.some((o) => o.current && o.decision.outcome === 'DENIED'))
+    if (ownOpinion?.decision.outcome === 'DENIED')
       return hint(
         'Consulte o impedimento',
         'A análise explica por que esta pessoa não pode receber diretamente.',
         'review',
       );
+    if (
+      ownOpinion.decision.missingEvidence.some(
+        (k) => ['IDENTITY', 'DOCUMENT', 'RESIDENCE'].includes(k) && !present(own.id, k),
+      )
+    )
+      return hint(
+        'Complete os comprovantes indicados',
+        'O parecer identificou documentos que ainda faltam. Envie somente os comprovantes solicitados.',
+        'people',
+      );
+    if (ownOpinion?.decision.outcome !== 'ELIGIBLE')
+      return hint(
+        'Confira as condições',
+        'O parecer explica as pendências que precisam ser resolvidas.',
+        'review',
+      );
+    if (ownOpinion.decision.requiredDestination === 'SUPERVISED')
+      return targeted(
+        hint(
+          'O patrimônio continua sendo seu',
+          'O representante atua em seu nome e o destino é supervisionado.',
+          'receiving',
+          'REPRESENTATIVE',
+        ),
+        own.representation?.representativeId ?? undefined,
+      );
+    if (!ownRow?.closesAt)
+      return hint(
+        'Abra o prazo de contestação',
+        'O operador precisa iniciar o prazo antes da escolha.',
+        'receiving',
+        'OPERATOR',
+      );
+    if (!ownRow.choice)
+      return hint(
+        'Escolha como receber',
+        'Confira as opções permitidas pelo parecer.',
+        'receiving',
+      );
+    if (
+      Date.parse(ownRow.closesAt) > Date.parse(v.settlement!.now) ||
+      !ownRow.approvalExpires ||
+      Date.parse(ownRow.approvalExpires) <= Date.parse(v.settlement!.now)
+    )
+      return hint(
+        'Aguarde prazo e revisão',
+        'A instituição precisa concluir as condições antes da cotação.',
+        'receiving',
+        'OPERATOR',
+      );
     return hint(
-      'Acompanhe seu recebimento',
-      'Em Recebimento, escolha a forma disponível, solicite a cotação quando liberada e confirme apenas depois da autorização independente. Se faltar prazo ou revisão, escolha o operador; para autorizar uma cotação, escolha o autorizador financeiro.',
+      'Confira sua proposta',
+      'Solicite ou consulte a cotação e siga o estado da autorização exibido na própria proposta.',
       'receiving',
     );
   }
-  if (role === 'REPRESENTATIVE')
+  if (role === 'REPRESENTATIVE') {
+    if (ownRow?.receipt || own?.state === 'SETTLED')
+      return hint(
+        'Consulte o comprovante',
+        'O recebimento supervisionado está registrado. O patrimônio pertence ao beneficiário.',
+        'history',
+      );
+    if (own && !['REPRESENTATION', 'SUPERVISED_ACCOUNT'].every((k) => present(own.id, k)))
+      return hint(
+        'Comprove o vínculo',
+        'Apresente a representação e a conta supervisionada.',
+        'people',
+      );
+    if (!ownOpinion)
+      return hint(
+        'Aguarde a decisão',
+        'O operador precisa concluir a revisão dos comprovantes e emitir o parecer.',
+        'review',
+        'OPERATOR',
+      );
+    if (ownOpinion.decision.outcome !== 'ELIGIBLE')
+      return hint(
+        'Confira as condições',
+        'O parecer explica o impedimento ou a pendência.',
+        'review',
+      );
+    if (!ownRow?.closesAt)
+      return hint(
+        'Abra o prazo de contestação',
+        'A instituição precisa iniciar o prazo.',
+        'receiving',
+        'OPERATOR',
+      );
+    if (!ownRow.choice)
+      return hint(
+        'Escolha a forma de recebimento',
+        'A operação usa a conta do beneficiário.',
+        'receiving',
+      );
+    if (
+      Date.parse(ownRow.closesAt) > Date.parse(v.settlement!.now) ||
+      !ownRow.approvalExpires ||
+      Date.parse(ownRow.approvalExpires) <= Date.parse(v.settlement!.now)
+    )
+      return hint(
+        'Aguarde prazo e revisão',
+        'A instituição precisa concluir as condições antes da cotação.',
+        'receiving',
+        'OPERATOR',
+      );
     return hint(
-      'Comprove o vínculo',
-      'Em Pessoas, apresente a representação e a conta supervisionada. Após a revisão do operador, consulte Recebimento para as operações disponíveis.',
-      'people',
+      'Confira a proposta supervisionada',
+      'O valor pertence ao beneficiário. Confira a cotação e aguarde a autorização independente.',
+      'receiving',
     );
+  }
   if (role === 'FINANCIAL_AUTHORIZER')
     return hint(
       'Revise as propostas',
@@ -322,7 +486,7 @@ export function ContextualGuide({
   view: View;
   section: Section;
   open: (s: Section) => void;
-  chooseRole: (role: string, section?: Section) => void;
+  chooseRole: (role: string, section?: Section, actorId?: string) => void;
 }) {
   const h = getHint(ctx, view);
   return (
@@ -332,7 +496,11 @@ export function ContextualGuide({
       <p>{h.description}</p>
       {h.registry && <a href="/?view=registry">Abrir registro patrimonial</a>}
       {h.role && h.role !== ctx.role && !(h.role === 'GUARDIAN' && ctx.role === 'OPERATOR') ? (
-        <button type="button" className="primary" onClick={() => chooseRole(h.role!, h.section)}>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => chooseRole(h.role!, h.section, h.actorId)}
+        >
           Continuar como {roles[h.role] ?? 'personagem'}
         </button>
       ) : h.section && h.section !== section ? (

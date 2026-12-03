@@ -453,11 +453,17 @@ export default function Succession() {
                     view={view}
                     section={section}
                     open={open}
-                    chooseRole={(role, destination) => {
+                    chooseRole={(role, destination, actorId) => {
                       const choices = ctx.actors.filter((a) => a.role === role);
                       setGuidedRole(role);
                       setGuidedDestination(destination ?? 'overview');
-                      setSelectedActor(choices.length === 1 ? choices[0].id : '');
+                      setSelectedActor(
+                        actorId && choices.some((a) => a.id === actorId)
+                          ? actorId
+                          : choices.length === 1
+                            ? choices[0].id
+                            : '',
+                      );
                       setFinancialHandoff(false);
                       setSwitching(true);
                       requestAnimationFrame(() =>
@@ -588,6 +594,28 @@ export default function Succession() {
                                 >
                                   Tentar contato principal
                                 </button>
+                                {c.state === 'INVITED' && (
+                                  <button
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      setGuidedRole('BENEFICIARY');
+                                      setGuidedDestination('people');
+                                      setSelectedActor(c.beneficiaryId);
+                                      setFinancialHandoff(false);
+                                      setSwitching(true);
+                                      requestAnimationFrame(() =>
+                                        document
+                                          .querySelector<HTMLSelectElement>(
+                                            '.process-role-switch select',
+                                          )
+                                          ?.focus(),
+                                      );
+                                    }}
+                                  >
+                                    Continuar como {name(c.beneficiaryId)}
+                                  </button>
+                                )}
                               </div>
                             ))}
                           </>

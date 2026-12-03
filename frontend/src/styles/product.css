@@ -964,3 +964,118 @@ textarea:focus-visible {
 .settlement .history > small {
   margin: 4px 0;
 }
+
+.value-allocations {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.value-allocations > div,
+.value-outcome-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--c-line);
+  padding: 10px 0;
+}
+.value-allocations span,
+.value-outcome-row span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.value-outcome-row small {
+  flex-basis: 100%;
+  color: var(--c-text-2);
+}
+.registry-result #preflight {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--c-line-strong);
+}
+.preflight-summary,
+.value-protection,
+.journey-transition {
+  padding: 12px 14px;
+  border-left: 3px solid #9db8ff;
+  background: #9db8ff0b;
+  border-radius: 6px;
+  line-height: 1.55;
+}
+.value-outcome {
+  border: 1px solid var(--c-line-strong);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 18px 0;
+}
+.value-outcome h3 {
+  margin-top: 0;
+}
+
+.registry-result #preflight h2 {
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.registry-result #preflight p {
+  margin: 5px 0 10px;
+}
+.registry-result #preflight .preflight-summary {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+.registry-result #preflight > small {
+  display: block;
+  margin-top: 8px;
+}
+.value-trust {
+  font-size: 14px;
+}
+.registry-result .journey-transition {
+  font-size: 14px;
+  padding: 9px 12px;
+  margin: 12px 0;
+}
+.registry-result .value-allocations > div {
+  padding: 7px 0;
+}
+
+.registry-result {
+  max-width: 1040px;
+}
+.registry-result-columns {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+.registry-next {
+  min-width: 0;
+}
+.registry-preserved {
+  min-width: 0;
+}
+.registry-result .registry-next #preflight {
+  margin: 0 0 12px;
+}
+.registry-result .registry-next .product-primary {
+  width: 100%;
+  text-align: center;
+}
+.registry-next .product-actions {
+  margin-top: 8px;
+  gap: 8px;
+}
+.registry-result .registry-preserved h3 {
+  margin-top: 0;
+}
+@media (min-width: 1100px) {
+  .registry-result-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .registry-result .registry-next .journey-transition {
+    margin: 8px 0;
+  }
+  .registry-result .registry-next .product-primary {
+    margin-top: 5px;
+  }
+}

@@ -97,10 +97,17 @@ try {
       (await btn('Atualizar minha vontade').count()) === 0,
   );
   await snap('69-resultado-registro');
-  await p.getByText('Consultar escolhas registradas', { exact: true }).click();
+  pass(
+    'resultado mostra valores estimados e revisão preventiva',
+    (await p.locator('#registry-result .value-allocations').isVisible()) &&
+      (await p.locator('#registry-result #preflight').isVisible()),
+  );
   pass(
     'escolhas registradas continuam consultáveis',
-    await p.locator('#registry-result').getByText('Clara Almeida:', { exact: false }).isVisible(),
+    await p
+      .locator('#registry-result .value-allocations')
+      .getByText('Clara Almeida:', { exact: false })
+      .isVisible(),
   );
   await btn('Revisar planejamento').click();
   await btn('Atualizar minha vontade').waitFor();
@@ -180,6 +187,19 @@ try {
   await p.getByText('Recebimento concluído', { exact: true }).first().waitFor();
   pass('recebimento concluído só após autorização explícita', true);
   await snap('74-recebimento-simples');
+  await p
+    .getByRole('navigation', { name: 'Seções do processo' })
+    .getByRole('button', { name: /^Histórico/ })
+    .click();
+  await p.locator('.value-outcome').waitFor();
+  pass(
+    'dossiê mostra recebimento real do perfil',
+    await p
+      .locator('.value-outcome')
+      .innerText()
+      .then((t) => t.includes('136.800,00') && t.includes('líquidos recebidos')),
+  );
+  await snap('77-resumo-dossie');
   await go('?view=verify');
   await btn('Conferir PDF registrado').click();
   await p.getByText('Documento íntegro', { exact: true }).first().waitFor();
