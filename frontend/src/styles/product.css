@@ -651,3 +651,316 @@ textarea:focus-visible {
 .guardian-vote {
   white-space: normal;
 }
+
+.simple-entry .product-main {
+  max-width: 1120px;
+}
+.simple-entry .product-hero {
+  margin: 0 0 38px;
+}
+.simple-benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.simple-benefits article {
+  padding: 14px 0;
+  border-top: 1px solid var(--c-line);
+}
+.simple-benefits h3 {
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+.simple-benefits p,
+.simple-service p {
+  color: var(--c-text-2);
+  line-height: 1.5;
+  margin: 4px 0;
+}
+.simple-services {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0;
+}
+.simple-service {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 14px;
+  text-decoration: none !important;
+  color: var(--c-text) !important;
+  background: var(--c-surface);
+}
+.simple-service div {
+  flex: 1;
+}
+.simple-service h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.simple-service > svg {
+  color: var(--c-accent-300);
+  flex: none;
+}
+.simple-family {
+  max-width: 750px;
+  margin: 0 auto;
+}
+.recommended-family {
+  padding: 24px;
+}
+.recommended-family h2 {
+  font-size: clamp(23px, 3vw, 32px);
+}
+.advanced-family {
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+}
+.advanced-family .panel {
+  margin: 14px 0;
+}
+.registry-summary {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  padding: 14px 0;
+  border-block: 1px solid var(--c-line);
+}
+.registry-summary strong {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+}
+.registry-summary small {
+  color: var(--c-muted);
+}
+.registry-task {
+  display: block !important;
+  max-width: 780px;
+}
+.registry-task form {
+  width: 100%;
+  max-width: none;
+}
+.registry-result {
+  max-width: 780px;
+  margin-bottom: 20px;
+}
+.registry-result .product-primary {
+  margin-top: 12px;
+}
+.settlement-options {
+  margin: 20px 0;
+  border-top: 1px solid var(--c-line);
+  padding: 12px 0;
+}
+.settlement-options button {
+  margin: 10px 8px 0 0;
+}
+.pdf-verify details {
+  margin: 12px 0;
+}
+@media (max-width: 800px) {
+  .simple-benefits {
+    grid-template-columns: 1fr 1fr;
+  }
+  .section-nav nav {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible !important;
+    gap: 6px;
+  }
+  .section-nav nav button {
+    width: 100%;
+    min-width: 0 !important;
+    white-space: normal !important;
+  }
+  .section-nav nav .sn-text small {
+    display: none;
+  }
+  .registry-summary strong {
+    font-size: 22px;
+  }
+}
+@media (max-width: 480px) {
+  .simple-benefits {
+    grid-template-columns: 1fr;
+  }
+  .simple-service {
+    padding: 16px;
+    gap: 12px;
+  }
+  .simple-service h2 {
+    font-size: 17px;
+  }
+  .simple-entry .product-hero h1 {
+    font-size: 35px;
+  }
+  .recommended-family {
+    padding: 18px;
+  }
+  .registry-task form {
+    padding: 16px;
+  }
+  .registry-summary {
+    gap: 6px 12px;
+  }
+  .registry-summary small {
+    width: 100%;
+  }
+}
+
+.journey-next {
+  padding: 16px 20px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 12px;
+  background: var(--c-surface);
+  margin: 0 0 18px;
+}
+.journey-next h2 {
+  font-size: 21px;
+  margin: 5px 0;
+}
+.journey-next p {
+  margin: 4px 0 9px;
+  line-height: 1.5;
+}
+.journey-next .primary {
+  margin-top: 5px;
+}
+.journey-next .service-caption {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.registry-result:focus-visible {
+  outline: 2px solid var(--c-accent-300);
+  outline-offset: 4px;
+}
+
+@media (min-width: 1100px) {
+  .registry-task {
+    max-width: 1120px;
+  }
+  .registry-task form.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 12px 30px;
+    align-items: start;
+  }
+  .registry-task form.panel > * {
+    grid-column: 1/-1;
+  }
+  .registry-task form.panel > .registry-allocation {
+    grid-column: 1;
+  }
+  .registry-task form.panel > .registry-guardians {
+    grid-column: 2;
+  }
+  .registry-task .guardian-person {
+    min-height: 46px;
+    padding: 8px 12px;
+    margin: 5px 0;
+  }
+  .registry-task form.panel > .primary {
+    justify-self: start;
+  }
+  .registry-task .guardian-explanation {
+    font-size: 14px;
+    padding: 9px 12px;
+  }
+  .registry-task form.panel h3 {
+    margin-top: 0;
+  }
+  .registry-task .registry-allocation h2,
+  .registry-task .registry-guardians h3 {
+    font-size: 20px;
+  }
+}
+
+/* Keep operational tasks immediately readable, without delayed entrances. */
+.process-content > *,
+.app-body > main > section,
+.intro,
+.process-top,
+.history,
+.process-person,
+.personal-task {
+  animation: none !important;
+}
+.settlement > h3 {
+  margin: 0 0 10px;
+}
+.settlement .settlement-quote {
+  margin-top: 10px;
+  padding: 16px 20px;
+}
+.settlement-quote .financial-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  padding: 9px 0;
+  margin: 8px 0;
+}
+.settlement-quote .financial-breakdown > div {
+  flex: 1;
+  min-width: 110px;
+  display: block;
+}
+.settlement-quote .financial-amount {
+  margin: 4px 0 8px;
+}
+.settlement-quote .financial-state {
+  margin: 10px 0;
+}
+.settlement-quote .financial-handoff {
+  margin: 8px 0;
+}
+.settlement-quote .financial-handoff button {
+  background: #3158b0;
+  color: #fff;
+  border-color: #658ae1;
+}
+.process-main .process-top {
+  align-items: center;
+  margin-bottom: 12px;
+}
+.process-top h1,
+.intro h1 {
+  font-size: clamp(26px, 3vw, 38px);
+}
+.registry-task .guardian-explanation {
+  margin: 7px 0;
+}
+.registry-task .guardian-person {
+  min-height: 44px;
+  padding: 8px 10px;
+}
+.registry-task .allocation {
+  padding: 10px 12px;
+}
+.registry-task form.panel {
+  gap: 8px 24px;
+}
+.registry-task .guardian-count {
+  margin: 6px 0;
+}
+.registry-task form.panel p {
+  line-height: 1.45;
+}
+.registry-task form.panel > .primary {
+  margin: 4px 0;
+}
+.registry-task form.panel > details {
+  margin: 0;
+}
+.registry-result details {
+  margin: 10px 0;
+}
+.settlement .history > small {
+  margin: 4px 0;
+}

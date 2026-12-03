@@ -299,11 +299,13 @@ export default function ProcessOverview({
   view,
   open,
   name,
+  hideNext = false,
 }: {
   ctx: Context;
   view: View;
   open: (s: Section) => void;
   name: (id: string) => string;
+  hideNext?: boolean;
 }) {
   const next = nextAction(ctx, view);
   const rows = view.settlement?.claims ?? [];
@@ -343,36 +345,38 @@ export default function ProcessOverview({
   const currentStep = steps.findIndex((x) => !x.done);
   return (
     <>
-      <section className={'process-focus ' + next.tone}>
-        <div className="process-focus-icon" aria-hidden="true">
-          <Icon
-            name={next.tone === 'success' ? 'check' : next.tone === 'warning' ? 'alert' : 'arrow'}
-            size={24}
-          />
-        </div>
-        <div>
-          <p className="process-kicker">
-            {next.tone === 'success'
-              ? 'SITUAÇÃO CONFIRMADA'
-              : next.tone === 'warning'
-                ? 'PRECISA DE ATENÇÃO'
-                : 'PRÓXIMO PASSO'}
-          </p>
-          <h2>{next.title}</h2>
-          <p>{next.detail}</p>
-          {!view.positionVersion && ctx.role === 'HOLDER' ? (
-            <a className="product-primary" href="/?view=registry">
-              Registrar vontade
-            </a>
-          ) : (
-            next.section && (
-              <button className="primary" onClick={() => open(next.section!)}>
-                {next.label} <Icon name="arrow" size={18} />
-              </button>
-            )
-          )}
-        </div>
-      </section>
+      {!hideNext && (
+        <section className={'process-focus ' + next.tone}>
+          <div className="process-focus-icon" aria-hidden="true">
+            <Icon
+              name={next.tone === 'success' ? 'check' : next.tone === 'warning' ? 'alert' : 'arrow'}
+              size={24}
+            />
+          </div>
+          <div>
+            <p className="process-kicker">
+              {next.tone === 'success'
+                ? 'SITUAÇÃO CONFIRMADA'
+                : next.tone === 'warning'
+                  ? 'PRECISA DE ATENÇÃO'
+                  : 'PRÓXIMO PASSO'}
+            </p>
+            <h2>{next.title}</h2>
+            <p>{next.detail}</p>
+            {!view.positionVersion && ctx.role === 'HOLDER' ? (
+              <a className="product-primary" href="/?view=registry">
+                Registrar vontade
+              </a>
+            ) : (
+              next.section && (
+                <button className="primary" onClick={() => open(next.section!)}>
+                  {next.label} <Icon name="arrow" size={18} />
+                </button>
+              )
+            )}
+          </div>
+        </section>
+      )}
       {view.caseId && (
         <>
           <div className="kpi-grid">

@@ -48,6 +48,8 @@ export default function Succession() {
   const [switching, setSwitching] = useState(false);
   const [selectedActor, setSelectedActor] = useState('');
   const [financialHandoff, setFinancialHandoff] = useState(false);
+  const [guidedRole, setGuidedRole] = useState<string | null>(null);
+  const [guidedDestination, setGuidedDestination] = useState<Section | null>(null);
   const [ctx, setCtx] = useState<Context | null>(null),
     [view, setView] = useState<View | null>(null),
     [busy, setBusy] = useState(true),
@@ -113,12 +115,16 @@ export default function Succession() {
       await refresh();
       if (path === '/demo/role') {
         const destination =
-          financialHandoff &&
-          ctx.actors.some((a) => a.id === selectedActor && a.role === 'FINANCIAL_AUTHORIZER')
-            ? 'receiving'
-            : ctx.actors.some((a) => a.id === selectedActor && a.role === 'GUARDIAN')
-              ? 'people'
-              : 'overview';
+          guidedDestination &&
+          guidedRole &&
+          ctx.actors.some((a) => a.id === selectedActor && a.role === guidedRole)
+            ? guidedDestination
+            : financialHandoff &&
+                ctx.actors.some((a) => a.id === selectedActor && a.role === 'FINANCIAL_AUTHORIZER')
+              ? 'receiving'
+              : ctx.actors.some((a) => a.id === selectedActor && a.role === 'GUARDIAN')
+                ? 'people'
+                : 'overview';
         setSection(destination);
         history.replaceState(
           null,
@@ -126,6 +132,8 @@ export default function Succession() {
           '/?view=succession' + (destination === 'overview' ? '' : '&section=' + destination),
         );
         setFinancialHandoff(false);
+        setGuidedRole(null);
+        setGuidedDestination(null);
         setSwitching(false);
       }
       setNotice(success);
@@ -184,6 +192,8 @@ export default function Succession() {
         chooseAuthorizer={
           ctx.actors.some((a) => a.role === 'FINANCIAL_AUTHORIZER')
             ? () => {
+                setGuidedRole(null);
+                setGuidedDestination(null);
                 setSelectedActor(ctx.actors.find((a) => a.role === 'FINANCIAL_AUTHORIZER')!.id);
                 setFinancialHandoff(true);
                 setSwitching(true);
@@ -341,6 +351,8 @@ export default function Succession() {
                   disabled={busy}
                   onClick={() => {
                     setSelectedActor(ctx.actorId);
+                    setGuidedRole(null);
+                    setGuidedDestination(null);
                     setFinancialHandoff(false);
                     setSwitching((v) => !v);
                   }}
@@ -383,11 +395,14 @@ export default function Succession() {
                     value={selectedActor}
                     onChange={(e) => setSelectedActor(e.target.value)}
                   >
-                    {ctx.actors.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} — {labels[a.role]}
-                      </option>
-                    ))}
+                    {guidedRole && !selectedActor && <option value="">Escolha a pessoa</option>}
+                    {ctx.actors
+                      .filter((a) => !guidedRole || a.role === guidedRole)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name} — {labels[a.role]}
+                        </option>
+                      ))}
                   </select>
                 </label>
 
@@ -404,6 +419,8 @@ export default function Succession() {
                   disabled={busy}
                   onClick={() => {
                     setSwitching(false);
+                    setGuidedRole(null);
+                    setGuidedDestination(null);
                     setFinancialHandoff(false);
                   }}
                 >
@@ -430,28 +447,35 @@ export default function Succession() {
               </section>
             ) : (
               <div id="process-content" className="process-content" tabIndex={-1} aria-busy={busy}>
-                {section === 'overview' && (
-                  <ProcessOverview ctx={ctx} view={view} open={open} name={name} />
-                )}
                 {guided && (
-                  <details className="guide-disclosure" open={section !== 'overview'}>
-                    <summary>Orientação opcional da jornada</summary>
-                    <ContextualGuide
-                      ctx={ctx}
-                      view={view}
-                      section={section}
-                      open={open}
-                      chooseRole={() => {
-                        setSelectedActor(ctx.actorId);
-                        setSwitching(true);
-                        requestAnimationFrame(() =>
-                          document
-                            .querySelector<HTMLSelectElement>('.process-role-switch select')
-                            ?.focus(),
-                        );
-                      }}
-                    />
-                  </details>
+                  <ContextualGuide
+                    ctx={ctx}
+                    view={view}
+                    section={section}
+                    open={open}
+                    chooseRole={(role, destination) => {
+                      const choices = ctx.actors.filter((a) => a.role === role);
+                      setGuidedRole(role);
+                      setGuidedDestination(destination ?? 'overview');
+                      setSelectedActor(choices.length === 1 ? choices[0].id : '');
+                      setFinancialHandoff(false);
+                      setSwitching(true);
+                      requestAnimationFrame(() =>
+                        document
+                          .querySelector<HTMLSelectElement>('.process-role-switch select')
+                          ?.focus(),
+                      );
+                    }}
+                  />
+                )}
+                {section === 'overview' && (
+                  <ProcessOverview
+                    ctx={ctx}
+                    view={view}
+                    open={open}
+                    name={name}
+                    hideNext={guided}
+                  />
                 )}
                 {section === 'people' && (
                   <section className="process-section">

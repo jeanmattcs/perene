@@ -322,25 +322,24 @@ export function ContextualGuide({
   view: View;
   section: Section;
   open: (s: Section) => void;
-  chooseRole: () => void;
+  chooseRole: (role: string, section?: Section) => void;
 }) {
   const h = getHint(ctx, view);
   return (
-    <section className="contextual-guide" aria-label="Orientação da demonstração">
-      <p className="service-caption">Orientação · opcional</p>
+    <section className="journey-next" aria-label="Próxima tarefa da demonstração">
+      <p className="service-caption">PRÓXIMA TAREFA</p>
       <h2>{h.title}</h2>
       <p>{h.description}</p>
       {h.registry && <a href="/?view=registry">Abrir registro patrimonial</a>}
-      {h.section && h.section !== section && (
-        <button type="button" onClick={() => open(h.section!)}>
-          Abrir seção indicada
+      {h.role && h.role !== ctx.role && !(h.role === 'GUARDIAN' && ctx.role === 'OPERATOR') ? (
+        <button type="button" className="primary" onClick={() => chooseRole(h.role!, h.section)}>
+          Continuar como {roles[h.role] ?? 'personagem'}
         </button>
-      )}
-      {h.role && h.role !== ctx.role && (
-        <button type="button" onClick={chooseRole}>
-          Escolher {roles[h.role] ?? 'personagem'}
+      ) : h.section && h.section !== section ? (
+        <button type="button" className="primary" onClick={() => open(h.section!)}>
+          {h.role === 'GUARDIAN' ? 'Consultar pessoas de confiança' : 'Abrir tarefa'}
         </button>
-      )}
+      ) : null}
     </section>
   );
 }

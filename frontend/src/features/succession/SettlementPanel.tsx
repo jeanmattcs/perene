@@ -163,12 +163,6 @@ export default function SettlementPanel({
   return (
     <section className="settlement" id="financial">
       <h3>Situação das operações</h3>
-      <details>
-        <summary>Data simulada e prazos</summary>
-        <p>
-          Data da demonstração: <b>{date(data.now)}</b>. Não representa tempo real.
-        </p>
-      </details>
       {data.revoked ? (
         <p className="error">
           Instrução revogada. Operações já concluídas permanecem no histórico.
@@ -232,39 +226,6 @@ export default function SettlementPanel({
           )}
         </div>
       )}
-      {!data.revoked &&
-        !done &&
-        (role === 'HOLDER' || role === 'BENEFICIARY' || role === 'GUARDIAN') && (
-          <div className="action-group">
-            <button
-              disabled={disabled}
-              onClick={() =>
-                void action(
-                  casePath + '/disputes',
-                  { reason: 'BENEFICIARY_CONFLICT' },
-                  'Contestação aberta.',
-                )
-              }
-            >
-              Abrir contestação
-            </button>
-            {role === 'HOLDER' && (
-              <button
-                disabled={disabled}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      'Revogar a instrução? Operações concluídas não serão revertidas.',
-                    )
-                  )
-                    void action(casePath + '/revoke', {}, 'Instrução revogada.');
-                }}
-              >
-                Revogar instrução
-              </button>
-            )}
-          </div>
-        )}
       {data.claims.map((row) => {
         const o = allowed(row);
         const currentOpinion = opinions.find((x) => x.claimId === row.claimId && x.current);
@@ -321,6 +282,123 @@ export default function SettlementPanel({
               </div>
             ) : (
               <>
+                {(role === 'BENEFICIARY' ||
+                  role === 'FINANCIAL_AUTHORIZER' ||
+                  role === 'REPRESENTATIVE') &&
+                  quote &&
+                  !blocked && (
+                    <div className="panel settlement-quote">
+                      <h4>
+                        {role === 'FINANCIAL_AUTHORIZER'
+                          ? 'Revisar cotação de '
+                          : 'Sua cotação de '}
+                        {title(quote.action)}
+                      </h4>
+                      <p className="financial-label">
+                        {quote.action === 'REDEMPTION'
+                          ? 'Valor líquido previsto'
+                          : 'Cotas a manter no investimento'}
+                      </p>
+                      <p className="financial-amount">
+                        {quote.action === 'REDEMPTION'
+                          ? money(quote.netCents)
+                          : quote.units.toLocaleString('pt-BR') + ' cotas'}
+                      </p>
+                      {quote.action === 'REDEMPTION' ? (
+                        <>
+                          <dl className="financial-breakdown">
+                            <div>
+                              <dt>Valor bruto</dt>
+                              <dd>{money(quote.grossCents)}</dd>
+                            </div>
+                            <div>
+                              <dt>Desconto previsto</dt>
+                              <dd>{money(quote.feeCents)}</dd>
+                            </div>
+                            <div>
+                              <dt>Cotas a resgatar</dt>
+                              <dd>{quote.units.toLocaleString('pt-BR')}</dd>
+                            </div>
+                          </dl>
+                        </>
+                      ) : (
+                        <p>Não haverá crédito em dinheiro.</p>
+                      )}
+                      <p>
+                        Destino: {name(row.beneficiaryId)} ·{' '}
+                        {quote.destinationKind === 'SUPERVISED'
+                          ? 'conta supervisionada fictícia'
+                          : 'conta fictícia'}
+                      </p>
+                      <small>
+                        Válida até {date(quote.expiresAt)}. Após o prazo, solicite uma nova
+                        proposta.
+                      </small>
+                      <details>
+                        <summary>Versões das condições</summary>Preço v{quote.priceVersion ?? '—'} ·
+                        condições v{quote.termsVersion ?? '—'}
+                      </details>
+                      <p
+                        role="status"
+                        className={
+                          quote.authorized
+                            ? 'financial-state authorized'
+                            : 'financial-state pending'
+                        }
+                      >
+                        {quote.authorized
+                          ? 'Autorização financeira registrada.'
+                          : 'Aguardando autorização financeira independente: outra pessoa precisa conferir valores, condições e destino.'}
+                      </p>
+                      {role === 'FINANCIAL_AUTHORIZER' && !quote.authorized && (
+                        <button
+                          className="primary"
+                          disabled={disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)}
+                          onClick={() =>
+                            void action(
+                              '/quotes/' + quote.id + '/authorize',
+                              {},
+                              'Autorização financeira registrada.',
+                            )
+                          }
+                        >
+                          Autorizar esta cotação
+                        </button>
+                      )}
+                      {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') &&
+                        !quote.authorized &&
+                        chooseAuthorizer && (
+                          <div className="financial-handoff">
+                            <p>
+                              Na demonstração, você pode assumir o papel do autorizador para
+                              conferir esta proposta.
+                            </p>
+                            <button
+                              type="button"
+                              disabled={
+                                disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)
+                              }
+                              onClick={chooseAuthorizer}
+                            >
+                              Escolher autorizador financeiro
+                            </button>
+                          </div>
+                        )}
+                      {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') && (
+                        <button
+                          className="primary"
+                          disabled={
+                            disabled ||
+                            !quote.authorized ||
+                            Date.parse(quote.expiresAt) <= Date.parse(data.now)
+                          }
+                          onClick={() => execute(row.claimId, quote)}
+                        >
+                          Confirmar recebimento simulado
+                        </button>
+                      )}
+                    </div>
+                  )}
                 {o && !blocked && (
                   <>
                     <small>
@@ -463,123 +541,6 @@ export default function SettlementPanel({
                       )}
                     </div>
                   )}
-                {(role === 'BENEFICIARY' ||
-                  role === 'FINANCIAL_AUTHORIZER' ||
-                  role === 'REPRESENTATIVE') &&
-                  quote &&
-                  !blocked && (
-                    <div className="panel settlement-quote">
-                      <h4>
-                        {role === 'FINANCIAL_AUTHORIZER'
-                          ? 'Revisar cotação de '
-                          : 'Sua cotação de '}
-                        {title(quote.action)}
-                      </h4>
-                      <p className="financial-label">
-                        {quote.action === 'REDEMPTION'
-                          ? 'Valor líquido previsto'
-                          : 'Cotas a manter no investimento'}
-                      </p>
-                      <p className="financial-amount">
-                        {quote.action === 'REDEMPTION'
-                          ? money(quote.netCents)
-                          : quote.units.toLocaleString('pt-BR') + ' cotas'}
-                      </p>
-                      {quote.action === 'REDEMPTION' ? (
-                        <>
-                          <dl className="financial-breakdown">
-                            <div>
-                              <dt>Valor bruto</dt>
-                              <dd>{money(quote.grossCents)}</dd>
-                            </div>
-                            <div>
-                              <dt>Desconto previsto</dt>
-                              <dd>{money(quote.feeCents)}</dd>
-                            </div>
-                            <div>
-                              <dt>Cotas a resgatar</dt>
-                              <dd>{quote.units.toLocaleString('pt-BR')}</dd>
-                            </div>
-                          </dl>
-                        </>
-                      ) : (
-                        <p>Não haverá crédito em dinheiro.</p>
-                      )}
-                      <p>
-                        Destino: {name(row.beneficiaryId)} ·{' '}
-                        {quote.destinationKind === 'SUPERVISED'
-                          ? 'conta supervisionada fictícia'
-                          : 'conta fictícia'}
-                      </p>
-                      <small>
-                        Válida até {date(quote.expiresAt)}. Após o prazo, solicite uma nova
-                        proposta.
-                      </small>
-                      <details>
-                        <summary>Versões das condições</summary>Preço v{quote.priceVersion ?? '—'} ·
-                        condições v{quote.termsVersion ?? '—'}
-                      </details>
-                      <p
-                        role="status"
-                        className={
-                          quote.authorized
-                            ? 'financial-state authorized'
-                            : 'financial-state pending'
-                        }
-                      >
-                        {quote.authorized
-                          ? 'Autorização financeira registrada.'
-                          : 'Aguardando autorização financeira independente: outra pessoa precisa conferir valores, condições e destino.'}
-                      </p>
-                      {role === 'FINANCIAL_AUTHORIZER' && !quote.authorized && (
-                        <button
-                          className="primary"
-                          disabled={disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)}
-                          onClick={() =>
-                            void action(
-                              '/quotes/' + quote.id + '/authorize',
-                              {},
-                              'Autorização financeira registrada.',
-                            )
-                          }
-                        >
-                          Autorizar esta cotação
-                        </button>
-                      )}
-                      {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') &&
-                        !quote.authorized &&
-                        chooseAuthorizer && (
-                          <div className="financial-handoff">
-                            <p>
-                              Na demonstração, você pode assumir o papel do autorizador para
-                              conferir esta proposta.
-                            </p>
-                            <button
-                              type="button"
-                              disabled={
-                                disabled || Date.parse(quote.expiresAt) <= Date.parse(data.now)
-                              }
-                              onClick={chooseAuthorizer}
-                            >
-                              Escolher autorizador financeiro
-                            </button>
-                          </div>
-                        )}
-                      {(role === 'BENEFICIARY' || role === 'REPRESENTATIVE') && (
-                        <button
-                          className="primary"
-                          disabled={
-                            disabled ||
-                            !quote.authorized ||
-                            Date.parse(quote.expiresAt) <= Date.parse(data.now)
-                          }
-                          onClick={() => execute(row.claimId, quote)}
-                        >
-                          Confirmar recebimento simulado
-                        </button>
-                      )}
-                    </div>
-                  )}
               </>
             )}
           </div>
@@ -612,6 +573,46 @@ export default function SettlementPanel({
           ))}
         </details>
       )}
+      {!data.revoked &&
+        !done &&
+        (role === 'HOLDER' || role === 'BENEFICIARY' || role === 'GUARDIAN') && (
+          <details className="settlement-options">
+            <summary>Contestar ou revisar a instrução</summary>
+            <button
+              disabled={disabled}
+              onClick={() =>
+                void action(
+                  casePath + '/disputes',
+                  { reason: 'BENEFICIARY_CONFLICT' },
+                  'Contestação aberta.',
+                )
+              }
+            >
+              Abrir contestação
+            </button>
+            {role === 'HOLDER' && (
+              <button
+                disabled={disabled}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Revogar a instrução? Operações concluídas não serão revertidas.',
+                    )
+                  )
+                    void action(casePath + '/revoke', {}, 'Instrução revogada.');
+                }}
+              >
+                Revogar instrução
+              </button>
+            )}
+          </details>
+        )}
+      <details>
+        <summary>Data simulada e prazos</summary>
+        <p>
+          Data da demonstração: <b>{date(data.now)}</b>. Não representa tempo real.
+        </p>
+      </details>
     </section>
   );
 }

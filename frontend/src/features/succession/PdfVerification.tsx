@@ -204,45 +204,55 @@ export default function PdfVerification() {
             identifica a divergência.
           </p>
           <RegisteredPdfCheck id={sampleCode} path="/verification/sample/original" sample />
-          <h3>Arquivos para testar por conta própria</h3>
-          <p>
-            Baixe um dos PDFs, abra-o e selecione o arquivo acima. Você também pode editá-lo com
-            qualquer editor de PDF ou testar outro arquivo.
-          </p>
-          <div className="service-list">
-            <a className="service-destination" href="/api/v1/verification/sample/original" download>
-              <div>
-                <strong>Baixar PDF original</strong>
-                <p>Certidão fictícia registrada na Perene.</p>
-              </div>
-              <span aria-hidden="true">↓</span>
-            </a>
-            <a className="service-destination" href="/api/v1/verification/sample/altered" download>
-              <div>
-                <strong>Baixar PDF modificado</strong>
-                <p>Mesmo código, conteúdo alterado sem novo registro.</p>
-              </div>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </div>
-          <p>
-            <button
-              type="button"
-              className="service-link-button"
-              disabled={busy}
-              onClick={() => {
-                setCode(sampleCode);
-                setResult(null);
-                setError('');
-              }}
-            >
-              Usar código do exemplo
-            </button>
-          </p>
-          <p className="service-caption">
-            Ambos são documentos fictícios. Você escolhe o arquivo a verificar; o resultado não
-            depende do nome dele.
-          </p>
+          <details>
+            <summary>Baixar arquivos de exemplo</summary>
+            <p>
+              Baixe um dos PDFs, abra-o e selecione o arquivo acima. Você também pode editá-lo com
+              qualquer editor de PDF ou testar outro arquivo.
+            </p>
+            <div className="service-list">
+              <a
+                className="service-destination"
+                href="/api/v1/verification/sample/original"
+                download
+              >
+                <div>
+                  <strong>Baixar PDF original</strong>
+                  <p>Certidão fictícia registrada na Perene.</p>
+                </div>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <a
+                className="service-destination"
+                href="/api/v1/verification/sample/altered"
+                download
+              >
+                <div>
+                  <strong>Baixar PDF modificado</strong>
+                  <p>Mesmo código, conteúdo alterado sem novo registro.</p>
+                </div>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <p>
+              <button
+                type="button"
+                className="service-link-button"
+                disabled={busy}
+                onClick={() => {
+                  setCode(sampleCode);
+                  setResult(null);
+                  setError('');
+                }}
+              >
+                Usar código do exemplo
+              </button>
+            </p>
+            <p className="service-caption">
+              Ambos são documentos fictícios. Você escolhe o arquivo a verificar; o resultado não
+              depende do nome dele.
+            </p>
+          </details>
         </section>
       </div>
       <section className="service-explanation">

@@ -9,7 +9,7 @@ import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
 import { AppShell } from '../../components/AppShell';
 import { Icon } from '../../components/icons';
-import { Donut, Kpi, Legend, chartPalette } from '../../components/charts';
+
 type Session = { scenario: 'A' | 'B'; positionId: string; csrfToken: string };
 type Person = { id: string; name: string; role: 'BENEFICIARY' | 'GUARDIAN' };
 type Allocation = { beneficiaryId: string; basisPoints: number };
@@ -42,6 +42,7 @@ export default function Registry() {
   const restrictedEntry =
     entryContext.status === 'active' && entryContext.context?.role !== 'HOLDER';
   const [tab, setTab] = useState<'planning' | 'documents' | 'history'>('planning');
+  const [editing, setEditing] = useState(false);
   const [locked, setLocked] = useState(false);
   const [session, setSession] = useState<Session | null>(null),
     [position, setPosition] = useState<Position | null>(null),
@@ -156,6 +157,8 @@ export default function Registry() {
           : 'Sua vontade foi atualizada. As versões anteriores permanecem preservadas.',
       );
       await load(session);
+      setEditing(false);
+      requestAnimationFrame(() => document.getElementById('registry-result')?.focus());
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao publicar.');
     } finally {
@@ -211,17 +214,6 @@ export default function Registry() {
       <a href="/?view=demo">Voltar ao guia →</a>
     </div>
   ) : null;
-  const beneficiaries = position?.people.filter((p) => p.role === 'BENEFICIARY') ?? [];
-  const allocated = Number.isFinite(total) ? total / 100 : 0;
-  const slices = beneficiaries.map((p, i) => ({
-    label: p.name,
-    value: Math.max(0, Number((draft[p.id] ?? '0').replace(',', '.')) || 0),
-    color: chartPalette[i % chartPalette.length],
-  }));
-  const chartSlices =
-    allocated < 100
-      ? [...slices, { label: 'Não alocado', value: 100 - allocated, color: '#2a3340' }]
-      : slices;
   return (
     <AppShell
       active="registry"
@@ -311,68 +303,72 @@ export default function Registry() {
               <div>
                 <p className="eyebrow">SEU PLANEJAMENTO</p>
                 <h1>{position.name}</h1>
-                <p>Defina quem receberá o patrimônio e preserve suas escolhas para a sucessão.</p>
+                <p>Escolha os beneficiários e as pessoas de confiança.</p>
               </div>
               <a className="nav-link" href="/?view=demo">
                 Escolher outra família
               </a>
             </section>
-            <div className="kpi-grid">
-              <Kpi
-                label="Patrimônio de referência"
-                visual={<Icon name="coins" />}
-                value={usd(position.valueCents)}
-                hint={position.units.toLocaleString('pt-BR') + ' cotas fictícias'}
-              />
-              <Kpi
-                label="Instrução atual"
-                tone={position.version ? 'mint' : 'amber'}
-                visual={<Icon name="file" />}
-                value={position.version ? 'Versão ' + position.version : 'Ainda não publicada'}
-                hint="O registro não autoriza uma transferência."
-              />
-              <Kpi
-                label="Beneficiários"
-                visual={<Icon name="users" />}
-                value={beneficiaries.length}
-                hint="Pessoas indicadas para receber."
-              />
-              <Kpi
-                label="Rede de confiança"
-                tone={guardians.length === 3 ? 'mint' : 'amber'}
-                visual={<Icon name="verify" />}
-                value={guardians.length + ' de 3'}
-                hint="Pessoas que podem confirmar o evento."
-              />
+            <div className="registry-summary">
+              <span>Patrimônio fictício</span>
+              <strong>{usd(position.valueCents)}</strong>
+              <small>
+                {position.version
+                  ? 'Instrução vigente · versão ' + position.version
+                  : 'Etapa 1 · registre a vontade'}
+              </small>
             </div>
             <div className="process-content" aria-busy={busy}>
-              {guided && (position.version > 0 || tab !== 'planning') && (
-                <section className="contextual-guide" aria-label="Orientação da demonstração">
-                  <p className="service-caption">Orientação · opcional</p>
-                  <h2>
-                    {position.version
-                      ? 'A vontade está registrada'
-                      : 'Registre a vontade do titular'}
-                  </h2>
+              {tab === 'planning' && position.version > 0 && (!editing || locked) && (
+                <section id="registry-result" tabIndex={-1} className="panel registry-result">
+                  <p className="eyebrow">VONTADE REGISTRADA</p>
+                  <h2>{notice || 'A vontade está preservada.'}</h2>
                   <p>
-                    {position.version
-                      ? 'Consulte o termo em Documentos ou continue para o processo sucessório. Escolha o assessor para comunicar o evento.'
-                      : 'Revise as escolhas do titular. Depois de registrar a vontade, será possível acompanhar a sucessão.'}
+                    A distribuição e as pessoas de confiança estão registradas. O termo pode ser
+                    consultado a qualquer momento.
                   </p>
-                  {position.version ? (
-                    <a href="/?view=succession">Acompanhar sucessão</a>
-                  ) : (
-                    tab !== 'planning' && (
-                      <button type="button" onClick={() => setTab('planning')}>
-                        Abrir minha vontade
+                  <details>
+                    <summary>Consultar escolhas registradas</summary>
+                    {position.history
+                      .find((x) => x.active)
+                      ?.allocations.map((a) => (
+                        <p key={a.beneficiaryId}>
+                          {position.people.find((p) => p.id === a.beneficiaryId)?.name}:{' '}
+                          <strong>{percent(a.basisPoints)}</strong>
+                        </p>
+                      ))}
+                    <p>
+                      Pessoas de confiança:{' '}
+                      {position.history
+                        .find((x) => x.active)
+                        ?.guardianIds.map((id) => position.people.find((p) => p.id === id)?.name)
+                        .filter(Boolean)
+                        .join(', ')}
+                    </p>
+                  </details>
+                  <a className="product-primary" href="/?view=succession">
+                    Continuar para o processo sucessório
+                  </a>
+                  <div className="product-actions">
+                    <button type="button" onClick={() => setTab('documents')}>
+                      Consultar termo registrado →
+                    </button>
+                    {!locked && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(true);
+                          setNotice('');
+                        }}
+                      >
+                        Revisar planejamento
                       </button>
-                    )
-                  )}
+                    )}
+                  </div>
                 </section>
               )}
-
-              {tab === 'planning' && (
-                <div className="registry-split">
+              {tab === 'planning' && (!position.version || (editing && !locked)) && (
+                <div className="registry-split registry-task">
                   <form onSubmit={publish} className="panel">
                     {locked && (
                       <div className="process-focus warning">
@@ -391,87 +387,96 @@ export default function Registry() {
                         </div>
                       </div>
                     )}
-                    <h2>Beneficiários e instruções</h2>
-                    <p>
-                      Defina a parte de cada pessoa para que todo o patrimônio tenha uma destinação.
-                    </p>
-                    {position.people
-                      .filter((p) => p.role === 'BENEFICIARY')
-                      .map((p) => (
-                        <label className="allocation" key={p.id}>
-                          <span>{p.name}</span>
-                          <span className="inputwrap">
+                    <div className="registry-allocation">
+                      <h2>Distribuição do patrimônio</h2>
+                      <p>
+                        Defina a parte de cada pessoa para que todo o patrimônio tenha uma
+                        destinação.
+                      </p>
+                      {position.people
+                        .filter((p) => p.role === 'BENEFICIARY')
+                        .map((p) => (
+                          <label className="allocation" key={p.id}>
+                            <span>{p.name}</span>
+                            <span className="inputwrap">
+                              <input
+                                aria-label={'Percentual de ' + p.name}
+                                inputMode="decimal"
+                                type="number"
+                                min="0.01"
+                                max="100"
+                                step="0.01"
+                                required
+                                disabled={locked || busy}
+                                value={draft[p.id] ?? ''}
+                                onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
+                              />
+                              %
+                            </span>
+                          </label>
+                        ))}
+                      <div className="total">
+                        <span>Distribuição total</span>
+                        <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+                      </div>
+                      <div
+                        className={
+                          'bar' + (total > 10000 ? ' over' : total < 10000 ? ' under' : '')
+                        }
+                      >
+                        <div
+                          style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }}
+                        />
+                      </div>
+                    </div>
+                    <div className="registry-guardians">
+                      <h3>Quem pode ajudar a proteger sua vontade?</h3>
+                      <p>Indique três pessoas para confirmar ou contestar o falecimento.</p>
+                      <p className="guardian-explanation">
+                        <strong>Duas de três confirmações são necessárias.</strong> Elas não podem
+                        consultar valores nem movimentar o patrimônio. Uma contestação impede o
+                        avanço.
+                      </p>
+                      {position.people
+                        .filter((p) => p.role === 'GUARDIAN')
+                        .map((p) => (
+                          <label className="check guardian-person" key={p.id}>
                             <input
-                              aria-label={'Percentual de ' + p.name}
-                              inputMode="decimal"
-                              type="number"
-                              min="0.01"
-                              max="100"
-                              step="0.01"
-                              required
+                              type="checkbox"
                               disabled={locked || busy}
-                              value={draft[p.id] ?? ''}
-                              onChange={(e) => setDraft({ ...draft, [p.id]: e.target.value })}
+                              checked={guardians.includes(p.id)}
+                              onChange={(e) =>
+                                setGuardians(
+                                  e.target.checked
+                                    ? [...guardians, p.id]
+                                    : guardians.filter((x) => x !== p.id),
+                                )
+                              }
                             />
-                            %
-                          </span>
-                        </label>
-                      ))}
-                    <div className="total">
-                      <span>Distribuição total</span>
-                      <b>{Number.isFinite(total) ? percent(total) : '—'}</b>
+                            <span className="guardian-identity">
+                              <strong>{p.name}</strong>
+                              <small>{guardianRelationship(p.name)}</small>
+                            </span>
+                          </label>
+                        ))}
+                      <p className="guardian-count" role="status">
+                        {guardians.length} de 3 pessoas selecionadas
+                      </p>
                     </div>
-                    <div
-                      className={'bar' + (total > 10000 ? ' over' : total < 10000 ? ' under' : '')}
-                    >
-                      <div style={{ width: Math.max(0, Math.min(100, total / 100 || 0)) + '%' }} />
-                    </div>
-                    <h3>Quem pode ajudar a proteger sua vontade?</h3>
-                    <p>
-                      Indique três pessoas próximas para confirmar ou contestar a comunicação do
-                      falecimento.
-                    </p>
-                    <p className="guardian-explanation">
-                      <strong>Duas de três confirmações são necessárias.</strong> Elas não recebem
-                      acesso a valores patrimoniais nem podem movimentá-los. Uma contestação
-                      pendente impede o avanço.
-                    </p>
-                    {position.people
-                      .filter((p) => p.role === 'GUARDIAN')
-                      .map((p) => (
-                        <label className="check guardian-person" key={p.id}>
-                          <input
-                            type="checkbox"
-                            disabled={locked || busy}
-                            checked={guardians.includes(p.id)}
-                            onChange={(e) =>
-                              setGuardians(
-                                e.target.checked
-                                  ? [...guardians, p.id]
-                                  : guardians.filter((x) => x !== p.id),
-                              )
-                            }
-                          />
-                          <span className="guardian-identity">
-                            <strong>{p.name}</strong>
-                            <small>{guardianRelationship(p.name)}</small>
-                          </span>
-                        </label>
-                      ))}
-                    <p className="guardian-count" role="status">
-                      {guardians.length} de 3 pessoas selecionadas
-                    </p>
-                    <label className="field">
-                      Instruções adicionais (opcional)
-                      <textarea
-                        disabled={locked || busy}
-                        maxLength={500}
-                        rows={3}
-                        value={text}
-                        onChange={(e) => setText(e.target.value)}
-                        placeholder="Use apenas informações fictícias."
-                      />
-                    </label>
+                    <details>
+                      <summary>Instruções adicionais (opcional)</summary>
+                      <label className="field">
+                        Instruções adicionais
+                        <textarea
+                          disabled={locked || busy}
+                          maxLength={500}
+                          rows={3}
+                          value={text}
+                          onChange={(e) => setText(e.target.value)}
+                          placeholder="Use apenas informações fictícias."
+                        />
+                      </label>
+                    </details>
                     {total !== 10000 && (
                       <p className="note">
                         A distribuição deve somar exatamente 100%. Ajuste os percentuais para
@@ -518,39 +523,10 @@ export default function Registry() {
                       </p>
                     )}
                   </form>
-                  <div className="registry-side">
-                    <section className="panel chart-card">
-                      <h2>Distribuição das cotas</h2>
-                      <Donut
-                        slices={chartSlices}
-                        total={Math.max(100, allocated)}
-                        label={
-                          'Distribuição: ' +
-                          slices.map((x) => x.label + ' ' + x.value + '%').join(', ') +
-                          '. Total alocado ' +
-                          percent(total)
-                        }
-                      >
-                        <strong>{percent(total)}</strong>
-                        <small>alocado</small>
-                      </Donut>
-                      <Legend
-                        slices={slices.map((x) => ({
-                          ...x,
-                          display: percent(Math.round(x.value * 100)),
-                        }))}
-                      />
-                      <p className="chart-note">
-                        {total === 10000
-                          ? 'Todo o patrimônio tem uma destinação definida.'
-                          : total < 10000
-                            ? 'Ainda falta distribuir ' + percent(10000 - total) + '.'
-                            : 'A distribuição excede o total em ' + percent(total - 10000) + '.'}
-                      </p>
-                    </section>
-                    <PreflightPanel positionId={position.id} version={position.version} />
-                  </div>
                 </div>
+              )}
+              {tab === 'planning' && (
+                <PreflightPanel positionId={position.id} version={position.version} />
               )}
               {tab === 'history' && (
                 <>

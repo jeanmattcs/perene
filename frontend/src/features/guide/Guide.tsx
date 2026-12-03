@@ -3,7 +3,6 @@ import { ApiError, get } from '../../api/client';
 import { useDemoContext } from './useDemoContext';
 import { setGuidance } from './useGuidance';
 import { Brand } from '../../components/Brand';
-import { Icon, type IconName } from '../../components/icons';
 
 const families = [
   {
@@ -113,46 +112,53 @@ export default function Guide() {
             </a>
           </section>
         )}
-        <section className="service-group">
-          <h2>Escolha uma família fictícia</h2>
-          <p>
-            Comece pelo registro da vontade. Depois, experimente como cada pessoa acompanha o
-            processo.
-          </p>
-          <label className="check demo-guidance-choice">
-            <input
-              type="checkbox"
-              checked={guided}
-              onChange={(e) => setGuided(e.target.checked)}
-              disabled={busy}
-            />{' '}
-            Mostrar dicas durante a demonstração
-          </label>
-          <div className="service-list">
-            {families.map((f) => (
-              <article className="service-row" key={f.id}>
-                <div className="service-row-body">
-                  <h3>{f.name}</h3>
-                  <p>{f.description}</p>
-                </div>
-                <div className="service-row-actions">
-                  <button
-                    className="primary"
-                    disabled={
-                      busy || remaining > 0 || session.status === 'loading' || !!pendingFamily
-                    }
-                    onClick={(e) => {
-                      triggerRef.current = e.currentTarget;
-                      if (session.status === 'none') void start(f.id, guided);
-                      else setPendingFamily(f.id);
-                    }}
-                  >
-                    {f.id === 'A' ? 'Explorar Almeida' : 'Explorar Duarte'}
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+        <section className="simple-family" aria-label="Escolher família">
+          <article className="panel recommended-family">
+            <p className="eyebrow">RECOMENDADO PARA COMEÇAR</p>
+            <h2>Conheça a família Almeida</h2>
+            <p>
+              Helena quer preservar seu patrimônio para Clara e Miguel. Acompanhe sua história, do
+              planejamento ao recebimento.
+            </p>
+            <button
+              className="primary"
+              disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
+              onClick={(e) => {
+                triggerRef.current = e.currentTarget;
+                if (session.status === 'none') void start('A', guided);
+                else setPendingFamily('A');
+              }}
+            >
+              Explorar Almeida
+            </button>
+          </article>
+          <details className="advanced-family">
+            <summary>Outras opções de demonstração</summary>
+            <article className="panel">
+              <h3>{families[1].name}</h3>
+              <p>{families[1].description}</p>
+              <button
+                disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
+                onClick={(e) => {
+                  triggerRef.current = e.currentTarget;
+                  if (session.status === 'none') void start('B', guided);
+                  else setPendingFamily('B');
+                }}
+              >
+                Explorar Duarte
+              </button>
+            </article>
+            <label className="check demo-guidance-choice">
+              <input
+                type="checkbox"
+                checked={guided}
+                onChange={(e) => setGuided(e.target.checked)}
+                disabled={busy}
+              />{' '}
+              Mostrar dicas durante a demonstração
+            </label>
+            <a href="/?view=experiences">Experimentar proteções específicas</a>
+          </details>
           {pendingFamily && (
             <section
               className="panel journey-session"
@@ -191,78 +197,6 @@ export default function Guide() {
               </div>
             </section>
           )}
-          <p className="service-caption">
-            Você pode ligar ou desligar as dicas a qualquer momento. Começar outra família cria uma
-            nova sessão fictícia.
-          </p>
-        </section>
-        <section className="service-group">
-          <h2>Explore uma proteção específica</h2>
-          <p>Abra uma situação preparada sem percorrer toda a família.</p>
-          <a className="product-secondary" href="/?view=experiences">
-            Ver catálogo de experiências
-          </a>
-        </section>
-        <section className="service-group">
-          <h2>Como funciona</h2>
-          <ol className="how-steps">
-            {(
-              [
-                [
-                  'pen',
-                  'Registre a vontade',
-                  'O titular define beneficiários e pessoas de confiança.',
-                ],
-                [
-                  'users',
-                  'Confirme o evento',
-                  'Documentos revisados e confirmações independentes.',
-                ],
-                [
-                  'wallet',
-                  'Receba com proteção',
-                  'Regras, prazos e autorizações antes de qualquer saída.',
-                ],
-              ] as [IconName, string, string][]
-            ).map(([icon, title, text]) => (
-              <li key={title}>
-                <span className="how-icon">
-                  <Icon name={icon} size={22} />
-                </span>
-                <strong>{title}</strong>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="service-group">
-          <h2>Outros serviços</h2>
-          <div className="service-list">
-            <a className="service-destination" href="/?view=registry">
-              <Icon name="registry" size={22} className="dest-icon" />
-              <div>
-                <strong>Registro patrimonial</strong>
-                <p>Consulte ou registre a vontade do titular.</p>
-              </div>
-              <span aria-hidden="true">›</span>
-            </a>
-            <a className="service-destination" href="/?view=succession">
-              <Icon name="process" size={22} className="dest-icon" />
-              <div>
-                <strong>Acompanhar meu processo</strong>
-                <p>Continue a sessão atual.</p>
-              </div>
-              <span aria-hidden="true">›</span>
-            </a>
-            <a className="service-destination" href="/?view=verify">
-              <Icon name="verify" size={22} className="dest-icon" />
-              <div>
-                <strong>Verificar um documento</strong>
-                <p>Selecione um PDF e confira se corresponde ao original registrado.</p>
-              </div>
-              <span aria-hidden="true">›</span>
-            </a>
-          </div>
         </section>
       </main>
       <footer className="jury-footer">
