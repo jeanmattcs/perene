@@ -49,3 +49,7 @@ O desenvolvimento da Perene contou com assistência do ChatGPT, inclusive na ger
 ## Como testar
 
 Abra a demo sem login. Em Experimentar o Perene, escolha Almeida ou Duarte. Ou abra as experiências específicas: compare jurisdições, tente um contato desatualizado, verifique um PDF modificado, teste uma contestação e uma cotação ainda não autorizada. O comparador aplica uma revisão hipotética isolada, sem alterar o catálogo global. Na jornada completa, confirme cada mudança de papel explicitamente; o recebimento exige autorização financeira independente. Consulte o dossiê para os comprovantes.
+
+## Validação da versão publicada
+
+A rodada pública do candidato 3ceefc3 concluiu 51/51 verificações dirigidas (20 diferenciais, 23 jornada, 3 proteções e 5 dossiê) e 36/36 verificações de domínio locais. Consulte RELEASE_READINESS.md para o escopo e as limitações. A aplicação não realiza operações reais e não possui certificação jurídica. O inventário de licenças das dependências deve acompanhar os detalhes técnicos.

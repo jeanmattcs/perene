@@ -24,3 +24,24 @@ A documentação e os inventários de dependências foram verificados estaticame
 A publicação inicial do código-fonte está concluída. A demonstração pública foi implantada em 04/12 no Render. Na versão 497b815, passaram 23 verificações de jornada, 3 de proteção e 5 de conclusão sucessória pelo endereço público. A submissão oficial ainda não foi confirmada.
 
 Para reprodução, consulte [Desenvolvimento](DEVELOPMENT.md). Os registros de execução anteriores permanecem no histórico Git.
+
+## Rodada pública de 04/12/2026 — ampliação da demonstração
+
+Candidato efetivamente implantado: `3ceefc326b2330951475c79b37948214290c7780`. Deploy Render `dep-dc9jt559fdbs73a88bkg`, live às 19:29:14 (Brasília). [Aplicação pública](https://perene-demo-njrv.onrender.com/).
+
+| Verificação | Resultado | Escopo |
+| --- | --- | --- |
+| Domínio | 36/36 | Executados localmente na versão candidata |
+| Build .NET | Aprovado | Release, 0 erros e 0 avisos |
+| Build TypeScript/Vite | Aprovado | 113 módulos |
+| Dependências | Aprovado | 106 entradas npm, 56 instaladas, 32 runtime; 3 pacotes NuGet únicos, 6 lockfiles; avisos conferidos |
+| Diferenciais | 20/20 | Browser/HTTP público: jurisdições, vigência hipotética isolada, slides, duas famílias, tentativa de contato, canal alternativo e privacidade |
+| Jornada simplificada | 23/23 | Browser público: registro, troca explícita de papel, revisão, autorização financeira, recebimento, PDF e retomada |
+| Proteções de valor | 3/3 | Browser público: prevenção, contestação e supervisão |
+| Dossiê final | 5/5 | Browser/API público: duas modalidades concluídas e isolamento de beneficiários |
+| Layout | Aprovado nas telas medidas | 1440 e 390 px, sem overflow horizontal observado |
+| Total público | 51/51 | Verificações dirigidas, não 51 suítes independentes |
+
+Os logs e as capturas da rodada foram gravados em `D:/PereneDev/render-final-acceptance` (fora do Git). Reproduzir em frontend com `PERENE_BROWSER_BASE=https://perene-demo-njrv.onrender.com`, navegador Chromium disponível e `node browser-differentials.mjs`, `node browser-simplified.mjs`, `node browser-value.mjs`, `node browser-dossier-outcome.mjs`.
+
+Não foram realizados testes humanos, teste de carga pública, auditoria WCAG integral nem regressão integral de todas as 45 suítes. Os slides são uma apresentação web navegável e imprimível; a publicação não confirma submissão oficial. A versão hipotética do comparador não é inserida no banco e não modifica sessões. O painel de administração de regras reais e a revisão jurídica permanecem fora do protótipo.
