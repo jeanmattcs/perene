@@ -1,6 +1,21 @@
+# Include only tracked build inputs (and retain the original lab publish path).
 **
+!global.json
+!Directory.Build.props
+!frontend/
+!frontend/**
+frontend/node_modules/
+frontend/dist/
+!src/
+!src/**
+**/bin/
+**/obj/
+**/wwwroot/
+!db/
+!db/*.sql
 !deploy/
 !deploy/Dockerfile
+!deploy/render-start.py
 !local-data/
 !local-data/publish/
 !local-data/publish/**

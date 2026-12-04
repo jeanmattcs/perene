@@ -1,0 +1,23 @@
+# Only a public demo web service; reuses the existing private free database.
+services:
+  - type: web
+    name: perene-demo
+    runtime: docker
+    plan: free
+    region: virginia
+    branch: deploy/render-demo
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: off
+    envVars:
+      - key: PERENE_ADMIN_DATABASE_URL
+        fromDatabase:
+          name: perene-demo-db
+          property: connectionString
+      - key: PERENE_RUNTIME_PASSWORD
+        generateValue: true
+      - key: PERENE_MAINTENANCE_PASSWORD
+        generateValue: true
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production

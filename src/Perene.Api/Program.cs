@@ -39,7 +39,22 @@ if (!string.IsNullOrWhiteSpace(trustedProxy))
     });
 }
 
+// Render terminates TLS before Kestrel. Only the explicitly configured public
+// origin is authoritative; do not accept client-supplied forwarding headers.
+var publicOrigin = builder.Configuration["Perene:PublicOrigin"];
+Uri? publicUri = null;
+if (!string.IsNullOrWhiteSpace(publicOrigin) &&
+    (!Uri.TryCreate(publicOrigin, UriKind.Absolute, out publicUri) || publicUri.Scheme != "https" ||
+     publicUri.PathAndQuery != "/" || publicUri.Fragment.Length != 0 || publicUri.UserInfo.Length != 0))
+    throw new InvalidOperationException("Perene:PublicOrigin must be an HTTPS origin.");
 var app = builder.Build();
+if (publicUri is not null)
+    app.Use(async (ctx, next) =>
+    {
+        if (string.Equals(ctx.Request.Host.Value, publicUri.Authority, StringComparison.OrdinalIgnoreCase))
+            ctx.Request.Scheme = "https";
+        await next();
+    });
 if (!string.IsNullOrWhiteSpace(trustedProxy))
     app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
