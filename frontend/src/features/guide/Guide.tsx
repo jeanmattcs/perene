@@ -113,33 +113,41 @@ export default function Guide() {
           </section>
         )}
         <section className="simple-family" aria-label="Escolher família">
-          <article className="panel recommended-family">
-            <p className="eyebrow">CASO 01 · SUCESSÃO REGULAR</p>
-            <h2>Conheça a família Almeida</h2>
-            <p>
-              Helena, de Aster, quer preservar seu patrimônio para Clara (Aster) e Miguel
-              (Meridian). Acompanhe a portabilidade e o resgate após as verificações.
-            </p>
-            <button
-              className="primary"
-              disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
-              onClick={(e) => {
-                triggerRef.current = e.currentTarget;
-                if (session.status === 'none') void start('A', guided);
-                else setPendingFamily('A');
-              }}
-            >
-              Explorar Almeida
-            </button>
-          </article>
-          <div className="advanced-family">
-            <article className="panel">
+          <div className="family-choice-grid">
+            <article className="panel family-choice-card">
+              <p className="eyebrow">CASO 01 · SUCESSÃO REGULAR</p>
+              <h2>Conheça a família Almeida</h2>
+              <p>
+                Helena, de Aster, quer preservar seu patrimônio para Clara (Aster) e Miguel
+                (Meridian). Acompanhe a portabilidade e o resgate após as verificações.
+              </p>
+              <div className="family-details">
+                <span>2 beneficiários adultos</span>
+                <span>Portabilidade e resgate</span>
+              </div>
+              <button
+                className="primary"
+                disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
+                onClick={(e) => {
+                  triggerRef.current = e.currentTarget;
+                  if (session.status === 'none') void start('A', guided);
+                  else setPendingFamily('A');
+                }}
+              >
+                Explorar Almeida
+              </button>
+            </article>
+            <article className="panel family-choice-card">
               <p className="eyebrow">CASO 02 · PROTEÇÃO EM SITUAÇÕES COMPLEXAS</p>
               <h2>{families[1].name}</h2>
               <p>
                 Rafael, de Meridian, planeja para Lia (Meridian) e Theo (Solaris).{' '}
                 {families[1].description}
               </p>
+              <div className="family-details">
+                <span>Representação supervisionada</span>
+                <span>Impedimento jurisdicional</span>
+              </div>
               <button
                 className="primary"
                 disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
@@ -152,6 +160,8 @@ export default function Guide() {
                 Explorar Duarte
               </button>
             </article>
+          </div>
+          <div className="family-options">
             <label className="check demo-guidance-choice">
               <input
                 type="checkbox"

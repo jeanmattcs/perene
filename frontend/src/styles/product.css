@@ -548,15 +548,6 @@ textarea:focus-visible {
   min-height: 44px;
 }
 
-.pitch-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (max-width: 600px) {
-  .pitch-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .journey-session {
   border: 1px solid var(--c-line-strong);
   border-radius: 14px;
@@ -1080,142 +1071,285 @@ textarea:focus-visible {
   }
 }
 
-/* Jurisdiction comparison and presentation; use existing design tokens. */
+/* Final product polish: existing palette, quiet surfaces and aligned actions. */
+.simple-entry .product-main {
+  max-width: 1200px;
+}
+.simple-entry .product-hero {
+  gap: clamp(24px, 4vw, 56px);
+  margin-bottom: 42px;
+}
+.simple-hero h1 {
+  font-size: clamp(36px, 4.6vw, 58px);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.product-flow {
+  border-radius: 16px;
+  padding: 22px;
+}
+.product-flow ol {
+  margin: 12px 0 0;
+}
+.product-flow li {
+  padding: 11px 0;
+}
+.product-index {
+  font-variant-numeric: tabular-nums;
+}
+.simple-benefits {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.simple-benefits article {
+  grid-column: span 2;
+  padding: 17px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+}
+.simple-benefits article:nth-last-child(-n + 2) {
+  grid-column: span 3;
+}
+.simple-benefits article svg {
+  color: var(--c-accent-300);
+  margin-bottom: 10px;
+}
+.simple-benefits h3 {
+  font-size: 16px;
+}
+.simple-benefits p {
+  font-size: 14px;
+}
 .regulatory-intro {
-  border-top: 1px solid var(--border, #586d60);
-  padding-top: 20px;
+  margin-top: 32px;
+  padding: 24px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 16px;
+  background: #101827;
+}
+.regulatory-intro > h2 {
+  font-size: clamp(23px, 3vw, 30px);
 }
 .regulatory-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  margin: 16px 0;
+  margin: 20px 0;
 }
 .regulatory-cards article {
-  border: 1px solid var(--border, #586d60);
-  border-radius: 10px;
-  padding: 14px;
+  padding: 16px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-inset);
   display: grid;
-  gap: 5px;
+  gap: 6px;
+}
+.regulatory-cards small {
+  color: var(--c-text-2);
+  line-height: 1.5;
+}
+.regulatory-days {
+  color: var(--c-accent-300);
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.regulatory-days span {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--c-muted);
+}
+.regulatory-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.regulatory-footer small {
+  color: var(--c-muted);
+}
+.simple-entry .product-end {
+  padding: 20px 0 0;
+  margin-top: 28px;
+}
+.simple-entry .product-end h2 {
+  font-size: 23px;
+}
+.simple-entry .product-end p {
+  max-width: 56ch;
+}
+.simple-entry .product-end a {
+  flex-shrink: 0;
+}
+.simple-family {
+  max-width: 1000px;
+}
+.family-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.family-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 24px;
+  min-width: 0;
+}
+.family-choice-card h2 {
+  font-size: clamp(22px, 2.6vw, 28px);
+  margin: 0;
+}
+.family-choice-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+.family-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.family-details span {
+  padding: 6px 10px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--c-text-2);
+}
+.family-choice-card button {
+  margin-top: auto;
+  min-height: 44px;
+  width: 100%;
+}
+.family-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 20px 0;
+}
+.experience-tile .product-secondary {
+  margin-top: auto;
+}
+.experience-tile small {
+  color: var(--c-muted);
+  padding-bottom: 10px;
+}
+.decision-grid .product-tile {
+  gap: 12px;
+}
+.decision-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-line-strong);
+  font-weight: 650;
+}
+.decision-state[data-outcome='ELIGIBLE'] {
+  color: var(--c-ok);
+}
+.decision-state[data-outcome='REVIEW_REQUIRED'] {
+  color: #f6c76b;
+}
+.decision-state[data-outcome='DENIED'] {
+  color: var(--c-danger);
+}
+.decision-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 0;
+  border-block: 1px solid var(--c-line);
+}
+.decision-facts dt {
+  color: var(--c-muted);
+  font-size: 13px;
+}
+.decision-facts dd {
+  margin: 3px 0 0;
+  color: var(--c-text);
+  font-weight: 600;
+}
+.decision-missing {
+  color: var(--c-text-2);
+}
+.decision-grid details {
+  margin-top: auto;
+  overflow-wrap: anywhere;
 }
 .regulatory-change {
   margin: 24px 0;
 }
-.regulatory-change [aria-live] {
+.regulatory-result {
+  padding: 18px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-inset);
   margin: 18px 0;
 }
-.simple-family .advanced-family {
-  display: grid;
-  gap: 12px;
-  padding: 0;
+.regulatory-result .decision-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 12px;
 }
-.pitch-controls,
-.pitch-index,
-.pitch-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  justify-content: space-between;
-  margin: 12px 0;
+.regulatory-result details {
+  overflow-wrap: anywhere;
 }
-.pitch-slide {
-  display: none;
-  min-height: 470px;
-  aspect-ratio: 16/9;
-  border: 1px solid #426757;
-  border-radius: 16px;
-  padding: clamp(22px, 5vw, 64px);
-  background: #10251d;
-  color: #e8eee9;
-  box-sizing: border-box;
+@media (max-width: 760px) {
+  .simple-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simple-benefits article,
+  .simple-benefits article:nth-last-child(-n + 2) {
+    grid-column: span 1;
+  }
+  .simple-benefits article:last-child {
+    grid-column: 1/-1;
+  }
+  .family-choice-grid {
+    grid-template-columns: 1fr;
+  }
+  .family-choice-card {
+    padding: 20px;
+  }
+  .simple-entry .product-end {
+    align-items: flex-start;
+  }
 }
-.pitch-slide[data-active='true'] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.pitch-slide h1 {
-  color: #f2f3ea;
-  max-width: 25ch;
-  font-size: clamp(28px, 4vw, 54px);
-  line-height: 1.13;
-  margin: 10px 0 20px;
-}
-.pitch-slide .eyebrow,
-.pitch-slide small {
-  color: #c2dbca;
-}
-.pitch-slide .pitch-lead {
-  font-size: clamp(16px, 2vw, 23px);
-  color: #d7e5db;
-  max-width: 66ch;
-}
-.pitch-points {
-  border-top: 1px solid #547360;
-  margin-top: 16px;
-  padding-top: 12px;
-}
-.pitch-points p {
-  color: #d7e5db;
-  margin: 6px 0;
-}
-.pitch-slide a {
-  color: #e9f4ea;
-}
-.pitch-index button[aria-current='step'] {
-  border-color: #72a98b;
-}
-@media (max-width: 620px) {
+@media (max-width: 480px) {
+  .simple-benefits,
   .regulatory-cards {
     grid-template-columns: 1fr;
   }
-  .pitch-slide {
-    aspect-ratio: auto;
-    min-height: 0;
+  .simple-benefits article,
+  .simple-benefits article:nth-last-child(-n + 2) {
+    grid-column: 1;
   }
-  .pitch-controls {
-    justify-content: flex-start;
+  .regulatory-intro {
+    padding: 16px;
   }
-  .pitch-index {
-    justify-content: flex-start;
+  .regulatory-result {
+    padding: 12px;
   }
-}
-@media print {
-  .pitch-deck .pitch-controls,
-  .pitch-deck .pitch-index,
-  .pitch-deck .product-note,
-  .pitch-deck .pitch-foot a {
-    display: none !important;
+  .regulatory-result .decision-facts {
+    grid-template-columns: 1fr;
   }
-  .pitch-deck .product-main {
-    max-width: none;
-    margin: 0;
-    padding: 0;
+  .regulatory-footer a,
+  .simple-entry .product-end a {
+    width: 100%;
+    white-space: normal;
   }
-  .pitch-deck .pitch-slide {
-    display: flex !important;
+  .family-options {
+    align-items: flex-start;
     flex-direction: column;
-    justify-content: center;
-    break-after: page;
-    page-break-after: always;
-    break-inside: avoid;
-    min-height: 0;
-    aspect-ratio: 16/9;
-    padding: 32px;
-    border: 0;
-    border-radius: 0;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  .pitch-deck .pitch-slide:last-child {
-    break-after: auto;
-    page-break-after: auto;
-  }
-  .pitch-deck .pitch-slide h1 {
-    font-size: 32pt;
-  }
-  .pitch-deck .pitch-slide .pitch-lead {
-    font-size: 15pt;
   }
 }

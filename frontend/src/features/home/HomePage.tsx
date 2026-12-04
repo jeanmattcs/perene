@@ -1,15 +1,16 @@
 import { useDemoContext } from '../guide/useDemoContext';
 import { Brand } from '../../components/Brand';
 import { Icon, type IconName } from '../../components/icons';
-const protections = [
-  ['Vontade preservada', 'Sua família pode consultar a decisão vigente e as anteriores.'],
-  ['Confirmações independentes', 'Uma declaração isolada não libera o patrimônio.'],
+const protections: [IconName, string, string][] = [
+  ['pen', 'Vontade preservada', 'Sua família pode consultar a decisão vigente e as anteriores.'],
+  ['users', 'Confirmações independentes', 'Uma declaração isolada não libera o patrimônio.'],
   [
+    'scale',
     'Direitos entre fronteiras',
     'Regras de diferentes jurisdições são combinadas, inclusive para proteger menores.',
   ],
-  ['Recebimento responsável', 'Revisões e autorizações antecedem a movimentação.'],
-  ['Decisões verificáveis', 'Documentos e fundamentos podem ser consultados.'],
+  ['wallet', 'Recebimento responsável', 'Revisões e autorizações antecedem a movimentação.'],
+  ['verify', 'Decisões verificáveis', 'Documentos e fundamentos podem ser consultados.'],
 ];
 export default function HomePage({ explore = false }: { explore?: boolean }) {
   const session = useDemoContext(explore),
@@ -45,7 +46,7 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
         <nav aria-label="Navegação do produto">
           <a href={explore ? '/' : '/#propostas'}>{explore ? 'Início' : 'A solução'}</a>
           <a href="/?view=verify">Verificar documento</a>
-          <a href="/?view=pitch">Apresentação</a>
+          <a href="/?view=experiences">Experiências</a>
         </nav>
       </header>
       <main id="main-content" tabIndex={-1} className="product-main">
@@ -95,16 +96,16 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
           <>
             <section className="product-hero simple-hero">
               <div className="product-hero-copy">
-                <p className="eyebrow">CONTINUIDADE PATRIMONIAL</p>
+                <p className="eyebrow">CARTÓRIO DIGITAL · CONTINUIDADE PATRIMONIAL</p>
                 <h1>
                   Sua vontade preservada.
                   <br />
                   <em>Sua família amparada.</em>
                 </h1>
                 <p>
-                  Quando você não puder mais defender suas escolhas, sua família precisará saber o
-                  que foi decidido e como receber com segurança. O Perene conecta sua vontade a uma
-                  sucessão com decisões revisadas e documentos verificáveis.
+                  Quando você não puder mais defender suas escolhas, sua família precisa saber o que
+                  foi decidido. O Perene conecta sua vontade a uma sucessão segura, com regras de
+                  diferentes países, decisões revisadas e documentos verificáveis.
                 </p>
                 <div className="product-actions">
                   <a className="product-primary" href="/?view=demo">
@@ -124,7 +125,7 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                     ['users', 'Comprovar', 'Confirmar o falecimento'],
                     ['process', 'Analisar', 'Proteger os direitos'],
                     ['wallet', 'Receber', 'Conferir e autorizar'],
-                  ].map(([i, t, s]) => (
+                  ].map(([i, t, s], index) => (
                     <li key={t}>
                       <span className="product-flow-icon">
                         <Icon name={i as IconName} size={21} />
@@ -133,6 +134,9 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                         <strong>{t}</strong>
                         <small>{s}</small>
                       </div>
+                      <span className="product-index" aria-hidden="true">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
                     </li>
                   ))}
                 </ol>
@@ -141,8 +145,9 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
             <section id="propostas" className="product-section">
               <h2>Proteção em cada decisão.</h2>
               <div className="simple-benefits">
-                {protections.map(([t, s]) => (
+                {protections.map(([icon, t, s]) => (
                   <article key={t}>
+                    <Icon name={icon} size={23} />
                     <h3>{t}</h3>
                     <p>{s}</p>
                   </article>
@@ -159,23 +164,45 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
               <div className="regulatory-cards">
                 <article>
                   <strong>Aster</strong>
-                  <small>7 dias · documentação essencial</small>
+                  <strong className="regulatory-days">
+                    7 <span>dias</span>
+                  </strong>
+                  <small>Documentação essencial</small>
                 </article>
                 <article>
                   <strong>Meridian</strong>
-                  <small>15 dias · residência e proteção de menores</small>
+                  <strong className="regulatory-days">
+                    15 <span>dias</span>
+                  </strong>
+                  <small>Residência e proteção de menores</small>
                 </article>
                 <article>
                   <strong>Solaris</strong>
-                  <small>30 dias · modalidades indisponíveis</small>
+                  <strong className="regulatory-days">
+                    30 <span>dias</span>
+                  </strong>
+                  <small>Modalidades indisponíveis</small>
                 </article>
               </div>
-              <small>Políticas fictícias de demonstração, não legislação real.</small>
+              <div className="regulatory-footer">
+                <small>Políticas fictícias de demonstração, não legislação real.</small>
+                <a className="product-secondary" href="/?view=jurisdictions">
+                  Comparar regras entre países <Icon name="arrow" size={18} />
+                </a>
+              </div>
             </section>
-            <p className="product-note">
-              <a href="/?view=experiences">Conhecer as proteções na prática</a> ·{' '}
-              <a href="/?view=jurisdictions">Comparar regras entre países</a>
-            </p>
+            <section className="product-end">
+              <div>
+                <h2>Veja as proteções em ação.</h2>
+                <p>
+                  Teste um contato desatualizado, um documento alterado ou um recebimento sem
+                  autorização, sem percorrer toda a jornada.
+                </p>
+              </div>
+              <a className="product-secondary" href="/?view=experiences">
+                Conhecer as proteções na prática <Icon name="arrow" size={18} />
+              </a>
+            </section>
           </>
         )}
       </main>

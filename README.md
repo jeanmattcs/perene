@@ -26,10 +26,9 @@ flowchart LR
     E --> F
 ```
 
-## Demonstração e apresentação
+## Demonstração
 
 - [Aplicação pública](https://perene-demo-njrv.onrender.com/)
-- [Apresentação em slides](https://perene-demo-njrv.onrender.com/?view=pitch)
 - [Comparação jurisdicional](https://perene-demo-njrv.onrender.com/?view=jurisdictions)
 - [Experiências dirigidas](https://perene-demo-njrv.onrender.com/?view=experiences)
 

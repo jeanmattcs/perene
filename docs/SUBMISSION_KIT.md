@@ -23,7 +23,7 @@ Os registros e comprovantes ficam organizados em um dossiê sucessório, permiti
 ## Links para a submissão
 
 - Demo: https://perene-demo-njrv.onrender.com/
-- Slides: https://perene-demo-njrv.onrender.com/?view=pitch
+- Pitch ou slides: material externo a ser fornecido pela equipe.
 - Repositório público da versão: https://github.com/jeanmattcs/perene/tree/deploy/render-demo
 
 ## Demonstração

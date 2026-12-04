@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Brand } from '../../components/Brand';
+import { Icon } from '../../components/icons';
 import { api } from '../../api/client';
 import { labels } from '../succession/labels';
 import { jurisdictionName } from './jurisdictions';
@@ -22,13 +23,27 @@ type Comparison = {
 function Result({ decision: d }: { decision: Decision }) {
   return (
     <>
-      <h3>{labels[d.outcome] ?? d.outcome}</h3>
-      <p>
-        {d.contestDays} dias de contestação ·{' '}
-        {labels[d.requiredDestination] ?? d.requiredDestination}
+      <p className="decision-state" data-outcome={d.outcome}>
+        <Icon
+          name={d.outcome === 'ELIGIBLE' ? 'check' : d.outcome === 'DENIED' ? 'lock' : 'alert'}
+          size={18}
+        />
+        {labels[d.outcome] ?? d.outcome}
       </p>
+      <dl className="decision-facts">
+        <div>
+          <dt>Prazo de contestação</dt>
+          <dd>{d.contestDays} dias</dd>
+        </div>
+        <div>
+          <dt>Destino</dt>
+          <dd>{labels[d.requiredDestination] ?? d.requiredDestination}</dd>
+        </div>
+      </dl>
       {d.missingEvidence.length > 0 && (
-        <p>Faltam: {d.missingEvidence.map((x) => labels[x] ?? x).join(', ')}.</p>
+        <p className="decision-missing">
+          Faltam: {d.missingEvidence.map((x) => labels[x] ?? x).join(', ')}.
+        </p>
       )}
       <p>
         Modalidades: {d.allowedActions.map((x) => labels[x] ?? x).join(' e ') || 'Nenhuma liberada'}
@@ -80,7 +95,7 @@ export default function JurisdictionPage() {
           <p role="status">Consultando o motor jurisdicional…</p>
         ) : (
           <>
-            <section className="product-grid" aria-label="Pareceres comparados">
+            <section className="product-grid decision-grid" aria-label="Pareceres comparados">
               {data.examples.map((e) => (
                 <article className="product-tile" key={e.name}>
                   <p className="eyebrow">{jurisdictionName(e.jurisdiction)}</p>
@@ -112,7 +127,11 @@ export default function JurisdictionPage() {
                   Nova política · 2027
                 </button>
               </div>
-              <div aria-live="polite">
+              <div className="regulatory-result" aria-live="polite">
+                <p className="eyebrow">
+                  Avaliação em{' '}
+                  {(next ? data.afterDate : data.beforeDate).split('-').reverse().join('/')}
+                </p>
                 <Result decision={next ? data.after : data.before} />
                 {next && (
                   <p>

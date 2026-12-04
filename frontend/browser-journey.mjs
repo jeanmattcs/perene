@@ -170,7 +170,7 @@ try {
       ['?view=explore', 'central'],
       ['?view=demo', 'jornada'],
       ['?view=experiences', 'catalogo'],
-      ['?view=pitch', 'pitch'],
+      ['?view=jurisdictions', 'jurisdicoes'],
       ['?view=verify', 'pdf'],
       ['?view=succession&section=receiving', 'recebimento'],
     ]) {

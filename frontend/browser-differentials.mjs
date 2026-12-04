@@ -95,25 +95,14 @@ try {
   check('comparador sem overflow horizontal mobile', await noOverflow());
   await snap('jurisdicoes-mobile');
   await p.goto(base + '/?view=pitch');
-  await p.getByRole('heading', { name: 'Sua vontade preservada. Sua família amparada.' }).waitFor();
-  let n = 0;
-  for (let i = 0; i < 8; i++) {
-    await p.locator('.pitch-slide[data-active="true"]').waitFor();
-    assert.equal(await p.locator('.pitch-slide:visible').count(), 1);
-    assert.ok(await noOverflow());
-    n++;
-    if (i < 7) await btn('Próximo').click();
-  }
+  await p.getByRole('link', { name: 'Experimentar o Perene →' }).waitFor();
   check(
-    'oito slides navegáveis e sem overflow mobile',
-    n === 8 && (await btn('Próximo').isDisabled()),
+    'rota antiga retorna à home sem página de apresentação',
+    (await p.locator('a[href*="view=pitch"]').count()) === 0,
   );
-  await p.emulateMedia({ media: 'print' });
-  check('impressão revela os oito slides', (await p.locator('.pitch-slide:visible').count()) === 8);
-  await p.emulateMedia({ media: 'screen' });
+  await p.setViewportSize({ width: 320, height: 900 });
+  check('home sem overflow a 320 px', await noOverflow());
   await p.setViewportSize({ width: 1440, height: 900 });
-  await p.getByRole('button', { name: '04 · Regras entre países' }).click();
-  await snap('pitch-jurisdicoes');
   await p.goto(base + '/?view=demo');
   await btn('Explorar Almeida').waitFor();
   check(
