@@ -30,4 +30,4 @@ O termo preserva a instrução do titular; o protocolo registra o evento; as evi
 
 ## Limites
 
-Aster, Meridian e Solaris são jurisdições fictícias. A estrutura está fixada em Aster; a origem dos titulares ainda não possui representação explícita no cadastro. As sessões e a troca de personagens são recursos de simulação, não autenticação institucional. Não há custódia real, KYC, movimentação financeira externa ou validação jurídica de certidões.
+Aster, Meridian e Solaris são jurisdições fictícias. A estrutura está fixada em Aster. Novas sessões registram a jurisdição fictícia dos titulares (Almeida: Aster; Duarte: Meridian), independente da jurisdição da estrutura. Sessões antigas podem não informar esse campo. A comparação regulatória em memória não modifica o catálogo operacional. As sessões e a troca de personagens são recursos de simulação, não autenticação institucional. Não há custódia real, KYC, movimentação financeira externa ou validação jurídica de certidões.

@@ -20,6 +20,12 @@ A conclusão depende de controles independentes e da situação de cada benefici
 
 Os registros e comprovantes ficam organizados em um dossiê sucessório, permitindo consultar os fundamentos de cada decisão.
 
+## Links para a submissão
+
+- Demo: https://perene-demo-njrv.onrender.com/
+- Slides: https://perene-demo-njrv.onrender.com/?view=pitch
+- Repositório público da versão: https://github.com/jeanmattcs/perene/tree/deploy/render-demo
+
 ## Demonstração
 
 A família Almeida apresenta uma sucessão com beneficiários adultos, incluindo portabilidade e resgate. A família Duarte apresenta situações que exigem proteção de menor, representação supervisionada e análise de impedimentos.
@@ -38,4 +44,8 @@ O desenvolvimento da Perene contou com assistência do ChatGPT, inclusive na ger
 
 ## Código-fonte
 
-[github.com/jeanmattcs/perene](https://github.com/jeanmattcs/perene)
+[github.com/jeanmattcs/perene — versão da demo](https://github.com/jeanmattcs/perene/tree/deploy/render-demo)
+
+## Como testar
+
+Abra a demo sem login. Em Experimentar o Perene, escolha Almeida ou Duarte. Ou abra as experiências específicas: compare jurisdições, tente um contato desatualizado, verifique um PDF modificado, teste uma contestação e uma cotação ainda não autorizada. O comparador aplica uma revisão hipotética isolada, sem alterar o catálogo global. Na jornada completa, confirme cada mudança de papel explicitamente; o recebimento exige autorização financeira independente. Consulte o dossiê para os comprovantes.

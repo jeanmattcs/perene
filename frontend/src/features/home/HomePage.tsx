@@ -4,7 +4,10 @@ import { Icon, type IconName } from '../../components/icons';
 const protections = [
   ['Vontade preservada', 'Sua família pode consultar a decisão vigente e as anteriores.'],
   ['Confirmações independentes', 'Uma declaração isolada não libera o patrimônio.'],
-  ['Direitos protegidos', 'Restrições e representação são analisadas.'],
+  [
+    'Direitos entre fronteiras',
+    'Regras de diferentes jurisdições são combinadas, inclusive para proteger menores.',
+  ],
   ['Recebimento responsável', 'Revisões e autorizações antecedem a movimentação.'],
   ['Decisões verificáveis', 'Documentos e fundamentos podem ser consultados.'],
 ];
@@ -42,6 +45,7 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
         <nav aria-label="Navegação do produto">
           <a href={explore ? '/' : '/#propostas'}>{explore ? 'Início' : 'A solução'}</a>
           <a href="/?view=verify">Verificar documento</a>
+          <a href="/?view=pitch">Apresentação</a>
         </nav>
       </header>
       <main id="main-content" tabIndex={-1} className="product-main">
@@ -145,8 +149,32 @@ export default function HomePage({ explore = false }: { explore?: boolean }) {
                 ))}
               </div>
             </section>
+            <section className="product-section regulatory-intro">
+              <p className="eyebrow">CONTINUIDADE ALÉM DAS FRONTEIRAS</p>
+              <h2>Diferentes países. Diferentes regras. A mesma responsabilidade.</h2>
+              <p>
+                O Perene combina as exigências de cada jurisdição fictícia, registra a versão
+                vigente e exige nova avaliação quando as regras mudam.
+              </p>
+              <div className="regulatory-cards">
+                <article>
+                  <strong>Aster</strong>
+                  <small>7 dias · documentação essencial</small>
+                </article>
+                <article>
+                  <strong>Meridian</strong>
+                  <small>15 dias · residência e proteção de menores</small>
+                </article>
+                <article>
+                  <strong>Solaris</strong>
+                  <small>30 dias · modalidades indisponíveis</small>
+                </article>
+              </div>
+              <small>Políticas fictícias de demonstração, não legislação real.</small>
+            </section>
             <p className="product-note">
-              <a href="/?view=experiences">Conhecer as proteções na prática</a>
+              <a href="/?view=experiences">Conhecer as proteções na prática</a> ·{' '}
+              <a href="/?view=jurisdictions">Comparar regras entre países</a>
             </p>
           </>
         )}

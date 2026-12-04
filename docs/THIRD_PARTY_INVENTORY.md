@@ -67,3 +67,7 @@ python tests/license_inventory.py
 ```
 
 O script confere versões, licenças declaradas, metadados, hashes NuGet e avisos. Para alterações de dependências, execute com --write, revise as diferenças e repita sem esse argumento.
+
+## Implantação pública
+
+O Dockerfile raiz e o serviço Render usam Node.js 22 e SDK/runtime .NET 10, além de cliente PostgreSQL e Python mínimo da distribuição base; Render fornece hospedagem sob seus termos. São ferramentas e infraestrutura independentes, não código incorporado aos módulos de domínio. A aplicação não acrescenta dependências npm ou NuGet para as experiências ou slides. As licenças e avisos das dependências distribuídas permanecem nos lockfiles e avisos de terceiros. A infraestrutura Debian inclui componentes sob diversas licenças, inclusive copyleft; não declarar que a imagem inteira é exclusivamente permissiva. A interpretação definitiva da vedação do edital quanto à infraestrutura de terceiros cabe à organização.

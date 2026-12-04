@@ -281,7 +281,22 @@ export default function SettlementPanel({
                   </p>
                 )}
                 <details>
-                  <summary>Referência da operação</summary>
+                  <summary>Como o recebimento foi conferido</summary>
+                  <p>
+                    Origem: reserva patrimonial do caso. Destino:{' '}
+                    {row.receipt.destinationKind === 'SUPERVISED'
+                      ? 'conta supervisionada em nome do beneficiário'
+                      : 'beneficiário verificado'}
+                    . A operação concluída registra cotação, autorização independente e lançamentos
+                    conciliados no mesmo commit.
+                  </p>
+                  {row.receipt.action === 'REDEMPTION' && (
+                    <p>
+                      {money(row.receipt.grossCents)} − {money(row.receipt.feeCents)} ={' '}
+                      {money(row.receipt.netCents)} (valores simulados).
+                    </p>
+                  )}
+                  <p>Referência da operação:</p>
                   <small className="break-value">{row.receipt.id}</small>
                 </details>
               </div>

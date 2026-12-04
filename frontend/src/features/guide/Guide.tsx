@@ -114,11 +114,11 @@ export default function Guide() {
         )}
         <section className="simple-family" aria-label="Escolher família">
           <article className="panel recommended-family">
-            <p className="eyebrow">RECOMENDADO PARA COMEÇAR</p>
+            <p className="eyebrow">CASO 01 · SUCESSÃO REGULAR</p>
             <h2>Conheça a família Almeida</h2>
             <p>
-              Helena quer preservar seu patrimônio para Clara e Miguel. Acompanhe sua história, do
-              planejamento ao recebimento.
+              Helena, de Aster, quer preservar seu patrimônio para Clara (Aster) e Miguel
+              (Meridian). Acompanhe a portabilidade e o resgate após as verificações.
             </p>
             <button
               className="primary"
@@ -132,12 +132,16 @@ export default function Guide() {
               Explorar Almeida
             </button>
           </article>
-          <details className="advanced-family">
-            <summary>Outras opções de demonstração</summary>
+          <div className="advanced-family">
             <article className="panel">
-              <h3>{families[1].name}</h3>
-              <p>{families[1].description}</p>
+              <p className="eyebrow">CASO 02 · PROTEÇÃO EM SITUAÇÕES COMPLEXAS</p>
+              <h2>{families[1].name}</h2>
+              <p>
+                Rafael, de Meridian, planeja para Lia (Meridian) e Theo (Solaris).{' '}
+                {families[1].description}
+              </p>
               <button
+                className="primary"
                 disabled={busy || remaining > 0 || session.status === 'loading' || !!pendingFamily}
                 onClick={(e) => {
                   triggerRef.current = e.currentTarget;
@@ -158,7 +162,7 @@ export default function Guide() {
               Mostrar dicas durante a demonstração
             </label>
             <a href="/?view=experiences">Experimentar proteções específicas</a>
-          </details>
+          </div>
           {pendingFamily && (
             <section
               className="panel journey-session"

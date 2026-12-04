@@ -35,6 +35,9 @@ export type Opinion = {
   claimId: string;
   beneficiaryId: string;
   current: boolean;
+  structure?: string;
+  jurisdiction?: string;
+  policyAsOf?: string;
   decision: {
     outcome: string;
     reasons: string[];

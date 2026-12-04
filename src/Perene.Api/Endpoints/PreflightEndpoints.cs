@@ -7,7 +7,46 @@ using static Perene.Api.HttpSupport;
 
 internal static class PreflightEndpoints
 {
-    public static void Map(RouteGroupBuilder api) => api.MapGet("/positions/{id:guid}/preflight", Read);
+    public static void Map(RouteGroupBuilder api)
+    {
+        api.MapGet("/positions/{id:guid}/preflight", Read);
+        api.MapGet("/demo/jurisdictions", Compare);
+    }
+
+    static async Task<IResult> Compare(NpgsqlDataSource db, CancellationToken ct)
+    {
+        // Fixed public fixtures only. No workspace, identity, writes, or settlement permissions.
+        await using var c = await db.OpenConnectionAsync(ct);
+        var configs = new List<PolicyConfig>();
+        await using (var cmd = Cmd(c, null, "SELECT config_json FROM policy_version WHERE version=1 AND code IN ('AST','MER','SOL') ORDER BY code"))
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
+            while (await r.ReadAsync(ct)) configs.Add(JurisdictionPolicy.Parse(r.GetString(0)));
+        if (configs.Count != 3) return Results.StatusCode(503);
+        var eventDate = new DateOnly(2026, 11, 28);
+        var beforeDate = eventDate;
+        var afterDate = new DateOnly(2027, 1, 1);
+        var mer = configs.Single(p => p.Code == "MER");
+        var hypothetical = mer with { Version = 2, EffectiveFrom = afterDate, ContestDays = 30,
+            AllowedActions = ["PORTABILITY"], RuleRefs = ["MER-2.1", "MER-2.2"] };
+        var comparison = configs.Append(hypothetical).ToArray();
+        var approved = new HashSet<string>(StringComparer.Ordinal) { "DEATH", "IDENTITY", "DOCUMENT", "RESIDENCE" };
+        var adult = new DateOnly(1990, 1, 15);
+        var minor = new DateOnly(2011, 5, 12);
+        PolicyDecision Eval(string country, DateOnly birth, IReadOnlyCollection<PolicyConfig> rules, DateOnly date)
+            => JurisdictionPolicy.Evaluate("AST", country, birth, eventDate, rules, approved, true, date);
+        return Results.Ok(new { simulation = true, authorizesSettlement = false,
+            structure = "AST", beforeDate, afterDate,
+            policies = configs,
+            examples = new[] {
+                new { name = "Clara Almeida", jurisdiction = "AST", decision = Eval("AST", adult, configs, beforeDate) },
+                new { name = "Lia Duarte", jurisdiction = "MER", decision = Eval("MER", minor, configs, beforeDate) },
+                new { name = "Theo Duarte", jurisdiction = "SOL", decision = Eval("SOL", adult, configs, beforeDate) }
+            },
+            before = Eval("MER", adult, comparison, beforeDate),
+            after = Eval("MER", adult, comparison, afterDate),
+            hypothetical
+        });
+    }
     static async Task<IResult> Read(Guid id, HttpContext ctx, NpgsqlDataSource db, CancellationToken ct)
     {
         await using var c = await db.OpenConnectionAsync(ct);

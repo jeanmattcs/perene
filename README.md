@@ -26,6 +26,15 @@ flowchart LR
     E --> F
 ```
 
+## Demonstração e apresentação
+
+- [Aplicação pública](https://perene-demo-njrv.onrender.com/)
+- [Apresentação em slides](https://perene-demo-njrv.onrender.com/?view=pitch)
+- [Comparação jurisdicional](https://perene-demo-njrv.onrender.com/?view=jurisdictions)
+- [Experiências dirigidas](https://perene-demo-njrv.onrender.com/?view=experiences)
+
+A demonstração dispensa cadastro, dados pessoais e instalação. Aster, Meridian e Solaris são fictícios. O titular Almeida está em Aster, Duarte em Meridian; a estrutura patrimonial é Aster nos dois casos. A comparação de vigências usa o mesmo motor de domínio, com uma revisão hipotética exclusivamente em memória e sem autorizar operações. O ambiente gratuito pode precisar despertar após inatividade.
+
 ## Executar localmente
 
 Requisitos: Windows PowerShell, .NET SDK 10.0.404, Node.js, npm e Docker Compose. Python 3 é utilizado nos testes.
@@ -34,7 +43,7 @@ Requisitos: Windows PowerShell, .NET SDK 10.0.404, Node.js, npm e Docker Compose
 .\start-local.ps1
 ```
 
-Acesse [localhost:5080](http://localhost:5080/). Na página inicial, conheça a proposta, explore os serviços, escolha uma jornada completa ou abra uma das seis experiências independentes. As sessões são fictícias; iniciar outra família exige confirmação quando já há uma sessão ativa. A demonstração pública ainda não está disponível.
+Acesse [localhost:5080](http://localhost:5080/). Na página inicial, conheça a proposta, explore os serviços, escolha uma jornada completa ou abra uma das experiências independentes. As sessões são fictícias; iniciar outra família exige confirmação quando já há uma sessão ativa. A demonstração pública está disponível no link acima.
 
 ## Tecnologias
 

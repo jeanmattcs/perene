@@ -6,13 +6,31 @@ import { setGuidance } from '../guide/useGuidance';
 import { prepareExperience, type Experience } from './prepareExperience';
 
 const entries: {
-  id: Experience | 'pdf';
+  id: Experience | 'pdf' | 'jurisdictions';
   icon: IconName;
   title: string;
   purpose: string;
   action: string;
   ready: string;
 }[] = [
+  {
+    id: 'jurisdictions',
+    icon: 'registry',
+    title: 'Regras entre países',
+    purpose:
+      'Compare decisões reais do motor fictício e veja como uma nova política altera o prazo e as modalidades permitidas.',
+    action: 'Comparar jurisdições',
+    ready: 'Sem criar sessão · comparação isolada',
+  },
+  {
+    id: 'contact',
+    icon: 'users',
+    title: 'Encontrar um beneficiário',
+    purpose:
+      'Uma pessoa desconhece o patrimônio e seu contato principal está desatualizado. Experimente o canal alternativo.',
+    action: 'Consultar tentativa de contato',
+    ready: 'Contato principal frustrado · convite ainda não enviado',
+  },
   {
     id: 'pdf',
     icon: 'verify',
@@ -135,8 +153,11 @@ export default function ExperiencePage() {
               <h2>{e.title}</h2>
               <p>{e.purpose}</p>
               <small>{e.ready}</small>
-              {e.id === 'pdf' ? (
-                <a className="product-secondary" href="/?view=verify">
+              {e.id === 'pdf' || e.id === 'jurisdictions' ? (
+                <a
+                  className="product-secondary"
+                  href={e.id === 'pdf' ? '/?view=verify' : '/?view=jurisdictions'}
+                >
                   {e.action}
                 </a>
               ) : (

@@ -148,7 +148,7 @@ internal static partial class SuccessionEndpoints
                 if (!ClaimVisibility.CanReadOpinion(a.Role, a.Actor, rd.GetGuid(6), rd.GetGuid(1), representativeClaim, rd.GetString(9))) continue;
                 using var doc = JsonDocument.Parse(rd.GetString(4));
                 var root = doc.RootElement;
-                list.Add(new { id = rd.GetGuid(0), claimId = rd.GetGuid(1), beneficiaryId = rd.GetGuid(6), current = rd.GetInt64(2) == k.Revision && rd.GetInt64(3) == rd.GetInt64(5) && votes.No == 0 && !revoked && rd.GetString(8) == policyDigest, decision = root.GetProperty("decision").Clone(), policyVersions = root.GetProperty("policyVersions").Clone(), createdAt = rd.GetDateTime(7) });
+                list.Add(new { id = rd.GetGuid(0), claimId = rd.GetGuid(1), beneficiaryId = rd.GetGuid(6), current = rd.GetInt64(2) == k.Revision && rd.GetInt64(3) == rd.GetInt64(5) && votes.No == 0 && !revoked && rd.GetString(8) == policyDigest, decision = root.GetProperty("decision").Clone(), structure = root.GetProperty("facts").GetProperty("structure").GetString(), jurisdiction = root.GetProperty("facts").GetProperty("beneficiary").GetString(), policyAsOf = root.GetProperty("policyAsOf").GetString(), policyVersions = root.GetProperty("policyVersions").Clone(), createdAt = rd.GetDateTime(7) });
             }
         }
 

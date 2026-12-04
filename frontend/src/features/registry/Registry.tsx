@@ -9,9 +9,15 @@ import { RegistryActs } from '../succession/DossierPanel';
 import AuditPanel, { type Audit } from './AuditPanel';
 import { AppShell } from '../../components/AppShell';
 import { Icon } from '../../components/icons';
+import { jurisdictionName } from '../guide/jurisdictions';
 
 type Session = { scenario: 'A' | 'B'; positionId: string; csrfToken: string };
-type Person = { id: string; name: string; role: 'BENEFICIARY' | 'GUARDIAN' };
+type Person = {
+  id: string;
+  name: string;
+  role: 'BENEFICIARY' | 'GUARDIAN';
+  jurisdiction?: string | null;
+};
 type Allocation = { beneficiaryId: string; basisPoints: number };
 type Instruction = {
   id: string;
@@ -27,6 +33,8 @@ type Position = {
   name: string;
   units: number;
   valueCents: string;
+  holderJurisdiction?: string | null;
+  structureJurisdiction?: string;
   version: number;
   people: Person[];
   history: Instruction[];
@@ -303,6 +311,10 @@ export default function Registry() {
               <div>
                 <p className="eyebrow">SEU PLANEJAMENTO</p>
                 <h1>{position.name}</h1>
+                <small>
+                  Titular: {jurisdictionName(position.holderJurisdiction)} · Estrutura patrimonial:{' '}
+                  {jurisdictionName(position.structureJurisdiction)} (jurisdições fictícias)
+                </small>
                 <p>Escolha os beneficiários e as pessoas de confiança.</p>
               </div>
               <a className="nav-link" href="/?view=demo">
@@ -436,7 +448,12 @@ export default function Registry() {
                         .filter((p) => p.role === 'BENEFICIARY')
                         .map((p) => (
                           <label className="allocation" key={p.id}>
-                            <span>{p.name}</span>
+                            <span>
+                              {p.name}
+                              {p.jurisdiction && (
+                                <small> · {jurisdictionName(p.jurisdiction)}</small>
+                              )}
+                            </span>
                             <span className="inputwrap">
                               <input
                                 aria-label={'Percentual de ' + p.name}

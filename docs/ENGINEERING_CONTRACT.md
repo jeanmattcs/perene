@@ -29,7 +29,7 @@ Evidência: PENDING → APPROVED ou REJECTED por revisor autorizado e distinto d
 
 Fonte: [JurisdictionPolicy.cs](../src/Perene.Domain/JurisdictionPolicy.cs), [PolicyEndpoints.cs](../src/Perene.Api/Endpoints/PolicyEndpoints.cs), migrations [003](../db/003_policy.sql) e [009](../db/009_solaris.sql).
 
-- A estrutura está fixada em AST (Aster), as jurisdições de beneficiários são AST, MER (Meridian) e SOL (Solaris). O país do titular não está modelado explicitamente no seed. Não confundir país de estrutura com residência da família. A origem dos titulares ainda não possui representação explícita no modelo.
+- A estrutura está fixada em AST (Aster), as jurisdições de beneficiários são AST, MER (Meridian) e SOL (Solaris). Nas novas sessões, actor.jurisdiction identifica a jurisdição fictícia do titular (Almeida AST, Duarte MER); ela não altera a regra de seleção do motor. Não confundir país de estrutura com residência ou nacionalidade da família. Sessões anteriores podem ter valor nulo.
 - Selecionar a versão de política efetiva por jurisdição na data de avaliação (policyAsOf, ou evento quando não fornecida); união de provas requeridas, interseção de ações permitidas, maior prazo e restrição mais forte. Jurisdição desconhecida retorna REVIEW_REQUIRED. Idade é calculada na data do evento; menor com supervisão exige provas de vínculo e conta supervisionada. Destino REPRESENTATIVE sem supervisão não tem execução no MVP.
 - Uma negativa da regra ou falta de prova não pode ser convertida em elegibilidade pelo navegador. O parecer registra versão, digest e fundamento. A substituição de política/evidência ou representação exige revalidação.
 

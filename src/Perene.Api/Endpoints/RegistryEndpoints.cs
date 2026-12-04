@@ -36,7 +36,7 @@ internal static class RegistryEndpoints
                 "Lia Duarte",
                 "Theo Duarte"
             };
-            await InsertActor(conn, tx, workspace, holder, "HOLDER", names[0], ct);
+            await Exec(conn, tx, "INSERT INTO actor(workspace_id,id,role,display_name,jurisdiction) VALUES(@w,@a,'HOLDER',@n,@j)", ct, ("w", workspace), ("a", holder), ("n", names[0]), ("j", input.Scenario == "A" ? "AST" : "MER"));
             foreach (var name in names.Skip(1))
             {
                 var jurisdiction = name.StartsWith("Clara") ? "AST" : name.StartsWith("Theo") ? "SOL" : "MER";
@@ -79,7 +79,8 @@ internal static class RegistryEndpoints
                 return Error(ctx, 404, "NOT_FOUND", "Posição não encontrada.");
             long units, price, version;
             string name;
-            await using (var cmd = Cmd(conn, tx, "SELECT p.units,p.price_cents,p.version,a.display_name FROM position p JOIN actor a ON a.workspace_id=p.workspace_id AND a.id=p.holder_id WHERE p.workspace_id=@w AND p.id=@p AND p.holder_id=@a", ("w", s.Workspace), ("p", id), ("a", s.Actor)))
+            string? holderJurisdiction;
+            await using (var cmd = Cmd(conn, tx, "SELECT p.units,p.price_cents,p.version,a.display_name,a.jurisdiction FROM position p JOIN actor a ON a.workspace_id=p.workspace_id AND a.id=p.holder_id WHERE p.workspace_id=@w AND p.id=@p AND p.holder_id=@a", ("w", s.Workspace), ("p", id), ("a", s.Actor)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
                 if (!await r.ReadAsync(ct))
@@ -88,14 +89,15 @@ internal static class RegistryEndpoints
                 price = r.GetInt64(1);
                 version = r.GetInt64(2);
                 name = r.GetString(3);
+                holderJurisdiction = r.IsDBNull(4) ? null : r.GetString(4);
             }
 
             var people = new List<PersonView>();
-            await using (var cmd = Cmd(conn, tx, "SELECT id,display_name,role FROM actor WHERE workspace_id=@w AND role<>'HOLDER' ORDER BY display_name", ("w", s.Workspace)))
+            await using (var cmd = Cmd(conn, tx, "SELECT id,display_name,role,jurisdiction FROM actor WHERE workspace_id=@w AND role<>'HOLDER' ORDER BY display_name", ("w", s.Workspace)))
             await using (var r = await cmd.ExecuteReaderAsync(ct))
             {
                 while (await r.ReadAsync(ct))
-                    people.Add(new(r.GetGuid(0), r.GetString(1), r.GetString(2)));
+                    people.Add(new(r.GetGuid(0), r.GetString(1), r.GetString(2), r.IsDBNull(3) ? null : r.GetString(3)));
             }
 
             var history = new List<InstructionView>();
@@ -123,7 +125,7 @@ internal static class RegistryEndpoints
             }
 
             await tx.CommitAsync(ct);
-            return Results.Ok(new { id, name, units, priceCents = price.ToString(), valueCents = checked(units * price).ToString(), version, people, history });
+            return Results.Ok(new { id, name, holderJurisdiction, structureJurisdiction = "AST", units, priceCents = price.ToString(), valueCents = checked(units * price).ToString(), version, people, history });
         });
         api.MapPost("/positions/{id:guid}/instructions", async Task<IResult> (Guid id, PublishInstruction input, HttpContext ctx, NpgsqlDataSource db, CancellationToken ct) =>
         {
@@ -206,6 +208,6 @@ internal static class RegistryEndpoints
 
     record CreateSession(string Scenario);
     record PublishInstruction(long ExpectedVersion, List<Allocation>? Allocations, List<Guid>? GuardianIds, string? Text);
-    record PersonView(Guid Id, string Name, string Role);
+    record PersonView(Guid Id, string Name, string Role, string? Jurisdiction);
     record InstructionView(Guid Id, long Version, bool Active, string Text, DateTime CreatedAt, List<Allocation> Allocations, List<Guid> GuardianIds);
 }

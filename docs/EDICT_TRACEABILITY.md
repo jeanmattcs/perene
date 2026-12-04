@@ -14,7 +14,7 @@ Referência: edital HackLab Glina 2026, revisão de 27/11, Anexo I, e catálogo 
 | Estados e concorrência | CaseProgress, transações e locks | certify.ps1 |
 | Dois contextos familiares | Almeida e Duarte; jurisdições dos beneficiários distintas | browser-unified.mjs |
 
-A origem dos titulares das duas famílias ainda precisa ser explicitada. A cobertura funcional não substitui a validação integrada do candidato final.
+As novas sessões registram e exibem a jurisdição fictícia do titular (Almeida: AST; Duarte: MER), separada da estrutura AST. O comparador público utiliza JurisdictionPolicy com uma política hipotética em memória, sem alterar o catálogo operacional. A cobertura funcional não substitui a validação integrada do candidato final.
 
 A proteção de menores, a substituição de pessoas de confiança e a contestação complementam o escopo. A âncora EVM é local e opcional. Não há integração com mercado secundário nem entrega integral do nível difícil.
 

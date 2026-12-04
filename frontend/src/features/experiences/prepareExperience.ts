@@ -1,7 +1,7 @@
 import { get } from '../../api/client';
 import type { Actor, Context, View, Opinion } from '../succession/types';
 
-export type Experience = 'preflight' | 'document' | 'contest' | 'quote' | 'supervised';
+export type Experience = 'preflight' | 'document' | 'contest' | 'quote' | 'supervised' | 'contact';
 type Session = { positionId: string; csrfToken: string };
 type Position = { people: Actor[] };
 type Created = { id: string };
@@ -88,6 +88,17 @@ export async function prepareExperience(
     const state = await get<View>('/succession');
     if (!state.contests && state.state !== 'ON_HOLD') throw Error('O bloqueio não foi confirmado.');
     return '/?view=succession&section=receiving';
+  }
+  if (kind === 'contact') {
+    const beneficiary = people.find((a) => a.name.startsWith('Miguel'));
+    if (!beneficiary) throw Error('Beneficiário fictício indisponível.');
+    const attempt = await post<{ sent: boolean; reason?: string }>(base + '/invitations', {
+      claimId: claim(beneficiary),
+      channel: 'PRIMARY',
+    });
+    if (attempt.sent || attempt.reason !== 'STALE_CONTACT')
+      throw Error('O contato desatualizado não foi confirmado.');
+    return '/?view=succession&section=people';
   }
   const target = people.find((a) => a.name.startsWith(scenario === 'B' ? 'Lia' : 'Clara'));
   if (!target) throw Error('Beneficiário esperado não encontrado.');

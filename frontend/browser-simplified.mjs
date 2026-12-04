@@ -79,7 +79,7 @@ try {
   await snap('66-central-simples', 390);
   await go('?view=demo');
   await btn('Explorar Almeida').waitFor();
-  pass('Duarte fica em opções avançadas', !(await btn('Explorar Duarte').isVisible()));
+  pass('as duas famílias ficam visíveis', await btn('Explorar Duarte').isVisible());
   await snap('67-jornada-simples');
   await snap('67-jornada-simples', 390);
   await p.setViewportSize({ width: 1440, height: 900 });
@@ -208,7 +208,6 @@ try {
   pass('PDF original e alterado funcionam', true);
   await snap('75-pdf-simples', 390);
   await go('?view=demo&mode=free');
-  await p.getByText('Outras opções de demonstração', { exact: true }).click();
   await btn('Explorar Duarte').click();
   await btn('Iniciar nova família').waitFor();
   await btn('Cancelar').click();

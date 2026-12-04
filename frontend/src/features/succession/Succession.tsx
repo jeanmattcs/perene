@@ -1,3 +1,4 @@
+import { jurisdictionName } from '../guide/jurisdictions';
 import { useGuidance, GuideToggle } from '../guide/useGuidance';
 import { AppShell } from '../../components/AppShell';
 import { Icon, type IconName } from '../../components/icons';
@@ -560,12 +561,30 @@ export default function Succession() {
                           <>
                             <h3>Beneficiários</h3>
                             <p>
-                              Convide cada pessoa para que confirme sua identidade. Se o contato
-                              principal falhar, use a caixa fictícia.
+                              O beneficiário pode nem saber que o patrimônio existe. Tente o contato
+                              principal; se estiver desatualizado, use a caixa fictícia. O convite
+                              não revela o patrimônio antes da verificação da identidade.
                             </p>
                             {view.claims?.map((c) => (
                               <div className="history" key={c.id}>
                                 <strong>{name(c.beneficiaryId)}</strong>
+                                {view.dossier?.contacts
+                                  .filter((t) => t.claimId === c.id)
+                                  .slice(0, 3)
+                                  .reverse()
+                                  .map((t, i) => (
+                                    <p key={t.at + i} className="service-caption">
+                                      {t.channel === 'PRIMARY'
+                                        ? 'Contato principal'
+                                        : 'Caixa fictícia'}
+                                      :{' '}
+                                      {t.outcome === 'STALE_CONTACT'
+                                        ? 'desatualizado — use o canal alternativo'
+                                        : t.outcome === 'DELIVERED'
+                                          ? 'convite entregue'
+                                          : t.outcome}
+                                    </p>
+                                  ))}
                                 <small>
                                   {labels[c.state]} · {c.reservedUnits?.toLocaleString('pt-BR')}{' '}
                                   cotas reservadas
@@ -910,6 +929,12 @@ export default function Succession() {
                           {labels[o.decision.outcome] ?? o.decision.outcome}
                         </strong>
                         <small>
+                          {o.structure && o.jurisdiction && (
+                            <>
+                              Estrutura: {jurisdictionName(o.structure)} · Beneficiário:{' '}
+                              {jurisdictionName(o.jurisdiction)} ·{' '}
+                            </>
+                          )}
                           {o.current ? 'Parecer vigente' : 'Parecer desatualizado'} · prazo{' '}
                           {o.decision.contestDays} dias
                         </small>
@@ -934,6 +959,13 @@ export default function Succession() {
                         </small>
                         <details>
                           <summary>Regras fictícias aplicadas</summary>
+                          <p>
+                            O motor reúne os documentos exigidos, mantém apenas as modalidades
+                            permitidas por ambas as jurisdições e aplica o maior prazo.{' '}
+                            {o.policyAsOf && (
+                              <>Avaliação em {o.policyAsOf.split('-').reverse().join('/')}.</>
+                            )}
+                          </p>
                           <ul>
                             {o.decision.policyRefs.map((ref) => (
                               <li key={ref}>{ref}</li>

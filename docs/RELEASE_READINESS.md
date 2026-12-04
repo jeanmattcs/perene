@@ -21,6 +21,6 @@ Resultados de execução registrados em 28 e 29 de novembro de 2026. As rodadas 
 
 A documentação e os inventários de dependências foram verificados estaticamente. A regressão integral com schema 025 e a nova auditoria de acessibilidade na aplicação ainda não foram concluídas. O runner de integração declara 45 suítes. Os testes automatizados não substituem testes com usuários reais.
 
-A publicação inicial do código-fonte está concluída. Ainda não há demonstração pública, apresentação publicada ou submissão confirmada.
+A publicação inicial do código-fonte está concluída. A demonstração pública foi implantada em 04/12 no Render. Na versão 497b815, passaram 23 verificações de jornada, 3 de proteção e 5 de conclusão sucessória pelo endereço público. A submissão oficial ainda não foi confirmada.
 
 Para reprodução, consulte [Desenvolvimento](DEVELOPMENT.md). Os registros de execução anteriores permanecem no histórico Git.
